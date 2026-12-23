@@ -1,10 +1,10 @@
 'use strict';
 /* MicroTwin accounts 0.4. Copyright (c) 2026 Henry Wambua. MIT licence. */
 const FIREBASE={
-  apiKey:'',
-  authDomain:'',
-  projectId:'',
-  appId:''
+  apiKey:'AIzaSyDo6bvHoptT-uy34T2aJT6FryMf4M26xBo',
+  authDomain:'microtwin-9ce7b.firebaseapp.com',
+  projectId:'microtwin-9ce7b',
+  appId:'1:527525259760:web:bf4bee2d0c3209c90cd535'
 };
 const FB_VERSION='12.19.0';
 
