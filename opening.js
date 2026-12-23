@@ -120,7 +120,7 @@ FACTS[FACTS.length-1]='The bytes moving between the chips in this opening are a 
   document.head.append(st);
 }
 intro=function(done){
-  const E=$('#intro'),still=reduced(),LEN=still?6000:10000,HALF=52,JOIN=8400;
+  const E=$('#intro'),still=!openingOn(),LEN=still?6000:10000,HALF=52,JOIN=8400;
   const chip=(id,n,s)=>`<g id="${id}"><path class="p" d="M${s*HALF} -26h${s*12}M${s*HALF} 0h${s*12}M${s*HALF} 26h${s*12}"/><rect class="c" x="-52" y="-52" width="104" height="104" rx="4"/><text y="8">${n}</text></g>`;
   E.innerHTML=`<div class="op"><svg id="stage" viewBox="-380 -75 760 150" aria-hidden="true"><g id="all"><path id="wire" class="p"/><g id="byt"><rect class="b" x="-26" y="-17" width="52" height="34" rx="3"/><text y="6"></text></g>${chip('cA','Z80',-1)}${chip('cB','8085',1)}</g></svg><div class="nm">MicroTwin</div><div class="byl">by Henry Wambua</div><div class="ln"><div></div></div><div class="pc">Loading 0%</div><div class="ft"></div></div><div class="skip">Press any key or click to skip</div>`;
   E.style.display='flex';E.style.opacity=1;
@@ -164,3 +164,16 @@ intro=function(done){
   }
   addEventListener('keydown',key,true);E.onclick=end;raf=requestAnimationFrame(loop);
 };
+
+/* ===== Opening animation setting ===== */
+function openingOn(){
+  try{return localStorage.getItem('microtwin-opening')!=='off'}catch(e){return true}
+}
+{
+  const optionsBefore=MENU.Options;
+  MENU.Options=()=>[...optionsBefore(),['Play opening animation','',()=>{
+    const on=!openingOn();
+    try{localStorage.setItem('microtwin-opening',on?'on':'off')}catch(e){}
+    status(on?'The opening animation will play next time.':'The opening animation is off.');
+  },openingOn()]];
+}
