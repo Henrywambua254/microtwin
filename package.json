@@ -1,0 +1,36 @@
+{
+  "name": "microtwin",
+  "productName": "MicroTwin",
+  "version": "1.0.0",
+  "description": "Z80 and 8085 simulator, assembler, debugger and course",
+  "author": "Henry Wambua",
+  "license": "MIT",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node desktop/icon.js",
+    "dist": "npm run icon && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "sharp": "^0.34.0"
+  },
+  "build": {
+    "appId": "io.github.henrywambua254.microtwin",
+    "productName": "MicroTwin",
+    "files": ["index.html", "*.js", "desktop/main.js", "desktop/preload.js", "LICENSE", "package.json"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis"], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MicroTwin",
+      "artifactName": "MicroTwin-Setup-${version}.exe"
+    }
+  }
+}
