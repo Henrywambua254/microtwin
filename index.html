@@ -1,13 +1,1576 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MicroTwin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroTwin</title>
+<meta name="author" content="Henry Wambua">
+<style>
+:root{--bg:#d7e6cc;--box:#e9ebdc;--lab:#dcdcdc;--field:#fff;--ink:#1a1a1a;--dim:#53584f;--edge:#aeb8a2;--menu:#fff;--hover:#d3e8f8;--sel:#91c9f7;--pink:#ffc4c4;--peach:#ffe0c0;--rd:#c4f2c4;--wr:#c9c9ff;--cur:#fff2ae;--err:#a40000;--on:#c62828}
+[data-theme=dark]{--bg:#232b26;--box:#2c362f;--lab:#3d4841;--field:#1a201c;--ink:#e6ebe3;--dim:#aab5a8;--edge:#4f5d53;--menu:#2a332d;--hover:#34495a;--sel:#2f6390;--pink:#6e3b3b;--peach:#6b4e33;--rd:#2b5c33;--wr:#43438c;--cur:#575020;--err:#ffa3a3;--on:#ff6b5e}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;height:100vh;background:var(--bg);color:var(--ink);font:13px/1.4 "Segoe UI",Tahoma,Arial,sans-serif}
+body.large{zoom:1.3;height:calc(100vh / 1.3)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{background:var(--lab);border:1px solid var(--edge);padding:3px 10px;cursor:pointer;border-radius:2px}
+button:hover:not(:disabled){background:var(--hover)}
+button:disabled{color:var(--dim);opacity:.6;cursor:default}
+button[aria-pressed=true]{background:var(--sel);font-weight:600}
+input,textarea{background:var(--field);border:1px solid var(--edge);border-radius:2px;padding:2px 5px}
+input[type=checkbox]{vertical-align:-2px}
+:focus-visible{outline:2px solid #2b6cb0;outline-offset:1px}
+[data-theme=dark] :focus-visible{outline-color:#8cc4f5}
+h3{font-size:14px;margin:0 0 6px}
+p{margin:0 0 8px}
+fieldset{border:1px solid var(--edge);background:var(--box);margin:0;padding:6px 8px 8px;min-width:0;border-radius:2px}
+legend{padding:0 4px;font-size:12px}
+table{border-collapse:collapse}
+td,th{padding:1px 5px;text-align:left;font-weight:400}
+th{color:var(--dim)}
+.mono,.fld,#gut,#ta,.hex,pre,code,.code{font-family:Consolas,"DejaVu Sans Mono",Menlo,monospace}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.short{width:64px}.wide{width:100%}
+.dim{color:var(--dim)}.bad{color:var(--err)}
+#menubar{display:flex;align-items:center;background:var(--menu);border-bottom:1px solid var(--edge);padding:0 6px}
+#menubar button{background:none;border:0;padding:5px 9px;border-radius:0}
+#menubar button:hover,#menubar button.open{background:var(--hover)}
+#brand{display:flex;align-items:center;gap:6px;font-weight:600;padding:0 10px 0 4px}
+#by{margin-left:auto;padding-right:6px;color:var(--dim)}
+#pop{position:fixed;z-index:30;background:var(--menu);border:1px solid var(--edge);box-shadow:2px 3px 8px #0004;min-width:220px;max-height:80vh;overflow:auto;padding:3px 0;display:none}
+#pop button{display:grid;grid-template-columns:22px 1fr auto;gap:4px;width:100%;text-align:left;border:0;background:none;border-radius:0;padding:4px 12px 4px 4px}
+#pop button:hover,#pop button:focus{background:var(--hover);outline:0}
+#pop hr{border:0;border-top:1px solid var(--edge);margin:3px 0}
+#tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 8px}
+#tools button{min-width:58px}
+.gap{width:10px}
+.strip{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--edge)}
+.strip button{border-bottom:0;border-radius:2px 2px 0 0;background:var(--lab)}
+.strip button[aria-selected=true]{background:var(--box);font-weight:600;margin-bottom:-1px;padding-bottom:4px}
+#tabs{padding:0 8px}
+#work{flex:1;min-height:0;display:flex;gap:8px;padding:8px}
+#left{flex:1;min-width:0;min-height:0;display:flex}
+.ws{flex:1;min-width:0;min-height:0;display:none;flex-direction:column;gap:8px;overflow:auto}
+.ws.on{display:flex}
+#right{width:352px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.nor #right{display:none}
+#editor{flex:1.25;min-height:170px;display:flex;border:1px solid var(--edge);background:var(--field)}
+#gut{width:246px;flex:none;overflow:hidden;background:var(--box);border-right:1px solid var(--edge);line-height:20px;color:var(--dim);user-select:none}
+.g{display:grid;grid-template-columns:16px 28px 42px 90px 1fr;gap:4px;height:20px;white-space:nowrap;cursor:pointer;padding-left:3px}
+.g.cur{background:var(--cur);color:var(--ink)}.g.bad{color:var(--err);font-weight:700}
+.g i{font-style:normal;color:var(--on)}
+#gutpad{height:60px}
+#wrap{flex:1;position:relative;overflow:hidden;min-width:0}
+#stripe{position:absolute;left:0;right:0;height:20px;background:var(--cur);display:none}
+#ta{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;resize:none;line-height:20px;padding:0 6px;white-space:pre;overflow:auto;outline:0}
+#msgs{max-height:92px;overflow:auto;background:var(--field);border:1px solid var(--edge);display:none}
+#msgs div{padding:2px 8px;border-bottom:1px solid var(--box)}
+#msgs button{padding:0 8px;margin-left:8px}
+#bottom{flex:1;min-height:180px;display:flex;flex-direction:column}
+#pane{flex:1;overflow:auto;background:var(--box);border:1px solid var(--edge);border-top:0;padding:8px}
+.hex td,.hex th{padding:0 4px;text-align:center}
+.hex td{background:var(--field)}
+.hex td[data-a],.hex td[data-p]{cursor:pointer}
+.hex td.rom{background:var(--peach)}
+.hex td.rd{background:var(--rd)}.hex td.wr{background:var(--wr);font-weight:700}
+.hex td.pc{outline:2px solid var(--ink);outline-offset:-2px}.hex td.sp{border-bottom:2px solid var(--on)}
+.asc{white-space:pre;letter-spacing:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rg{display:grid;grid-template-columns:44px 1fr;gap:3px 5px}
+.lab{padding:1px 4px;text-align:center;border-color:transparent}
+.fld{background:var(--field);border:1px solid var(--edge);padding:1px 6px;cursor:pointer;min-height:21px;display:block}
+.fld.chg{background:var(--cur);font-weight:700}
+.fld.chg::after{content:" *"}
+.fl{display:grid;grid-template-columns:14px 44px 26px;gap:3px 5px;align-items:center}
+.fl .und{background:var(--pink)}
+.now{background:var(--field);border:1px solid var(--edge);padding:2px 6px;min-height:22px;overflow:hidden;white-space:nowrap}
+#exp{min-height:74px;padding-top:5px}
+#exp ul{margin:3px 0 0;padding-left:18px}
+input.cell{width:100%;min-width:30px;padding:0 1px;border:0;outline:1px solid #2b6cb0}
+#status{display:flex;gap:14px;background:var(--menu);border-top:1px solid var(--edge);padding:3px 10px}
+#stmsg{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;align-items:start}
+.bits{display:flex;gap:4px;margin-top:6px}
+.led{width:23px;height:23px;border-radius:50%;border:1px solid var(--dim);background:#777;color:#fff;display:grid;place-items:center;font-size:11px}
+.led.on{background:#d32f2f;box-shadow:0 0 0 2px #fff8 inset}
+.led.on.amb{background:#d98200}.led.on.grn{background:#2e7d32}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px}
+.dev pre,.out{background:var(--field);border:1px solid var(--edge);margin:6px 0 0;padding:4px 6px;min-height:44px;max-height:130px;overflow:auto;white-space:pre-wrap}
+.dev .lcd{background:#b9cf8f;color:#1c2611;white-space:pre;font-size:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.blk{border:1px solid var(--edge);background:var(--field);padding:5px 8px;min-width:78px;text-align:center}
+.blk.on{background:var(--sel);font-weight:600}
+.scroll{overflow:auto}
+svg text{fill:var(--ink);font:12px "Segoe UI",Tahoma,sans-serif}
+svg .s{stroke:var(--ink);fill:none;stroke-width:1.2}
+svg .n{stroke:var(--dim);fill:var(--field)}svg .n.on{fill:var(--cur);stroke:var(--ink);stroke-width:2}
+.lesson{max-width:760px;line-height:1.55}
+.list{display:flex;flex-direction:column;gap:2px}.list button{text-align:left}
+.code{min-height:210px;width:100%;resize:vertical;white-space:pre;line-height:18px}
+tr.cur td{background:var(--cur)}
+dialog{background:var(--box);color:var(--ink);border:1px solid var(--edge);width:min(620px,94vw);max-height:84vh;overflow:auto;padding:16px 18px}
+dialog::backdrop{background:#0006}
+#tour{position:fixed;z-index:20;right:16px;bottom:38px;width:min(380px,92vw);background:var(--menu);border:1px solid var(--ink);box-shadow:2px 4px 14px #0005;padding:12px 14px;display:none}
+.lit{outline:3px solid #2b6cb0!important;outline-offset:2px}
+#intro{position:fixed;inset:0;z-index:50;background:#d7e6cc;color:#1a1a1a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .3s;cursor:pointer}
+#ibytes{display:flex;flex-wrap:wrap;justify-content:center;font:600 clamp(16px,3.4vw,28px) Consolas,monospace;min-height:44px}
+#ibytes span{width:1.75em;text-align:center;color:#7d8a74}#ibytes span.on{color:#1a1a1a}
+#ititle{opacity:0;transition:opacity .35s;text-align:center;font-size:15px}#ititle b{display:block;font-size:30px;font-weight:600}
+#report{display:none}
+[data-level="1"] .lv2,[data-level="1"] .lv3,[data-level="2"] .lv3{display:none!important}
+@media(max-width:920px){body{height:auto;min-height:100vh}#work{flex-direction:column}#right{width:auto}#editor{height:320px;flex:none}#gut{width:170px}.g{grid-template-columns:14px 24px 38px 80px}.g .t{display:none}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{html,body{height:auto;background:#fff;color:#000;display:block}body>*{display:none!important}#report{display:block!important;font-size:11pt}#report table{font-size:10pt}#report td,#report th{color:#000}#report svg text{fill:#000}#report svg .n{fill:#fff;stroke:#000}}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:20vh 20px;background:#0f172a;color:#f8fafc">
-  <h1>MicroTwin</h1>
-  <p>Z80 and 8085 simulator, by Henry Wambua</p>
-  <p>Coming soon.</p>
+<body data-level="2">
+<div id="intro" role="dialog" aria-label="MicroTwin, by Henry Wambua. Press any key to continue."><div id="ibytes" aria-hidden="true"></div><div id="ititle"><b>MicroTwin</b>by Henry Wambua</div></div>
+<div id="menubar"><span id="brand"><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 2h9v12H1zM16 2h9v12h-9zM10 8h6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>MicroTwin</span>
+<button data-menu="File">File</button><button data-menu="Run">Run</button><button data-menu="Examples">Examples</button><button data-menu="Options">Options</button><button data-menu="Help">Help</button><span id="by">by Henry Wambua</span></div>
+<div id="pop" role="menu"></div>
+<div id="tools">
+<span id="chips" role="group" aria-label="CPU"><button data-act="chip:z80">Z80</button><button data-act="chip:i8085">8085</button></span><span class="gap"></span>
+<button id="bRun" data-act="run" title="F8">Run</button><button id="bStep" data-act="step" title="F10">Step</button><button id="bBack" data-act="back" title="F9">Back</button><button data-act="over" title="Run a subroutine as one step">Step over</button><button data-act="reset">Reset</button><span class="gap"></span>
+<label>Speed <select id="speed"><option value="0">Very slow</option><option value="1">Slow</option><option value="2" selected>Normal</option><option value="3">Fast</option><option value="4">Maximum</option></select></label>
+<label>Clock <input id="clock" class="short" type="number" min="0.1" step="0.1" value="4" data-set="clock"> MHz</label>
+</div>
+<div id="tabs" class="strip" role="tablist"><button role="tab" data-act="ws:code">Code</button><button role="tab" data-act="ws:cpu">Inside CPU</button><button role="tab" data-act="ws:lab">Lab</button><button role="tab" data-act="ws:learn">Learn</button><button role="tab" data-act="ws:cmp">Compare</button></div>
+<div id="work">
+ <div id="left">
+  <div class="ws" id="ws-code">
+   <div id="editor"><div id="gut"></div><div id="wrap"><div id="stripe"></div><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Assembly program"></textarea></div></div>
+   <div id="msgs"></div>
+   <div id="bottom"><div id="ptabs" class="strip" role="tablist"></div><div id="pane"></div></div>
+  </div>
+  <div class="ws" id="ws-cpu">
+   <div class="cols"><div style="display:grid;gap:8px"><fieldset><legend>Machine cycles</legend><div id="cy"></div></fieldset><fieldset><legend>Bit view</legend><div id="bitv"></div></fieldset><fieldset class="lv2"><legend>Timing diagram (simplified)</legend><div id="tim" class="scroll"></div></fieldset></div>
+   <fieldset><legend>Flowchart</legend><div id="flow" class="scroll"></div></fieldset></div>
+  </div>
+  <div class="ws" id="ws-lab"></div><div class="ws" id="ws-learn"></div><div class="ws" id="ws-cmp"></div>
+ </div>
+ <div id="right"></div>
+</div>
+<div id="status"><span id="stmsg" role="status" aria-live="polite"></span><span id="stinfo"></span></div>
+<div id="tour" role="dialog" aria-label="Tutorial"></div>
+<dialog id="dlg"></dialog><div id="report"></div>
+<input type="file" id="file" hidden>
+<script>
+'use strict';
+/* MicroTwin 0.2.0. Copyright (c) 2026 Henry Wambua. MIT licence. */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const h2=v=>(v&255).toString(16).toUpperCase().padStart(2,'0'),h4=v=>(v&65535).toString(16).toUpperCase().padStart(4,'0');
+const hs=(v,w)=>{const t=w===4?h4(v):h2(v);return(/^[A-F]/.test(t)?'0':'')+t+'H'};
+const b8=v=>(v&255).toString(2).padStart(8,'0');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bad=(m,fix)=>{throw{m,fix}};
+
+/* ===== Chip packs ===== */
+const PRE={m:[],cb:[0xCB],ed:[0xED],dd:[0xDD],fd:[0xFD],ddcb:[0xDD,0xCB],fdcb:[0xFD,0xCB]};
+const CC=['NZ','Z','NC','C','PO','PE','P','M'];
+function buildTabs(z){
+  const T={m:[],cb:[],ed:[],dd:[],fd:[],ddcb:[],fdcb:[]};
+  const add=(tab,op,asm,t,t2,alt)=>{
+    const k=asm.indexOf(' '),args=[],m=asm.match(/\b(nn|n|e)\b/);
+    if(asm.includes('+d)'))args.push('d');
+    if(m)args.push(m[1]);
+    T[tab][op]={tab,op,asm,t,t2:t2===undefined?t:t2,alt,pre:PRE[tab],args,x:tab[0]==='d'?'IX':tab[0]==='f'?'IY':'',
+      name:k<0?asm:asm.slice(0,k),ops:k<0?[]:asm.slice(k+1).split(','),len:PRE[tab].length+1+args.reduce((n,a)=>n+(a==='nn'?2:1),0)};
+  };
+  const d=(op,asm,t,t2)=>add('m',op,asm,t,t2);
+  const r=z?['B','C','D','E','H','L','(HL)','A']:['B','C','D','E','H','L','M','A'];
+  const p=z?['BC','DE','HL','SP']:['B','D','H','SP'],q=z?['BC','DE','HL','AF']:['B','D','H','PSW'];
+  const alu=z?['ADD A,','ADC A,','SUB ','SBC A,','AND ','XOR ','OR ','CP ']:['ADD ','ADC ','SUB ','SBB ','ANA ','XRA ','ORA ','CMP '];
+  const imm=['ADI ','ACI ','SUI ','SBI ','ANI ','XRI ','ORI ','CPI '];
+  const acc=z?['RLCA','RRCA','RLA','RRA','DAA','CPL','SCF','CCF']:['RLC','RRC','RAL','RAR','DAA','CMA','STC','CMC'];
+  d(0,'NOP',4);
+  if(z){d(8,"EX AF,AF'",4);d(0x10,'DJNZ e',13,8);d(0x18,'JR e',12);d(0xD9,'EXX',4);for(let i=0;i<4;i++)d(0x20+i*8,`JR ${CC[i]},e`,12,7)}
+  else{d(0x20,'RIM',4);d(0x30,'SIM',4)}
+  for(let i=0;i<4;i++){
+    d(i*16+1,`${z?'LD':'LXI'} ${p[i]},nn`,10);d(i*16+9,z?`ADD HL,${p[i]}`:`DAD ${p[i]}`,z?11:10);
+    d(i*16+3,`${z?'INC':'INX'} ${p[i]}`,6);d(i*16+11,`${z?'DEC':'DCX'} ${p[i]}`,6);
+    d(0xC1+i*16,`POP ${q[i]}`,10);d(0xC5+i*16,`PUSH ${q[i]}`,z?11:12);
+  }
+  d(2,z?'LD (BC),A':'STAX B',7);d(0x12,z?'LD (DE),A':'STAX D',7);d(0x0A,z?'LD A,(BC)':'LDAX B',7);d(0x1A,z?'LD A,(DE)':'LDAX D',7);
+  d(0x22,z?'LD (nn),HL':'SHLD nn',16);d(0x2A,z?'LD HL,(nn)':'LHLD nn',16);d(0x32,z?'LD (nn),A':'STA nn',13);d(0x3A,z?'LD A,(nn)':'LDA nn',13);
+  for(let i=0;i<8;i++){
+    const m=i===6,mt=m?(z?11:10):4;
+    d(i*8+4,`${z?'INC':'INR'} ${r[i]}`,mt);d(i*8+5,`${z?'DEC':'DCR'} ${r[i]}`,mt);d(i*8+6,`${z?'LD':'MVI'} ${r[i]},n`,m?10:7);d(i*8+7,acc[i],4);
+    for(let j=0;j<8;j++){if(!(m&&j===6))d(0x40+i*8+j,`${z?'LD':'MOV'} ${r[i]},${r[j]}`,m||j===6?7:4);d(0x80+i*8+j,alu[i]+r[j],j===6?7:4)}
+    d(0xC0+i*8,z?`RET ${CC[i]}`:`R${CC[i]}`,z?11:12,z?5:6);d(0xC2+i*8,z?`JP ${CC[i]},nn`:`J${CC[i]} nn`,10,z?10:7);
+    d(0xC4+i*8,z?`CALL ${CC[i]},nn`:`C${CC[i]} nn`,z?17:18,z?10:9);d(0xC6+i*8,(z?alu[i]:imm[i])+'n',7);d(0xC7+i*8,z?`RST ${h2(i*8)}H`:`RST ${i}`,z?11:12);
+  }
+  d(0x76,z?'HALT':'HLT',z?4:5);d(0xC3,z?'JP nn':'JMP nn',10);d(0xC9,'RET',10);d(0xCD,'CALL nn',z?17:18);
+  d(0xD3,z?'OUT (n),A':'OUT n',z?11:10);d(0xDB,z?'IN A,(n)':'IN n',z?11:10);d(0xE3,z?'EX (SP),HL':'XTHL',z?19:16);d(0xE9,z?'JP (HL)':'PCHL',z?4:6);
+  d(0xEB,z?'EX DE,HL':'XCHG',4);d(0xF9,z?'LD SP,HL':'SPHL',6);d(0xF3,'DI',4);d(0xFB,'EI',4);
+  if(!z)return T;
+  const rot=['RLC','RRC','RL','RR','SLA','SRA','','SRL'];
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    const m=j===6;
+    if(rot[i])add('cb',i*8+j,`${rot[i]} ${r[j]}`,m?15:8);
+    add('cb',0x40+i*8+j,`BIT ${i},${r[j]}`,m?12:8);add('cb',0x80+i*8+j,`RES ${i},${r[j]}`,m?15:8);add('cb',0xC0+i*8+j,`SET ${i},${r[j]}`,m?15:8);
+  }
+  for(const[tab,X]of[['dd','IX'],['fd','IY']]){
+    for(const i of T.m.slice())if(i&&i.op!==0xEB&&i.op!==0xD9){
+      if(i.op===0xE9)add(tab,i.op,`JP (${X})`,8);
+      else if(i.ops.includes('(HL)'))add(tab,i.op,i.asm.replace('(HL)',`(${X}+d)`),i.op===0x34||i.op===0x35?23:19);
+      else if(i.ops.includes('HL'))add(tab,i.op,i.asm.replace(/HL/g,X),i.t+4);
+    }
+    for(let i=0;i<8;i++){
+      if(rot[i])add(tab+'cb',i*8+6,`${rot[i]} (${X}+d)`,23);
+      add(tab+'cb',0x46+i*8,`BIT ${i},(${X}+d)`,20);add(tab+'cb',0x86+i*8,`RES ${i},(${X}+d)`,23);add(tab+'cb',0xC6+i*8,`SET ${i},(${X}+d)`,23);
+    }
+  }
+  const e=(op,asm,t,t2,alt)=>add('ed',op,asm,t,t2,alt);
+  for(let i=0;i<8;i++)if(i!==6){e(0x40+i*8,`IN ${r[i]},(C)`,12);e(0x41+i*8,`OUT (C),${r[i]}`,12)}
+  for(let i=0;i<4;i++){e(0x42+i*16,`SBC HL,${p[i]}`,15);e(0x4A+i*16,`ADC HL,${p[i]}`,15);e(0x43+i*16,`LD (nn),${p[i]}`,20,20,i===2);e(0x4B+i*16,`LD ${p[i]},(nn)`,20,20,i===2)}
+  e(0x44,'NEG',8);e(0x45,'RETN',14);e(0x4D,'RETI',14);e(0x46,'IM 0',8);e(0x56,'IM 1',8);e(0x5E,'IM 2',8);
+  e(0x47,'LD I,A',9);e(0x4F,'LD R,A',9);e(0x57,'LD A,I',9);e(0x5F,'LD A,R',9);e(0x67,'RRD',18);e(0x6F,'RLD',18);
+  [['LDI','CPI','INI','OUTI'],['LDD','CPD','IND','OUTD'],['LDIR','CPIR','INIR','OTIR'],['LDDR','CPDR','INDR','OTDR']].forEach((g,i)=>g.forEach((n,j)=>e(0xA0+i*8+j,n,i>1?21:16,16)));
+  return T;
+}
+function makeChip(z){
+  const T=buildTabs(z),byName={},all=[];
+  for(const k in T)for(const i of T[k])if(i){all.push(i);if(!i.alt)(byName[i.name]=byName[i.name]||[]).push(i)}
+  return{z,T,byName,all,name:z?'Z80':'8085',reserved:new Set((z?'A B C D E H L I R F AF BC DE HL SP IX IY NZ Z NC PO PE P M':'A B C D E H L M SP PSW').split(' ')),
+    flags:z?[[7,'S','Sign'],[6,'Z','Zero'],[5,'Y','Undocumented'],[4,'H','Half carry'],[3,'X','Undocumented'],[2,'P/V','Parity or overflow'],[1,'N','Subtract'],[0,'C','Carry']]
+      :[[7,'S','Sign'],[6,'Z','Zero'],[4,'AC','Auxiliary carry'],[2,'P','Parity'],[0,'CY','Carry']]};
+}
+const CHIPS={z80:makeChip(true),i8085:makeChip(false)},other=id=>id==='z80'?'i8085':'z80';
+const DIFF=new Set([8,0x10,0x18,0x20,0x28,0x30,0x38,0xD9]);
+const DIR=new Set('ORG EQU DB DEFB DW DEFW DS DEFS END'.split(' '));
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function decode(ch,mem,pc){
+  const b=k=>mem[pc+k&65535],o=b(0),T=ch.T;
+  if(ch.z){
+    if(o===0xCB)return T.cb[b(1)];
+    if(o===0xED)return T.ed[b(1)];
+    if(o===0xDD||o===0xFD){const p=o===0xDD?'dd':'fd';return b(1)===0xCB?T[p+'cb'][b(3)]:T[p][b(1)]}
+  }
+  return T.m[o];
+}
+function argsOf(ins,mem,pc){
+  const v={};let p=pc+ins.pre.length+(ins.pre.length===2?0:1);
+  for(const a of ins.args){
+    const b=mem[p&65535];
+    if(a==='nn'){v.nn=b|mem[p+1&65535]<<8;p+=2}
+    else{v[a]=a==='n'?b:a==='d'?b<<24>>24:(pc+2+(b<<24>>24))&65535;p++}
+  }
+  return v;
+}
+function showIns(ins,v){
+  return ins.asm.replace('+d)',()=>(v.d<0?'-':'+')+hs(Math.abs(v.d))+')').replace(/\b(nn|n|e)\b/,(m)=>m==='n'?hs(v.n):hs(m==='nn'?v.nn:v.e,4));
+}
+const disasm=(ch,mem,pc)=>{const i=decode(ch,mem,pc);return i?showIns(i,argsOf(i,mem,pc)):'(no instruction)'};
+
+/* ===== Assembler ===== */
+function quoteEnd(s,i){
+  if(s[i]==='"'){const j=s.indexOf('"',i+1);return j<0?i:j}
+  return s[i]==="'"&&s[i+2]==="'"?i+2:i;
+}
+function cutComment(s){for(let i=0;i<s.length;i++){if(s[i]===';')return[s.slice(0,i),s.slice(i+1).trim()];i=quoteEnd(s,i)}return[s,'']}
+function splitOps(s){
+  const out=[];let c='';
+  for(let i=0;i<s.length;i++){const j=quoteEnd(s,i);if(j>i){c+=s.slice(i,j+1);i=j}else if(s[i]===','){out.push(c);c=''}else if(!/\s/.test(s[i]))c+=s[i].toUpperCase()}
+  out.push(c);return out;
+}
+function tokVal(t,sym,pc){
+  if(t[0]==="'"||t[0]==='"')return t.charCodeAt(1)&255;
+  if(t==='$')return pc;
+  if(t[0]==='$')return parseInt(t.slice(1),16);
+  if(t[0]==='%')return parseInt(t.slice(1),2);
+  if(sym.has(t))return sym.get(t);
+  if(/^0X[0-9A-F]+$/.test(t))return parseInt(t.slice(2),16);
+  if(/^\d+$/.test(t))return parseInt(t,10);
+  if(/^[0-9A-F]+H$/.test(t))return parseInt(t,16);
+  if(/^[01]+B$/.test(t))return parseInt(t,2);
+  if(/^\d+D$/.test(t))return parseInt(t,10);
+  if(/^\d/.test(t))bad(`"${t}" is not a valid number. Hex numbers end in H, such as 2AH.`);
+  bad(`"${t}" is not defined. Add the label ${t}: or check the spelling.`);
+}
+function evalExpr(x,sym,pc){
+  const re=/'.'|"."|\$[0-9A-F]+|\$|%[01]+|[A-Z0-9_.?@]+|[-+]/y;let sum=0,sign=1,need=true,at=0;
+  while(at<x.length){
+    re.lastIndex=at;const m=re.exec(x);if(!m)bad(`Cannot read "${x}". Use numbers, labels, + and -.`);
+    at=re.lastIndex;const t=m[0];
+    if(t==='+'||t==='-'){if(t==='-')sign=-sign;need=true;continue}
+    if(!need)bad(`Cannot read "${x}".`);
+    sum+=sign*tokVal(t,sym,pc);sign=1;need=false;
+  }
+  if(need)bad('A value is missing.');
+  return sum;
+}
+const num=t=>evalExpr(String(t).trim().toUpperCase(),new Map(),0);
+function findIns(ch,mn,ops){
+  if(ch.z){
+    if(['SUB','AND','OR','XOR','CP'].includes(mn)&&ops.length===2&&ops[0]==='A')ops=ops.slice(1);
+    if(['ADD','ADC','SBC'].includes(mn)&&ops.length===1)ops=['A',...ops];
+  }
+  if(mn==='RST')return ops.length===1?{ins:ch.T.m[0xC7],vals:{n:ops[0]},rst:true}:null;
+  let best=null,top=-1;
+  for(const ins of has(ch.byName,mn)?ch.byName[mn]:[]){
+    if(ins.ops.length!==ops.length)continue;
+    let n=0,ok=true;const vals={};
+    for(let k=0;k<ops.length&&ok;k++){
+      const o=ops[k],p=ins.ops[k];
+      if(o===p){n++;continue}
+      if(p.endsWith('+d)')){
+        const X=p.slice(1,3);
+        if(o.startsWith('('+X)&&o.endsWith(')')&&/^([+-].+)?$/.test(o.slice(3,-1))){vals.d=o.slice(3,-1)||'0';n++}else ok=false;
+        continue;
+      }
+      const ph=p.match(/^(\()?(nn|n|e)\)?$/),par=/^\(.*\)$/.test(o),inner=par?o.slice(1,-1):o;
+      if(!ph||!!ph[1]!==par||!inner||ch.reserved.has(inner)||(ch.z&&/^I[XY]\b/.test(inner)))ok=false;else vals[ph[2]]=inner;
+    }
+    if(ok&&n>top){best={ins,vals};top=n}
+  }
+  return best;
+}
+const fill=(ins,v)=>ins.asm.replace(/\b(nn|n|e)\b/,()=>v.nn||v.n||v.e);
+function hint(id,mn,ops){
+  const ch=CHIPS[id],ot=CHIPS[other(id)];
+  if(!ch.z&&mn==='LDA'&&ops[0]==='M')bad('The 8085 has no LDA M. To copy memory at HL into A, write MOV A,M.','MOV A,M');
+  const r=findIns(ot,mn,ops);
+  if(r&&!r.rst){
+    const i=r.ins,eq=i.tab==='m'&&!DIFF.has(i.op)&&ch.T.m[i.op];
+    if(eq){const f=fill(eq,r.vals);bad(`This is ${ot.name} code. On the ${ch.name}, write ${f}.`,f)}
+    bad(`${mn} is ${ot.name} code, and the ${ch.name} has no single instruction for it.`);
+  }
+  if(ch.z&&mn==='LD'&&ops.length===2&&/^\(/.test(ops[1]))bad('An 8-bit register other than A cannot load from a fixed address. Load A first, then copy it.');
+  if(has(ch.byName,mn))bad(`${mn} cannot be used with "${ops.join(',')||'no operand'}".`);
+  bad(`"${mn}" is not a ${ch.name} instruction.`);
+}
+function assemble(src,id){
+  const ch=CHIPS[id],sym=new Map(),errs=[],notes=[],lines=[],at=new Map(),used=new Set(),raw=src.split('\n');
+  let pc=0,ended=false,start=null,hexNote=false;
+  const word=w=>has(ch.byName,w)||DIR.has(w);
+  const guard=(L,f)=>{try{f()}catch(e){if(!e||!e.m)throw e;L.err=true;errs.push({i:L.i,m:e.m,fix:e.fix,text:L.text})}};
+  raw.forEach((line,i)=>{
+    const[body,comment]=cutComment(line),L={i,addr:null,bytes:[],ins:null,data:null,text:'',label:'',comment};lines.push(L);
+    let s=body.trim();if(ended||!s)return;
+    guard(L,()=>{
+      let label=null,m=s.match(/^([A-Za-z_?@.][\w?@.]*)\s*:\s*/);
+      if(m){label=m[1];s=s.slice(m[0].length)}
+      else if((m=s.match(/^([A-Za-z_?@.][\w?@.]*)\s+([A-Za-z]+)\b/))){const a=m[1].toUpperCase();if(word(m[2].toUpperCase())&&(!word(a)||a==='END')){label=m[1];s=s.slice(m[1].length).trim()}}
+      L.text=s;L.label=label||'';const key=label&&label.toUpperCase();
+      let mn='',ops=[];
+      if(s){m=s.match(/^([A-Za-z]+)\s*,?\s*(.*)$/);if(!m)bad(`Cannot read "${s}". Start with a label or an instruction.`);mn=m[1].toUpperCase();ops=m[2]?splitOps(m[2]):[]}
+      if(key){
+        if(ch.reserved.has(key))bad(`"${label}" is a register or condition name and cannot be a label.`);
+        if(sym.has(key))bad(`The label ${label} is used twice.`);
+        if(mn!=='EQU')sym.set(key,pc);
+      }
+      if(!mn)return;
+      if(mn==='EQU'){if(!key)bad('EQU needs a name, such as COUNT EQU 5.');sym.set(key,evalExpr(ops[0]||'',sym,pc));return}
+      if(mn==='END'){ended=true;return}
+      if(mn==='ORG'){const v=evalExpr(ops[0]||'',sym,pc);if(v<0||v>65535)bad('ORG needs an address from 0000H to FFFFH.');pc=v;if(key)sym.set(key,pc);return}
+      if(mn==='DS'||mn==='DEFS'){const v=evalExpr(ops[0]||'',sym,pc);if(v<0||pc+v>65536)bad('That space does not fit in memory.');L.addr=pc;pc+=v;return}
+      if(DIR.has(mn)){
+        const wide=mn==='DW'||mn==='DEFW';if(!ops.length)bad(`${mn} needs at least one value.`);
+        L.addr=pc;L.data=[];
+        for(const o of ops){if(!wide&&/^"[^"]*"$/.test(o)&&o.length!==3)for(const c of o.slice(1,-1)){L.data.push({v:c.charCodeAt(0)&255});pc++}else{L.data.push({x:o,wide});pc+=wide?2:1}}
+      }else{
+        const f=findIns(ch,mn,ops);if(!f)hint(id,mn,ops);
+        L.ins=f.ins;L.vals=f.vals;L.rst=f.rst;L.addr=pc;if(start===null)start=pc;pc+=f.ins.len;
+        if(!ch.z&&(mn==='JP'||mn==='CP'))notes.push({i,m:mn==='JP'?'On the 8085, JP means "jump if positive". JMP always jumps.':'On the 8085, CP means "call if positive". Use CPI or CMP to compare.'});
+      }
+      if(pc>65536)bad('The program runs past FFFFH.');
+    });
+  });
+  for(const L of lines)if(!L.err)guard(L,()=>{
+    const put=v=>{L.bytes.push(v&255)};
+    const val=(x,lo,hi,bits)=>{const v=evalExpr(x,sym,L.addr);if(v<lo||v>hi)bad(`${x} does not fit in ${bits} bits.`);
+      if(!hexNote&&/^[A-F][0-9A-F]*H$/.test(x)&&!sym.has(x)){hexNote=true;notes.push({i:L.i,m:`Many assemblers need a leading zero here: 0${x}.`})}return v};
+    if(L.data)for(const d of L.data){if(d.x===undefined)put(d.v);else if(d.wide){const v=val(d.x,-32768,65535,16);put(v);put(v>>8)}else put(val(d.x,-128,255,8))}
+    else if(L.ins){
+      const I=L.ins;at.set(L.addr,L.i);
+      if(L.rst){
+        const v=evalExpr(L.vals.n,sym,L.addr);
+        if(ch.z?(v<0||v>56||v%8):(v<0||v>7))bad(ch.z?'RST needs 00H, 08H, 10H, 18H, 20H, 28H, 30H or 38H.':'RST needs a number from 0 to 7.');
+        const op=0xC7|(ch.z?v:v<<3);put(op);L.ins=ch.T.m[op];
+      }else{
+        I.pre.forEach(put);if(I.pre.length<2)put(I.op);
+        for(const a of I.args){
+          if(a==='nn'){const v=L.target=val(L.vals.nn,-32768,65535,16);put(v);put(v>>8)}
+          else if(a==='n')put(val(L.vals.n,-128,255,8));
+          else if(a==='d'){const v=evalExpr(L.vals.d,sym,L.addr);if(v<-128||v>127)bad('The index offset must be from -128 to 127.');put(v)}
+          else{const v=evalExpr(L.vals.e,sym,L.addr),e=v-L.addr-2;if(e<-128||e>127)bad(`${L.vals.e} is too far away for ${I.name}. Use JP.`);L.target=v;put(e)}
+        }
+        if(I.pre.length===2)put(I.op);
+      }
+    }
+    L.bytes.forEach((b,k)=>used.add(L.addr+k));
+  });
+  errs.sort((a,b)=>a.i-b.i);
+  return{id,raw,lines,errs,notes,sym,at,used,start:start===null?0:start};
+}
+function translate(src,from){
+  const a=assemble(src,from),to=CHIPS[other(from)],JR={0x18:0xC3,0x20:0xC2,0x28:0xCA,0x30:0xD2,0x38:0xDA};
+  return a.lines.map(L=>{
+    if(!L.ins||L.err)return a.raw[L.i];
+    const I=L.ins,fmt=(lab,t,c)=>((lab?lab+':':'').padEnd(8)+t.padEnd(c?18:0)+(c?'; '+c:'')).trimEnd(),m=I.tab==='m';
+    if(m&&from==='z80'&&I.op===0x10)return fmt(L.label,'DCR B',L.comment)+'\n'+fmt('','JNZ '+L.vals.e);
+    const op=m&&from==='z80'&&has(JR,I.op)?JR[I.op]:m&&!DIFF.has(I.op)?I.op:-1;
+    if(op<0)return fmt(L.label,'NOP','no direct equivalent for '+L.text);
+    const t=to.T.m[op];
+    return fmt(L.label,L.rst?t.asm:fill(t,L.vals),L.comment);
+  }).join('\n');
+}
+
+/* ===== CPU ===== */
+const RN=['B','C','D','E','H','L','','A'],RP=[['B','C'],['D','E'],['H','L']];
+const par=v=>{v^=v>>4;v^=v>>2;v^=v>>1;return(~v&1)<<2};
+const CFG=()=>({rom:-1,mmio:-1,ppi:false,ppiBase:0,timer:0,vec:0});
+class CPU{
+  constructor(id,cfg){this.id=id;this.ch=CHIPS[id];this.z=this.ch.z;this.cfg=cfg||CFG();this.mem=new Uint8Array(65536);this.ports=new Uint8Array(256);this.queue={};this.power('zero',0)}
+  power(mode,pc){
+    const v=()=>mode==='ff'?255:mode==='random'?Math.floor(Math.random()*256):0,s=this.s={};
+    for(const k of'ABCDEFHL'){s[k]=v();if(this.z)s[k+'2']=v()}
+    if(this.z){s.IX=v()<<8|v();s.IY=v()<<8|v()}else s.F&=0xD5;
+    Object.assign(s,{SP:v()<<8|v(),PC:pc,I:0,R:0,T:0,N:0,iff1:0,iff2:0,im:0,ei:0,pend:0,masks:7,sod:0,cw:0x9B,halted:false,spSet:false,cySet:false,calls:[]});
+    this.hist=[];this.outs=[];this.cnt=new Uint32Array(65536);this.tm=new Uint32Array(65536);this.rec={};
+  }
+  irq(){
+    const s=this.s,p=s.pend;if(!p)return null;
+    if(p&1)return this.z?{bit:1,n:'NMI',to:0x66,t:11}:{bit:1,n:'TRAP',to:0x24,t:12};
+    if(!s.iff1||s.ei)return null;
+    if(this.z)return p&2?{bit:2,n:'INT, mode '+s.im,to:0x38,vec:s.im===2,t:s.im===2?19:13}:null;
+    if(p&2&&!(s.masks&4))return{bit:2,n:'RST 7.5',to:0x3C,t:12};
+    if(p&4&&!(s.masks&2))return{bit:4,n:'RST 6.5',to:0x34,t:12};
+    if(p&8&&!(s.masks&1))return{bit:8,n:'RST 5.5',to:0x2C,t:12};
+    return p&16?{bit:16,n:'INTR',to:0x38,t:12}:null;
+  }
+  rd(a){
+    const m=this.cfg.mmio;if(m>=0&&a>=m&&a<m+256)return this.input(a-m);
+    const v=this.mem[a];this.rec.r.push(a);this.rec.acc.push({k:'MR',a,d:v});return v;
+  }
+  wr(a,v){
+    const m=this.cfg.mmio;v&=255;if(m>=0&&a>=m&&a<m+256){this.output(a-m,v);return}
+    this.rec.acc.push({k:'MW',a,d:v});
+    if(a<=this.cfg.rom){this.rec.note=`Address ${hs(a,4)} is ROM, so the write had no effect.`;return}
+    this.rec.w.push([a,this.mem[a],v]);this.mem[a]=v;
+  }
+  input(p){
+    const q=this.queue[p];let v=this.ports[p];
+    if(q&&q.length){v=q.shift();this.rec.q.push([p,v])}
+    this.rec.io.push({d:'in',p,v});this.rec.acc.push({k:'IOR',a:p,d:v});return v;
+  }
+  output(p,v){
+    const c=this.cfg,s=this.s,R=this.rec,k=p-c.ppiBase;R.io.push({d:'out',p,v});R.acc.push({k:'IOW',a:p,d:v});this.outs.push([p,v]);
+    const set=(q,x)=>{R.pw.push([q,this.ports[q]]);this.ports[q]=x};
+    if(c.ppi&&k>=0&&k<4){
+      const B=c.ppiBase;
+      if(k===3){
+        if(v&0x80){s.cw=v;if(!(v&16))set(B,0);if(!(v&2))set(B+1,0);set(B+2,this.ports[B+2]&(((v&8)?0xF0:0)|((v&1)?15:0)))}
+        else{const b=1<<(v>>1&7);set(B+2,v&1?this.ports[B+2]|b:this.ports[B+2]&~b)}
+        set(p,v);return;
+      }
+      if((k===0&&s.cw&16)||(k===1&&s.cw&2)||(k===2&&(s.cw&9)===9)){R.note=`8255 port ${'ABC'[k]} is set as an input. Send a control word to ${hs(B+3)} first.`;return}
+      if(k===2){const m=((s.cw&8)?0:0xF0)|((s.cw&1)?0:15);v=(this.ports[p]&~m)|(v&m)}
+    }
+    set(p,v);
+  }
+  clockTo(t){const s=this.s,n=this.cfg.timer;if(n>0&&Math.floor((s.T+t)/n)>Math.floor(s.T/n))s.pend|=2;s.T+=t}
+  step(){
+    const s=this.s,q=this.irq();
+    if(s.halted&&!q)return null;
+    const ins=q?null:decode(this.ch,this.mem,s.PC);if(!q&&!ins)return null;
+    const pc=s.PC,R=this.rec={pc,before:{...s},r:[],w:[],pw:[],io:[],q:[],acc:[],alu:null,note:'',taken:true,irq:q,ins,bytes:[]};
+    if(q){
+      s.halted=false;s.pend&=~q.bit;if(this.z&&q.bit===1)s.iff1=0;else{s.iff1=0;s.iff2=0}
+      let to=q.to;if(q.vec){const a=s.I<<8|this.cfg.vec;to=this.rd(a)|this.rd(a+1&65535)<<8}
+      this.call(to);R.text='Interrupt '+q.n;R.t=q.t;
+    }else{
+      R.v=argsOf(ins,this.mem,pc);R.text=showIns(ins,R.v);for(let i=0;i<ins.len;i++)R.bytes.push(this.mem[pc+i&65535]);
+      s.ei=0;this.x=ins.x;if(ins.args.includes('d'))this.ea=s[ins.x]+R.v.d&65535;
+      s.PC=pc+ins.len&65535;s.R=(s.R&128)|(s.R+(ins.pre.length?2:1)&127);
+      const f=ins.tab.endsWith('cb')?this.cbOp(ins.op):ins.tab==='ed'?this.edOp(ins.op):this.main(ins.op,R.v);
+      R.taken=f!==false;R.t=R.taken?ins.t:ins.t2;
+      this.cnt[pc]++;this.tm[pc]+=R.t;
+    }
+    this.clockTo(R.t);s.N++;
+    this.hist.push(R);if(this.hist.length>25000)this.hist.splice(0,5000);
+    return R;
+  }
+  back(){
+    const R=this.hist.pop();if(!R)return false;
+    for(let i=R.w.length-1;i>=0;i--)this.mem[R.w[i][0]]=R.w[i][1];
+    for(let i=R.pw.length-1;i>=0;i--)this.ports[R.pw[i][0]]=R.pw[i][1];
+    for(let i=R.q.length-1;i>=0;i--)(this.queue[R.q[i][0]]=this.queue[R.q[i][0]]||[]).unshift(R.q[i][1]);
+    for(const o of R.io)if(o.d==='out')this.outs.pop();
+    if(R.ins){this.cnt[R.pc]--;this.tm[R.pc]-=R.t}
+    this.s=R.before;return true;
+  }
+  hl(){const s=this.s;return this.x?s[this.x]:s.H<<8|s.L}
+  setHL(v){const s=this.s;v&=65535;if(this.x)s[this.x]=v;else{s.H=v>>8;s.L=v&255}}
+  adr(){return this.x?this.ea:this.s.H<<8|this.s.L}
+  g(i){return i===6?this.rd(this.adr()):this.s[RN[i]]}
+  p(i,v){if(i===6)this.wr(this.adr(),v);else this.s[RN[i]]=v&255}
+  rp(i){const s=this.s;return i===3?s.SP:i===2?this.hl():s[RP[i][0]]<<8|s[RP[i][1]]}
+  wp(i,v){const s=this.s;v&=65535;if(i===3)s.SP=v;else if(i===2)this.setHL(v);else{s[RP[i][0]]=v>>8;s[RP[i][1]]=v&255}}
+  push(v){const s=this.s;s.SP=s.SP-1&65535;this.wr(s.SP,v>>8);s.SP=s.SP-1&65535;this.wr(s.SP,v&255)}
+  pop(){const s=this.s,l=this.rd(s.SP);s.SP=s.SP+1&65535;const h=this.rd(s.SP);s.SP=s.SP+1&65535;return h<<8|l}
+  call(a){const s=this.s,ret=s.PC;this.push(ret);s.calls=[...s.calls.slice(-199),{from:this.rec.pc,to:a,ret}];s.PC=a}
+  ret(){const s=this.s,c=s.calls;s.PC=this.pop();if(!c.length)this.rec.note='A return ran without a matching call.';else if(c[c.length-1].ret===s.PC)s.calls=c.slice(0,-1)}
+  sz(v){return(v&128)|(v?0:64)|(this.z?v&0x28:0)}
+  alu(y,v){
+    const s=this.s,a=s.A,z=this.z,c=y===1||y===3?s.F&1:0;let q;
+    if(c!==undefined&&(y===1||y===3)&&!s.cySet)this.rec.note='This used the carry flag before the program set it. Clear it first or use the version without carry.';
+    if(y<2){
+      const r=a+v+c;q=r&255;s.A=q;
+      s.F=this.sz(q)|((a^v^q)&16)|(z?((~(a^v)&(a^q)&128)?4:0):par(q))|(r>255?1:0);
+    }else if(y<4||y===7){
+      const r=a-v-c,h=(a^v^r)&16;q=r&255;
+      s.F=z?(q&128)|(q?0:64)|((y===7?v:q)&0x28)|h|(((a^v)&(a^q)&128)?4:0)|2|(r<0?1:0):this.sz(q)|(h?0:16)|par(q)|(r<0?1:0);
+      if(y!==7)s.A=q;
+    }else{q=y===4?a&v:y===5?a^v:a|v;s.A=q;s.F=this.sz(q)|(y===4?16:0)|par(q)}
+    s.cySet=true;this.rec.alu={y,a,v,c,q};
+  }
+  accOp(y){
+    const s=this.s,z=this.z,a=s.A,c=s.F&1;let q=a,k=c;
+    if(y<4){
+      if(y===0){k=a>>7;q=a<<1|k}else if(y===1){k=a&1;q=a>>1|k<<7}else if(y===2){k=a>>7;q=a<<1|c}else{k=a&1;q=a>>1|c<<7}
+      s.A=q&255;s.F=z?(s.F&0xC4)|(s.A&0x28)|k:(s.F&0xFE)|k;s.cySet=true;
+    }else if(y===4){
+      const n=z&&s.F&2;let f=0;if(s.F&16||(a&15)>9)f=6;if(c||a>0x99){f|=0x60;k=1}
+      q=(n?a-f:a+f)&255;s.A=q;s.F=this.sz(q)|((a^q)&16)|par(q)|(n?2:0)|k;
+    }else if(y===5){s.A=a^255;if(z)s.F=(s.F&0xC5)|(s.A&0x28)|18}
+    else{s.cySet=true;s.F=y===6?(z?(s.F&0xC4)|(a&0x28)|1:s.F|1):z?(s.F&0xC4)|(a&0x28)|(c?16:0)|(c^1):s.F^1}
+  }
+  main(op,v){
+    const s=this.s,z=this.z,x=op>>6,y=op>>3&7,k=op&7,F=s.F;
+    const cond=i=>!!(F&[64,1,4,128][i>>1])===!!(i&1),swap=(a,b)=>{const t=s[a];s[a]=s[b];s[b]=t};
+    if(x===1){if(op===0x76)s.halted=true;else this.p(y,this.g(k));return}
+    if(x===2){this.alu(y,this.g(k));return}
+    if(x===0)switch(k){
+      case 0:
+        if(y===0)return;
+        if(!z){
+          if(y===4)s.A=s.masks|(s.iff1?8:0)|(s.pend&8?16:0)|(s.pend&4?32:0)|(s.pend&2?64:0);
+          else{if(s.A&8)s.masks=s.A&7;if(s.A&16)s.pend&=~2;if(s.A&64)s.sod=s.A>>7}
+          return;
+        }
+        if(y===1){swap('A','A2');swap('F','F2');return}
+        if(y===2){s.B=s.B-1&255;if(!s.B)return false}else if(y>3&&!cond(y-4))return false;
+        s.PC=v.e;return;
+      case 1:
+        if(y&1){const a=this.hl(),b=this.rp(y>>1),r=a+b;this.setHL(r);s.F=z?(F&0xC4)|(r>>8&0x28)|((a^b^r)>>8&16)|(r>65535?1:0):(F&0xFE)|(r>65535?1:0);s.cySet=true}
+        else{this.wp(y>>1,v.nn);if(y===6)s.spSet=true}
+        return;
+      case 2:
+        if(y<4){const a=this.rp(y>>1);if(y&1)s.A=this.rd(a);else this.wr(a,s.A)}
+        else if(y===4){const h=this.hl();this.wr(v.nn,h&255);this.wr(v.nn+1&65535,h>>8)}
+        else if(y===5){const l=this.rd(v.nn);this.setHL(this.rd(v.nn+1&65535)<<8|l)}
+        else if(y===6)this.wr(v.nn,s.A);else s.A=this.rd(v.nn);
+        return;
+      case 3:this.wp(y>>1,this.rp(y>>1)+(y&1?-1:1));return;
+      case 4:{const q=this.g(y)+1&255;this.p(y,q);s.F=(F&1)|this.sz(q)|((q&15)?0:16)|(z?(q===128?4:0):par(q));return}
+      case 5:{const q=this.g(y)-1&255,b=(q&15)===15;this.p(y,q);s.F=(F&1)|this.sz(q)|(z?(b?16:0)|(q===127?4:0)|2:(b?0:16)|par(q));return}
+      case 6:this.p(y,v.n);return;
+      default:this.accOp(y);return;
+    }
+    switch(k){
+      case 0:if(!cond(y))return false;this.ret();return;
+      case 1:
+        if(!(y&1)){const w=this.pop();if(y===6){s.A=w>>8;s.F=z?w&255:w&0xD5;s.cySet=true}else this.wp(y>>1,w)}
+        else if(y===1)this.ret();else if(y===3){for(const r of'BCDEHL')swap(r,r+'2')}
+        else if(y===5)s.PC=this.hl();else{s.SP=this.hl();s.spSet=true}
+        return;
+      case 2:if(!cond(y))return false;s.PC=v.nn;return;
+      case 3:
+        if(y===0)s.PC=v.nn;else if(y===2)this.output(v.n,s.A);else if(y===3)s.A=this.input(v.n);
+        else if(y===4){const a=s.SP,b=a+1&65535,l=this.rd(a),h=this.rd(b),o=this.hl();this.wr(b,o>>8);this.wr(a,o&255);this.setHL(h<<8|l)}
+        else if(y===5){swap('D','H');swap('E','L')}
+        else{s.iff1=s.iff2=y===7?1:0;s.ei=y===7?1:0}
+        return;
+      case 4:if(!cond(y))return false;this.call(v.nn);return;
+      case 5:if(y===1)this.call(v.nn);else this.push(y===6?s.A<<8|s.F:this.rp(y>>1));return;
+      case 6:this.alu(y,v.n);return;
+      default:this.call(y*8);
+    }
+  }
+  cbOp(op){
+    const s=this.s,x=op>>6,y=op>>3&7,k=this.x?6:op&7,a=this.g(k),c=s.F&1;
+    if(x===1){const b=a>>y&1;s.F=c|16|(b?0:68)|(y===7&&b?128:0)|(a&0x28);return}
+    if(x===2){this.p(k,a&~(1<<y));return}
+    if(x===3){this.p(k,a|1<<y);return}
+    const o=y&1?a&1:a>>7;
+    const q=[a<<1|o,a>>1|o<<7,a<<1|c,a>>1|c<<7,a<<1,a>>1|(a&128),a<<1|1,a>>1][y]&255;
+    this.p(k,q);s.F=this.sz(q)|par(q)|o;s.cySet=true;
+  }
+  edOp(op){
+    const s=this.s,y=op>>3&7,k=op&7,F=s.F;
+    if(op<0x80)switch(k){
+      case 0:{const q=this.input(s.C);s[RN[y]]=q;s.F=(F&1)|this.sz(q)|par(q);return}
+      case 1:this.output(s.C,s[RN[y]]);return;
+      case 2:{const a=this.hl(),b=this.rp(y>>1),c=F&1,r=y&1?a+b+c:a-b-c,q=r&65535;this.setHL(q);
+        const v=y&1?~(a^b)&(a^q):(a^b)&(a^q);
+        s.F=(q>>8&0xA8)|(q?0:64)|((a^b^r)>>8&16)|(v&32768?4:0)|(y&1?0:2)|(r<0||r>65535?1:0);s.cySet=true;return}
+      case 3:{const n=this.rec.v.nn;if(y&1){const l=this.rd(n);this.wp(y>>1,this.rd(n+1&65535)<<8|l);if(y===7)s.spSet=true}else{const w=this.rp(y>>1);this.wr(n,w&255);this.wr(n+1&65535,w>>8)}return}
+      case 4:{const v=s.A;s.A=0;this.alu(2,v);return}
+      case 5:this.ret();s.iff1=s.iff2;return;
+      case 6:s.im=y===0?0:y===2?1:2;return;
+      default:
+        if(y===0)s.I=s.A;else if(y===1)s.R=s.A;
+        else if(y<4){s.A=y===2?s.I:s.R;s.F=(F&1)|this.sz(s.A)|(s.iff2?4:0)}
+        else{const a=this.hl(),m=this.rd(a);if(y===4){this.wr(a,(s.A&15)<<4|m>>4);s.A=(s.A&240)|(m&15)}else{this.wr(a,(m&15)<<4|(s.A&15));s.A=(s.A&240)|m>>4}s.F=(F&1)|this.sz(s.A)|par(s.A)}
+        return;
+    }
+    const dir=y&1?-1:1,rep=y>5,a=this.hl();let more;
+    if(k===0){const v=this.rd(a),n=s.A+v;this.wr(this.rp(1),v);this.wp(1,this.rp(1)+dir);this.wp(0,this.rp(0)-1);more=this.rp(0)!==0;s.F=(F&0xC1)|(more?4:0)|(n&8)|(n&2?32:0)}
+    else if(k===1){const v=this.rd(a),q=s.A-v&255,h=(s.A^v^q)&16,n=q-(h?1:0);this.wp(0,this.rp(0)-1);const b=this.rp(0)!==0;s.F=(F&1)|2|(q&128)|(q?0:64)|h|(b?4:0)|(n&8)|(n&2?32:0);more=b&&q!==0}
+    else if(k===2){this.wr(a,this.input(s.C));s.B=s.B-1&255;more=s.B!==0;s.F=(F&1)|2|this.sz(s.B)}
+    else{const v=this.rd(a);s.B=s.B-1&255;this.output(s.C,v);more=s.B!==0;s.F=(F&1)|2|this.sz(s.B)}
+    this.setHL(a+dir);
+    if(rep){if(!more)return false;s.PC=this.rec.pc}
+  }
+}
+
+/* ===== Explanations ===== */
+const CTEXT=['the last result was not zero','the last result was zero','there was no carry','there was a carry','the parity flag is 0','the parity flag is 1','the sign flag is 0','the sign flag is 1'];
+function say(R,z){
+  if(R.irq)return`${R.irq.n} was accepted. The return address is saved on the stack and the CPU jumps to the service routine.`;
+  const I=R.ins,op=I.op,x=op>>6,y=op>>3&7,k=op&7,X=I.x||'HL',P=['BC','DE',X,'SP'],v=R.v;
+  const M=I.args.includes('d')?`memory at ${I.x} ${v.d<0?'-':'+'} ${Math.abs(v.d)}`:`memory at the address in ${X}`,N=i=>i===6?M:RN[i];
+  const n=v.nn!==undefined?hs(v.nn,4):v.e!==undefined?hs(v.e,4):v.n!==undefined?hs(v.n):'';
+  const cond=(a,i)=>`${a} if ${CTEXT[i]}.`+(R.known===false?'':R.taken?' True, so it does.':' Not true, so it continues with the next line.');
+  const alu=(i,q)=>[`Add ${q} to A.`,`Add ${q} and the carry to A.`,`Subtract ${q} from A.`,`Subtract ${q} and the borrow from A.`,`AND A with ${q}. A bit stays 1 only if both bits are 1.`,`XOR A with ${q}. A bit becomes 1 if the bits differ.`,`OR A with ${q}. A bit becomes 1 if either bit is 1.`,`Compare A with ${q}. Only the flags change.`][i];
+  if(I.tab.endsWith('cb')){const q=I.x?M:N(k);return x===0?['Rotate left','Rotate right','Rotate left through the carry','Rotate right through the carry','Shift left','Shift right, keeping the sign bit','','Shift right, filling with 0'][y]+`: ${q}.`:x===1?`Test bit ${y} of ${q}. The zero flag is 1 if the bit is 0.`:`${x===2?'Clear':'Set'} bit ${y} of ${q}.`}
+  if(I.tab==='ed'){
+    if(op>=0x80){const d=y&1?'down':'up';return['Copy a byte from (HL) to (DE)','Compare A with the byte at (HL)','Read port C into memory at HL','Send the byte at HL to port C'][k]+`, move the pointer ${d} and reduce ${k<2?'BC':'B'}.`+(y>5?' Repeat until finished.':'')}
+    return[`Read the port numbered in C into ${RN[y]}.`,`Send ${RN[y]} to the port numbered in C.`,`${y&1?'Add':'Subtract'} ${P[y>>1]} and the carry ${y&1?'to':'from'} HL.`,y&1?`Load ${P[y>>1]} from memory at ${n}.`:`Store ${P[y>>1]} in memory at ${n}.`,'Change the sign of A (0 minus A).','Return from an interrupt routine.',`Select interrupt mode ${y===0?0:y===2?1:2}.`,['Copy A into I.','Copy A into R.','Copy I into A.','Copy R into A.','Rotate one hex digit right between A and memory at HL.','Rotate one hex digit left between A and memory at HL.'][y]][k];
+  }
+  if(op===0x76)return'Stop until a reset or an interrupt.';
+  if(x===1)return`Copy ${N(k)} into ${N(y)}.`;
+  if(x===2)return alu(y,N(k));
+  if(x===0)switch(k){
+    case 0:if(y===0)return'Do nothing for 4 T-states.';if(!z)return y===4?'Read the interrupt masks, pending requests and serial input into A.':'Set the interrupt masks and serial output from A.';
+      if(y===1)return"Swap AF with AF'.";if(y===2)return`Reduce B by 1 and jump to ${n} if B is not zero.`;return y===3?`Jump to ${n}.`:cond(`Jump to ${n}`,y-4);
+    case 1:return y&1?`Add ${P[y>>1]} to ${X}.`:`Put ${n} into ${P[y>>1]}.`;
+    case 2:return y<4?(y&1?`Load A from memory at the address in ${P[y>>1]}.`:`Store A in memory at the address in ${P[y>>1]}.`):[`Store ${X} at ${n}, low byte first.`,`Load ${X} from ${n}, low byte first.`,`Store A in memory at ${n}.`,`Load A from memory at ${n}.`][y-4];
+    case 3:return`${y&1?'Reduce':'Increase'} ${P[y>>1]} by 1. The flags do not change.`;
+    case 4:case 5:return`${k===4?'Increase':'Reduce'} ${N(y)} by 1.`;
+    case 6:return`Put ${n} into ${N(y)}.`;
+    default:return['Rotate A left.','Rotate A right.','Rotate A left through the carry.','Rotate A right through the carry.','Adjust A to a valid BCD result.','Invert every bit of A.','Set the carry flag.','Invert the carry flag.'][y];
+  }
+  switch(k){
+    case 0:return cond('Return from the subroutine',y);
+    case 1:return y&1?{1:'Take the return address off the stack and jump to it.',3:'Swap BC, DE and HL with their alternate set.',5:`Jump to the address in ${X}.`,7:`Copy ${X} into SP.`}[y]:`Take two bytes off the stack into ${y===6?'A and the flags':P[y>>1]}.`;
+    case 2:return cond(`Jump to ${n}`,y);
+    case 3:return[`Jump to ${n}.`,'',`Send A to port ${n}.`,`Read port ${n} into A.`,`Swap ${X} with the top two bytes of the stack.`,'Swap DE and HL.','Disable maskable interrupts.','Enable maskable interrupts after the next instruction.'][y];
+    case 4:return cond(`Call the subroutine at ${n}`,y);
+    case 5:return y===1?`Save the return address on the stack and jump to the subroutine at ${n}.`:`Save ${y===6?'A and the flags':P[y>>1]} on the stack. SP goes down by 2.`;
+    case 6:return alu(y,n);
+    default:return`Save the return address and jump to ${hs(y*8,4)}.`;
+  }
+}
+function flagText(I,z){
+  const op=I.op,x=op>>6,y=op>>3&7,k=op&7,cy=z?'H, N, C':'CY';
+  if(I.tab.endsWith('cb'))return x===0?'All':x===1?'Z, H, N':'None';
+  if(I.tab==='ed')return op>=0x80?(k===0?'H, P/V, N':k===1?'All except C':'Z, N'):k===0&&op<0x80?'All except C':k===2||k===4?'All':k===7&&y>1?'All except C':'None';
+  if(x===2||(x===3&&k===6))return'All';
+  if(x===0){if(k===4||k===5)return'All except carry';if(k===1&&y&1)return cy;if(k===7)return y===4?'All':y===5?(z?'H, N':'None'):cy}
+  return op===0xF1?'All, from the stack':'None';
+}
+
+/* ===== Examples ===== */
+const pair=(z80,i8085)=>({z80,i8085});
+const EX=[
+{n:'Add two numbers',want:{A:13,T:[22,23]},...pair(`; Add 08H and 05H
+start:  LD A,08H      ; A = 08H
+        LD B,05H      ; B = 05H
+        ADD A,B       ; A = A + B
+end:    HALT`,`; Add 08H and 05H
+start:  MVI A,08H     ; A = 08H
+        MVI B,05H     ; B = 05H
+        ADD B         ; A = A + B
+end:    HLT`)},
+{n:'Store and add in memory',want:{mem:{0x2050:0x45,0x2052:0x22,0x2054:0x67}},...pair(`        LD A,45H
+        LD (2050H),A
+        LD A,22H
+        LD (2052H),A
+        LD A,(2050H)
+        LD B,A
+        LD A,(2052H)
+        ADD A,B
+        LD (2054H),A  ; store the sum
+        HALT`,`        MVI A,45H
+        STA 2050H
+        MVI A,22H
+        STA 2052H
+        LDA 2050H
+        MOV B,A
+        LDA 2052H
+        ADD B
+        STA 2054H     ; store the sum
+        HLT`)},
+{n:'Add with carry',want:{A:0x70},...pair(`        LD A,67H
+        LD B,0E5H
+        LD C,23H
+        ADD A,B       ; 4CH with a carry
+        ADC A,C       ; 4CH + 23H + 1
+        HALT`,`        MVI A,67H
+        MVI B,0E5H
+        MVI C,23H
+        ADD B         ; 4CH with a carry
+        ADC C         ; 4CH + 23H + 1
+        HLT`)},
+{n:'Subtract with borrow',want:{A:0x5E},...pair(`        LD A,67H
+        LD B,0E5H
+        LD C,23H
+        SUB B         ; 82H with a borrow
+        SBC A,C       ; 82H - 23H - 1
+        HALT`,`        MVI A,67H
+        MVI B,0E5H
+        MVI C,23H
+        SUB B         ; 82H with a borrow
+        SBB C         ; 82H - 23H - 1
+        HLT`)},
+{n:'Multiply 9 by 4',want:{A:36},...pair(`        LD A,00H      ; total = 0
+        LD B,09H
+        LD C,04H      ; count = 4
+again:  ADD A,B       ; total = total + 9
+        DEC C         ; count = count - 1
+        JP NZ,again   ; count = 0?
+        HALT`,`        MVI A,00H     ; total = 0
+        MVI B,09H
+        MVI C,04H     ; count = 4
+again:  ADD B         ; total = total + 9
+        DCR C         ; count = count - 1
+        JNZ again     ; count = 0?
+        HLT`)},
+{n:'Divide 10 by 2',want:{A:5},...pair(`; Exact division only
+        LD A,0AH
+        LD B,02H
+        LD C,00H      ; answer = 0
+again:  INC C
+        SUB B
+        JP NZ,again
+        LD A,C
+        HALT`,`; Exact division only
+        MVI A,0AH
+        MVI B,02H
+        MVI C,00H     ; answer = 0
+again:  INR C
+        SUB B
+        JNZ again
+        MOV A,C
+        HLT`)},
+{n:'Square root of 16',want:{A:4,mem:{0x2051:4}},...pair(`; Subtract 1, 3, 5, 7 and count
+        LD A,10H
+        LD D,01H      ; odd number
+        LD E,00H      ; answer
+again:  INC E
+        SUB D
+        INC D
+        INC D
+        CP 00H
+        JP NZ,again
+        LD A,E
+        LD (2051H),A
+        HALT`,`; Subtract 1, 3, 5, 7 and count
+        MVI A,10H
+        MVI D,01H     ; odd number
+        MVI E,00H     ; answer
+again:  INR E
+        SUB D
+        INR D
+        INR D
+        CPI 00H
+        JNZ again
+        MOV A,E
+        STA 2051H
+        HLT`)},
+{n:'Stack: PUSH and POP',want:{H:0x22,L:0x33,SP:0x2100},...pair(`        LD SP,2100H
+        LD BC,2233H
+        PUSH BC
+        POP HL
+        HALT`,`        LXI SP,2100H
+        LXI B,2233H
+        PUSH B
+        POP H
+        HLT`)},
+{n:'Delay loop and timing',want:{B:0,T:[3581,3579]},...pair(`        LD B,0FFH
+loop:   DEC B
+        JP NZ,loop
+        HALT`,`        MVI B,0FFH
+loop:   DCR B
+        JNZ loop
+        HLT`)},
+{n:'Subroutine: CALL and RET',want:{A:42,B:0,SP:0x2100},...pair(`        LD SP,2100H
+        CALL delay
+        LD A,2AH
+        HALT
+delay:  LD B,03H
+wait:   DEC B
+        JP NZ,wait
+        RET`,`        LXI SP,2100H
+        CALL delay
+        MVI A,2AH
+        HLT
+delay:  MVI B,03H
+wait:   DCR B
+        JNZ wait
+        RET`)},
+{n:'8255 output',ppi:true,want:{port:{0:0xAA}},...pair(`        LD A,80H      ; ports A, B, C are outputs
+        OUT (03H),A   ; control word
+        LD A,55H
+        CPL
+        OUT (00H),A   ; port A
+        HALT`,`        MVI A,80H     ; ports A, B, C are outputs
+        OUT 03H       ; control word
+        MVI A,55H
+        CMA
+        OUT 00H       ; port A
+        HLT`)},
+{n:'Copy a block of text',want:{mem:{0x2050:0x48,0x205B:0x41}},...pair(`        LD HL,text
+        LD DE,2050H
+        LD BC,000CH
+        LDIR          ; copy 12 bytes
+        HALT
+text:   DB "HENRY WAMBUA"`,`        LXI H,text
+        LXI D,2050H
+        MVI B,0CH
+next:   MOV A,M
+        STAX D
+        INX H
+        INX D
+        DCR B
+        JNZ next
+        HLT
+text:   DB "HENRY WAMBUA"`)},
+{n:'Count interrupts',...pair(`; Run, then press INT in the Lab
+        LD SP,2100H
+        IM 1
+        EI
+wait:   HALT
+        JP wait
+        ORG 0038H
+        LD A,(2050H)
+        INC A
+        LD (2050H),A
+        OUT (00H),A
+        EI
+        RET`,`; Run, then press RST 7.5 in the Lab
+        LXI SP,2100H
+        MVI A,18H     ; unmask all three
+        SIM
+        EI
+wait:   HLT
+        JMP wait
+        ORG 003CH
+        LDA 2050H
+        INR A
+        STA 2050H
+        OUT 00H
+        EI
+        RET`)}
+];
+
+/* ===== Small BASIC compiler ===== */
+const BASIC0=`' Multiply without a multiply instruction
+a = 9
+b = 4
+c = a * b
+OUT 0, c
+END`;
+function basic(src){
+  const out=[],vars=new Set(),blocks=[],map=[];let id=0,line=0;
+  const fail=m=>{throw{m:`Line ${line+1}: ${m}`}},put=t=>out.push('        '+t),lab=t=>out.push(t+':'),L=()=>'X'+(++id);
+  const V=v=>{v=v.toUpperCase();vars.add(v);return'V_'+v};
+  function expr(text){
+    const tk=text.match(/[0-9][0-9A-Fa-f]*[Hh]\b|\d+|[A-Za-z]\w*|\S/g)||[];let i=0;
+    const bin=(f,ops)=>{f();while(ops[tk[i]]){const o=ops[tk[i++]];put('PUSH AF');f();put('LD B,A');put('POP AF');put(o)}};
+    const fac=()=>{
+      const t=tk[i++];if(t===undefined)fail('a value is missing.');
+      if(t==='('){sum();if(tk[i++]!==')')fail('a closing bracket is missing.')}
+      else if(/^\d/.test(t)){const n=num(t);if(n>255)fail('numbers go up to 255.');put('LD A,'+n)}
+      else if(/^in$/i.test(t)&&tk[i]==='('){put(`IN A,(${num(tk[i+1])})`);if(tk[i+2]!==')')fail('write IN(port).');i+=3}
+      else if(/^[A-Za-z]/.test(t))put(`LD A,(${V(t)})`);else fail(`"${t}" was not expected.`);
+    };
+    const term=()=>bin(fac,{'*':'CALL mul8','/':'CALL div8'}),sum=()=>bin(term,{'+':'ADD A,B','-':'SUB B'});
+    sum();if(i<tk.length)fail(`"${tk[i]}" was not expected.`);
+  }
+  function cond(text,no){
+    const m=text.match(/^(.+?)(<=|>=|<>|<|>|=)(.+)$/);if(!m)fail('a comparison is needed, such as a < 5.');
+    expr(m[1]);put('PUSH AF');expr(m[3]);put('LD B,A');put('POP AF');put('CP B');
+    if(m[2]==='<='){const ok=L();put('JP Z,'+ok);put('JP NC,'+no);lab(ok)}
+    else({'=':['NZ'],'<>':['Z'],'<':['NC'],'>=':['C'],'>':['C','Z']})[m[2]].forEach(c=>put(`JP ${c},${no}`));
+  }
+  const close=t=>{const b=blocks.pop();if(!b||b.t!==t)fail('this does not match an open block.');return b};
+  put('LD SP,2100H');
+  src.split('\n').forEach((raw,i)=>{
+    line=i;const from=out.length,s=raw.replace(/'.*$/,'').trim();let m;if(!s)return;
+    if((m=s.match(/^([A-Za-z]\w*):$/)))lab('L_'+m[1]);
+    else if((m=s.match(/^IF\s+(.+)\s+THEN$/i))){const no=L();cond(m[1],no);blocks.push({t:'IF',no})}
+    else if(/^ELSE$/i.test(s)){const b=close('IF'),e=L();put('JP '+e);lab(b.no);blocks.push({t:'IF',no:e})}
+    else if(/^END\s*IF$/i.test(s))lab(close('IF').no);
+    else if((m=s.match(/^FOR\s+([A-Za-z]\w*)\s*=\s*(.+)\s+TO\s+(.+)$/i))){const a=L(),no=L();expr(m[2]);put(`LD (${V(m[1])}),A`);lab(a);cond(`${m[1]}<=${m[3]}`,no);blocks.push({t:'FOR',a,no,v:m[1]})}
+    else if(/^NEXT\b/i.test(s)){const b=close('FOR');put(`LD A,(${V(b.v)})`);put('INC A');put(`LD (${V(b.v)}),A`);put('JP '+b.a);lab(b.no)}
+    else if((m=s.match(/^WHILE\s+(.+)$/i))){const a=L(),no=L();lab(a);cond(m[1],no);blocks.push({t:'WHILE',a,no})}
+    else if(/^WEND$/i.test(s)){const b=close('WHILE');put('JP '+b.a);lab(b.no)}
+    else if((m=s.match(/^GOSUB\s+(\w+)$/i)))put('CALL L_'+m[1]);
+    else if(/^RETURN$/i.test(s))put('RET');
+    else if(/^END$/i.test(s))put('HALT');
+    else if((m=s.match(/^OUT\s+(\w+)\s*,\s*(.+)$/i))){expr(m[2]);put(`OUT (${num(m[1])}),A`)}
+    else if((m=s.match(/^([A-Za-z]\w*)\s*=\s*(.+)$/))){expr(m[2]);put(`LD (${V(m[1])}),A`)}
+    else fail(`"${s}" is not supported.`);
+    map.push({basic:s,from,to:out.length});
+  });
+  if(blocks.length)fail('a block is not closed.');
+  put('HALT');
+  const text=out.join('\n');
+  if(text.includes('mul8'))out.push('mul8:   LD C,A','        LD A,B','        OR A','        RET Z','        LD A,0','mulA:   ADD A,C','        DEC B','        JP NZ,mulA','        RET');
+  if(text.includes('div8'))out.push('div8:   LD D,A','        LD A,B','        OR A','        LD A,0FFH','        RET Z','        LD A,D','        LD C,0','divA:   CP B','        JP C,divB','        SUB B','        INC C','        JP divA','divB:   LD A,C','        RET');
+  if(vars.size){out.push('        ORG 2000H');for(const v of vars)out.push(`V_${v}: DS 1`)}
+  return{asm:out.join('\n'),map,lines:out};
+}
+
+/* ===== Lessons and challenges ===== */
+const LESSONS=[
+['Instructions and machine code','<p>The CPU only reads bytes. Assembly gives each instruction a readable name, and the assembler turns it into bytes.</p><p>The first part is the <b>opcode</b>, which says what to do. An <b>operand</b> may follow with the data or address. For example, loading A with 91H is 3E 91 on both CPUs, written LD A,91H on the Z80 and MVI A,91H on the 8085.</p>',0],
+['Fetch, decode, execute','<p>The CPU repeats three steps. It <b>fetches</b> the byte at the address in PC, <b>decodes</b> it, then <b>executes</b> it. PC moves on so it points to the next byte.</p><p>Open Inside CPU and step through a program to see each memory access.</p>',0],
+['Data transfer','<p>These instructions copy data. The source keeps its value.</p><p>Brackets on the Z80 mean "memory at this address": LD A,(2050H). The 8085 uses LDA and STA for this, and M for memory at the address in HL. 16-bit values are stored low byte first.</p>',1],
+['Addition and subtraction','<p>Results go to A. The carry flag is 1 when an addition passes FFH or a subtraction needs a borrow.</p><p>ADC and SBC (SBB on the 8085) also use the previous carry, so larger numbers can be handled a byte at a time. Clear the carry before the first ADC.</p>',2],
+['Compare and logic','<p>Compare subtracts without keeping the answer, so A does not change. Zero = 1 means equal. Carry = 1 means A is smaller, for unsigned numbers.</p><p>AND clears chosen bits, OR sets them, and XOR flips them.</p>',4],
+['Jumps and loops','<p>A conditional jump checks one flag. A loop usually reduces a counter, then jumps back while the result is not zero.</p><p>The Z80 also has JR, a shorter relative jump, and DJNZ, which reduces B and jumps in one instruction.</p>',4],
+['The stack','<p>The stack is an area of RAM. PUSH lowers SP by 2 and stores two bytes, high byte first. POP reads them back and raises SP by 2. The last item in is the first out.</p><p>Set SP before using PUSH or CALL, away from your program.</p>',7],
+['Subroutines','<p>CALL saves the address of the next instruction on the stack and jumps. RET takes that address back.</p><p>Every PUSH inside a subroutine needs a POP before RET, or RET will jump to the wrong place.</p>',9],
+['Timing and delays','<p>A T-state is one clock period. At 4 MHz it lasts 0.25 microseconds. Time = T-states divided by the clock in MHz.</p><p>The delay example takes 3581 T-states on the Z80 and 3579 on the 8085. The difference comes from the last JNZ and from HLT.</p>',8],
+['Ports and the 8255','<p>IN and OUT use a separate space of 256 ports. The 8255 adds ports A, B and C, plus a control register.</p><p>For simple I/O, the control word is 80H plus 10H if A is an input, 08H if C upper is, 02H if B is, and 01H if C lower is. Port C direction is set in two halves.</p>',10],
+['Interrupts','<p>An interrupt pauses the program and runs a service routine. A maskable interrupt can be ignored by the CPU. NMI (Z80) and TRAP (8085) cannot.</p><p>The Z80 has modes 0, 1 and 2. Mode 1 always goes to 0038H. The 8085 has fixed addresses: 5.5 at 002CH, 6.5 at 0034H and 7.5 at 003CH.</p>',12],
+['Polling, interrupts and DMA','<p>With polling, the CPU keeps asking the device if it is ready. With interrupts, the device asks for attention. With DMA, a controller moves data to memory without the CPU copying each byte.</p><p>The Lab has a calculator that compares the three.</p>',12],
+['Memory maps','<p>Both CPUs address 64 KB of memory. ROM usually holds the program and RAM holds the data and stack.</p><p>I/O can use the separate port space or be given memory addresses. You can set up either in the Lab.</p>',1],
+['BCD arithmetic','<p>BCD stores one decimal digit in each half of a byte, so 42 is stored as 42H. After adding two BCD numbers, DAA corrects the result: 15H + 27H gives 3CH, and DAA makes it 42H.</p>',2],
+['Z80 extras','<p>IX and IY point to memory with an offset, such as LD A,(IX+5). BIT, SET and RES work on one bit. LDIR copies a whole block using HL, DE and BC.</p><p>The alternate registers can be swapped in quickly with EXX and EX AF,AF\'.</p>',11]
+];
+const LIST=[{set:'[2050H]=3, [2051H]=10H, [2052H]=20H, [2053H]=5',want:'[2060H]=35H'},{set:'[2050H]=4, [2051H]=1, [2052H]=2, [2053H]=3, [2054H]=4',want:'[2060H]=0AH'}];
+let CHAL=[
+{t:'Add two bytes',task:'Add the bytes at 2050H and 2051H. Store the sum at 2052H.',hint:'Load the first byte into A, copy it to B, then load the second.',cases:[{set:'[2050H]=12H, [2051H]=30H',want:'[2052H]=42H'},{set:'[2050H]=7, [2051H]=8',want:'[2052H]=0FH'}]},
+{t:'Find the larger byte',task:'Store the larger of the bytes at 2050H and 2051H at 2052H.',hint:'After a compare, the carry is 1 when A is smaller.',cases:[{set:'[2050H]=20H, [2051H]=91H',want:'[2052H]=91H'},{set:'[2050H]=0C0H, [2051H]=15H',want:'[2052H]=0C0H'}]},
+{t:'Multiply',task:'Multiply the bytes at 2050H and 2051H. Store the answer at 2052H. The answer fits in one byte.',hint:'Add one number repeatedly. Check for a zero count first.',cases:[{set:'[2050H]=6, [2051H]=7',want:'[2052H]=2AH'},{set:'[2050H]=9, [2051H]=0',want:'[2052H]=0'}]},
+{t:'Sum a list',task:'2050H holds a count. The numbers start at 2051H. Store their sum at 2060H.',hint:'Point HL at the list and use B or C as the counter.',cases:LIST},
+{t:'Find the bug: list sum',task:'This program should do the same as "Sum a list", but it gives the wrong answer. Load it and fix it.',hint:'Watch HL while you step.',cases:LIST,start:pair(`        LD HL,2050H
+        LD B,(HL)
+        INC HL
+        XOR A
+next:   ADD A,(HL)
+        DEC B
+        JP NZ,next
+        LD (2060H),A
+        HALT`,`        LXI H,2050H
+        MOV B,M
+        INX H
+        XRA A
+next:   ADD M
+        DCR B
+        JNZ next
+        STA 2060H
+        HLT`)},
+{t:'16-bit addition',task:'Add the 16-bit numbers at 2050H and 2052H, stored low byte first. Store the result at 2054H.',hint:'LD HL,(nn) or LHLD loads both bytes.',cases:[{set:'[2050H]=0F0H, [2051H]=12H, [2052H]=20H, [2053H]=1',want:'[2054H]=10H, [2055H]=14H'}]}
+];
+function parseSpec(t){
+  return String(t||'').split(/[,;\n]+/).map(x=>x.trim().toUpperCase()).filter(Boolean).map(x=>{let m;
+    if((m=x.match(/^T\s*<=\s*(\w+)$/)))return{k:'T',v:num(m[1]),x};
+    if((m=x.match(/^[[(]\s*(\w+)\s*[\])]\s*=\s*(\w+)$/)))return{k:'mem',a:num(m[1]),v:num(m[2]),x};
+    if((m=x.match(/^P(\d\w*)\s*=\s*(\w+)$/)))return{k:'port',a:num(m[1]),v:num(m[2]),x};
+    if((m=x.match(/^(A|B|C|D|E|H|L|SP)\s*=\s*(\w+)$/)))return{k:'reg',a:m[1],v:num(m[2]),x};
+    bad(`Cannot read "${x}". Use forms such as A=0DH, [2050H]=45H, P00H=80H or T<=200.`);
+  });
+}
+function runProgram(a,set,limit=200000,ppi){
+  const c=new CPU(a.id,{...CFG(),ppi:!!ppi});for(const L of a.lines)L.bytes.forEach((b,k)=>{c.mem[L.addr+k]=b});
+  for(const q of set||[]){if(q.k==='mem')c.mem[q.a&65535]=q.v;if(q.k==='port')c.ports[q.a&255]=q.v}
+  c.power('zero',a.start);while(limit-->0&&!c.s.halted)if(!c.step())break;
+  return c;
+}
+function failed(c,want){
+  return want.filter(q=>q.k==='T'?c.s.T>q.v:(q.k==='mem'?c.mem[q.a&65535]:q.k==='port'?c.ports[q.a&255]:c.s[q.a])!==q.v)
+    .map(q=>`${q.x} (yours: ${q.k==='T'?c.s.T:q.a==='SP'?hs(c.s.SP,4):hs(q.k==='mem'?c.mem[q.a&65535]:q.k==='port'?c.ports[q.a&255]:c.s[q.a])})`);
+}
+
+/* ===== Application state ===== */
+const KEY='microtwin2';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const app={id:saved.id==='i8085'?'i8085':'z80',code:{z80:EX[0].z80,i8085:EX[0].i8085,...(saved.code||{})},bps:{z80:new Set(),i8085:new Set()},conds:[],
+  cfg:CFG(),devs:saved.devs||[{t:'leds',p:0},{t:'switches',p:1}],power:saved.power||'zero',level:saved.level||2,large:false,theme:saved.theme||'light',
+  asm:null,last:null,run:false,stale:true,dirty:false,seen:!!saved.seen,ws:'code',tab:'mem',views:[0,0x2000],split:false,follow:true,cyc:0,count:1,timer:0,cursor:-1,val:null,
+  learn:'lessons',les:0,ch:0,chMsg:'',q:'',cmp:'side',hand:null,flag:null,bas:saved.bas||BASIC0};
+let cpu=new CPU(app.id,app.cfg);
+const ta=$('#ta'),SPEED=[[1,700],[1,220],[1,45],[100,16],[30000,16]];
+function store(){app.code[app.id]=ta.value;try{localStorage.setItem(KEY,JSON.stringify({id:app.id,code:app.code,devs:app.devs,power:app.power,level:app.level,theme:app.theme,seen:app.seen,bas:app.bas}))}catch(e){}}
+function status(t,isBad){const s=$('#stmsg');s.textContent=t;s.className=isBad?'bad':''}
+const mhz=()=>{const f=parseFloat($('#clock').value);return f>0?f:4};
+const timeText=t=>{const u=t/mhz();return u>=1000?(u/1000).toFixed(3)+' ms':u.toFixed(2)+' \u00B5s'};
+
+/* ===== Build and run ===== */
+function build(){
+  app.asm=assemble(ta.value,app.id);app.count=app.asm.lines.length;drawGutter();
+  const m=$('#msgs'),a=app.asm;
+  m.innerHTML=a.errs.map((e,k)=>`<div class="bad">Line ${e.i+1}: ${esc(e.m)}${e.fix?`<button data-act="fix:${k}">Fix</button>`:''}</div>`).join('')+a.notes.map(n=>`<div>Line ${n.i+1}: ${esc(n.m)}</div>`).join('');
+  m.style.display=m.innerHTML?'block':'none';
+}
+function load(){
+  pause();build();app.last=null;app.warned=false;app.warn='';
+  const n=app.asm.errs.length;
+  if(n){app.stale=true;status(`${n} ${n===1?'line needs':'lines need'} correcting.`,true);render();return false}
+  cpu.mem.fill(0);for(const L of app.asm.lines)L.bytes.forEach((b,k)=>{cpu.mem[L.addr+k]=b});
+  cpu.power(app.power,app.asm.start);app.stale=false;app.flowFor=null;
+  status(app.asm.used.size?`${app.asm.used.size} bytes assembled.`:'No program.');render();return true;
+}
+const ready=()=>{if(app.stale&&!load())return false;if(!app.asm.at.size){status('There is no program to run.',true);return false}return true};
+const isCall=R=>R&&R.ins&&R.ins.tab==='m'&&R.taken&&(R.ins.op===0xCD||(R.ins.op>=0xC0&&((R.ins.op&7)===4||(R.ins.op&7)===7)));
+function one(){
+  const s=cpu.s,q=cpu.irq();
+  if(s.halted&&!q){status('The program has stopped at '+(cpu.z?'HALT':'HLT')+'.');return null}
+  if(!q&&!app.asm.at.has(s.PC)){status(`Stopped. There is no instruction at ${hs(s.PC,4)}. Check for a missing ${cpu.z?'HALT':'HLT'} or RET.`,true);return null}
+  const hadSP=s.spSet,R=cpu.step();if(!R){status('This machine code is not a documented instruction.',true);return null}
+  app.last=R;app.cyc=0;
+  if(R.note)app.warn=R.note;
+  else if(!app.warned){
+    const hit=R.w.find(w=>app.asm.used.has(w[0]));
+    const st=R.ins&&(isCall(R)||(R.ins.op&0xCF)===0xC5&&R.ins.tab!=='ed'&&!R.ins.tab.endsWith('cb'));
+    if(st&&!hadSP){app.warned=true;app.warn=`The stack is in use but SP was never set. Start with ${cpu.z?'LD SP,2100H':'LXI SP,2100H'}.`}
+    else if(hit){app.warned=true;app.warn=`The program wrote over its own bytes at ${hs(hit[0],4)}.`}
+  }
+  return R;
+}
+function report(){if(app.warn){status(app.warn,true);app.warn=''}else if(cpu.s.halted)status(`Finished: ${cpu.s.T} T-states, ${timeText(cpu.s.T)}.`)}
+function stopHere(R){
+  const l=app.asm.at.get(cpu.s.PC);
+  if(l!==undefined&&app.bps[app.id].has(l))return`Breakpoint on line ${l+1}.`;
+  if(l!==undefined&&l===app.cursor)return`Reached line ${l+1}.`;
+  for(const c of app.conds){
+    if(c.k==='reg'&&cpu.s[c.a]===c.v&&R.before[c.a]!==c.v)return`Stopped: ${c.a} = ${hs(c.v,c.a==='SP'?4:2)}.`;
+    if(c.k==='mem'&&R.w.some(w=>w[0]===c.v))return`Stopped: ${hs(c.v,4)} was written.`;
+    if(c.k==='port'&&R.io.some(i=>i.p===c.v))return`Stopped: port ${hs(c.v)} was used.`;
+  }
+  return'';
+}
+function pause(){app.run=false;app.cursor=-1;clearTimeout(app.timer)}
+function follow(){const w=app.last&&app.last.w[0];if(app.follow&&w&&!app.views.slice(0,app.split?2:1).some(b=>w[0]>=b&&w[0]<b+256))app.views[app.split?1:0]=w[0]&0xFF00}
+function tick(){
+  if(!app.run)return;const sp=SPEED[$('#speed').value];let end=false;
+  for(let i=0;i<sp[0];i++){
+    if(cpu.s.halted&&!cpu.irq()&&cpu.s.iff1){cpu.clockTo(4);if(!i)status('Waiting for an interrupt.');continue}
+    const R=one();if(!R){end=true;break}
+    if(cpu.s.halted&&!cpu.s.iff1){end=true;report();break}
+    if(R.ins&&R.ins.tab==='m'&&cpu.s.PC===R.pc&&(R.ins.op===0xC3||R.ins.name==='JR')){end=true;status('Stopped: this line jumps to itself.');break}
+    const m=stopHere(R);if(m){end=true;status(m);break}
+    if(app.warn){end=true;report();break}
+  }
+  if(end){app.run=false;app.cursor=-1}
+  follow();render();if(app.run)app.timer=setTimeout(tick,sp[1]);else emit('done');
+}
+const ACT={
+  run(){if(app.run){pause();status('Paused.');render();return}if(!app.stale&&cpu.s.halted&&!cpu.s.iff1&&!cpu.irq()){if(!load())return}if(!ready())return;app.run=true;status('Running.');tick()},
+  step(){pause();if(!ready())return;if(one()){status('');report();follow();emit('step')}render()},
+  back(){pause();if(app.stale||!cpu.back()){status('This is the start of the program.');return}app.last=cpu.hist[cpu.hist.length-1]||null;app.cyc=0;app.warn='';status('Went back one instruction.');render();emit('back')},
+  over(){pause();if(!ready())return;const sp=cpu.s.SP,R=one();if(!R){render();return}
+    status('');
+    if(isCall(R)){const next=R.pc+R.ins.len&65535;let n=0;while(!(cpu.s.PC===next&&cpu.s.SP===sp)){if(n++>1000000){status('The subroutine did not return within a million instructions.',true);break}const Q=one();if(!Q||cpu.s.halted)break;const m=stopHere(Q);if(m){status(m);break}}}
+    report();follow();render();emit('step')},
+  cursor(){if(app.run)pause();if(!ready())return;app.cursor=ta.value.slice(0,ta.selectionStart).split('\n').length-1;app.run=true;status('Running to the cursor.');tick()},
+  reset(){cpu.ports.fill(0);cpu.queue={};load()},
+  bp(){toggleBp(ta.value.slice(0,ta.selectionStart).split('\n').length-1)},
+  chip(id){if(id!==app.id){pause();clearTimeout(deb);store();app.id=id;cpu=new CPU(id,app.cfg);ta.value=app.code[id];ta.scrollTop=0;app.hand=app.flag=null;app.chMsg='';store()}
+    $$('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act==='chip:'+id));buildRight();load();if(app.ws!=='code')ACT.ws(app.ws)},
+  ws(w){app.ws=w;$$('.ws').forEach(e=>e.classList.toggle('on',e.id==='ws-'+w));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.act==='ws:'+w));
+    document.body.classList.toggle('nor',w==='learn'||w==='cmp');if(w==='lab')buildLab();if(w==='learn')drawLearn();if(w==='cmp')buildCmp();render()},
+  tab(t){app.tab=t;drawPane(true)},
+  fix(k){const e=app.asm.errs[k],ls=ta.value.split('\n'),p=ls[e.i].indexOf(e.text);if(p<0)return;const a=ls.slice(0,e.i).reduce((n,l)=>n+l.length+1,0)+p;ta.focus();ta.setSelectionRange(a,a+e.text.length);if(!document.execCommand('insertText',false,e.fix)){ta.setRangeText(e.fix);ta.dispatchEvent(new Event('input'))}},
+  why(k){const h=cpu.hist;let a=cpu.s;for(let i=h.length-1;i>=0;i--){if(h[i].before[k]!==a[k]){const l=app.asm.at.get(h[i].pc);status(`${k.replace('2',"'")} was last changed by ${h[i].text}${l===undefined?'':' on line '+(l+1)}, from ${hs(h[i].before[k],k.length>1&&!k.endsWith('2')?4:2)} to ${hs(a[k],k.length>1&&!k.endsWith('2')?4:2)}.`);return}a=h[i].before}status(`${k.replace('2',"'")} has not changed since the program started.`)},
+  go(d,v){v=+v||0;const b=app.views[v];app.views[v]=d==='prev'?Math.max(0,b-256):d==='next'?Math.min(0xFF00,b+256):d==='pc'?cpu.s.PC&0xFF00:cpu.s.SP&0xFF00;drawPane(true)},
+  split(){app.split=!app.split;drawPane(true)},
+  addcond(){const k=$('#ck').value,a=$('#ca').value;try{const v=num($('#cv').value);app.conds.push({k,a,v});drawPane(true)}catch(e){status(e.m||'Enter a value.',true)}},
+  delcond(i){app.conds.splice(i,1);drawPane(true)},
+  cyc(d){const n=cycles(app.last,cpu.z).length;app.cyc=Math.max(0,Math.min(n-1,app.cyc+ +d));drawCpu()}
+};
+
+/* ===== Drawing: code ===== */
+function drawGutter(){
+  const er=new Set(app.asm.errs.map(e=>e.i)),b=app.bps[app.id];
+  $('#gut').innerHTML=app.asm.lines.map(L=>`<div class="g${er.has(L.i)?' bad':''}" data-line="${L.i}"><i>${b.has(L.i)?'\u25CF':er.has(L.i)?'!':''}</i><span>${L.i+1}</span><span>${L.addr===null?'':h4(L.addr)}</span><span>${L.bytes.slice(0,4).map(h2).join(' ')}${L.bytes.length>4?'..':''}</span><span class="t">${L.ins?(L.ins.t===L.ins.t2?L.ins.t:L.ins.t+'/'+L.ins.t2)+' T':''}</span></div>`).join('')+'<div id="gutpad"></div>';
+  $('#gut').scrollTop=ta.scrollTop;
+}
+function toggleBp(i){const b=app.bps[app.id];if(b.has(i))b.delete(i);else b.add(i);drawGutter();drawCur();if(app.tab==='brk')drawPane(true)}
+function drawCur(){
+  $$('.g.cur').forEach(e=>e.classList.remove('cur'));const i=app.stale||cpu.s.halted?undefined:app.asm.at.get(cpu.s.PC),st=$('#stripe');
+  if(i===undefined){st.style.display='none';return}
+  const g=$('#gut').children[i],y=i*20;if(g)g.classList.add('cur');
+  if(app.last&&document.activeElement!==ta&&(y<ta.scrollTop||y>ta.scrollTop+ta.clientHeight-40))ta.scrollTop=Math.max(0,y-80);
+  st.style.display='block';st.style.top=y-ta.scrollTop+'px';
+}
+const PT=[['mem','Memory',1],['ports','I/O ports',1],['stack','Stack',1],['brk','Breakpoints',2],['prof','Profile',2],['sym','Labels',1]];
+const heads='<tr><th></th>'+[...Array(16)].map((_,i)=>`<th>${i.toString(16).toUpperCase()}</th>`).join('');
+function memTable(v){
+  const s=cpu.s,R=app.last,W=new Set(R?R.w.map(w=>w[0]):[]),Q=new Set(R?R.r:[]),base=app.views[v];
+  let h=`<div class="row" style="margin-bottom:6px"><label>Address <input class="short mono" data-set="goto:${v}" value="${h4(base)}"></label><button data-act="go:prev:${v}">Previous</button><button data-act="go:next:${v}">Next</button><button data-act="go:pc:${v}">PC</button><button data-act="go:sp:${v}">SP</button>${v?'':`<label><input type="checkbox" data-set="follow" ${app.follow?'checked':''}> Follow writes</label><button data-act="split">${app.split?'One view':'Two views'}</button>`}</div><table class="hex">${heads}<th>Text</th></tr>`;
+  for(let r=0;r<16;r++){
+    let t='';h+=`<tr><th>${h4(base+r*16)}</th>`;
+    for(let c=0;c<16;c++){const a=base+r*16+c,b=cpu.mem[a];h+=`<td data-a="${a}" class="${a<=app.cfg.rom?'rom ':''}${Q.has(a)?'rd ':''}${W.has(a)?'wr ':''}${a===s.PC?'pc ':''}${a===s.SP&&s.spSet?'sp':''}">${h2(b)}</td>`;t+=b>31&&b<127?String.fromCharCode(b):'.'}
+    h+=`<td class="asc">${esc(t)}</td></tr>`;
+  }
+  return h+'</table>';
+}
+function drawPane(force){
+  const P=$('#pane');if(!force&&P.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)&&document.activeElement.type!=='checkbox')return;
+  $('#ptabs').innerHTML=PT.map(([k,n,l])=>`<button role="tab" class="${l>1?'lv2':''}" data-act="tab:${k}" aria-selected="${app.tab===k}">${n}</button>`).join('');
+  const s=cpu.s,R=app.last;let h='';
+  if(app.tab==='mem')h=memTable(0)+(app.split?'<br>'+memTable(1):'')+'<p class="dim" style="margin:6px 0 0">Green: read. Blue and bold: written. Boxed: PC. Red underline: SP. Click a byte to change it.</p>';
+  else if(app.tab==='ports'){
+    h=`<table class="hex">${heads}</tr>`;for(let r=0;r<16;r++){h+=`<tr><th>${h2(r*16)}H</th>`;for(let c=0;c<16;c++){const p=r*16+c;h+=`<td data-p="${p}" class="${R&&R.io.some(i=>i.p===p)?'wr':''}">${h2(cpu.ports[p])}</td>`}h+='</tr>'}
+    h+='</table><p style="margin:6px 0 0">'+app.devs.map(d=>`${hs(d.p)} ${DEV[d.t].n}`).join(', ')+(app.cfg.ppi?`, ${hs(app.cfg.ppiBase)} to ${hs(app.cfg.ppiBase+3)} 8255`:'')+'</p>';
+  }else if(app.tab==='stack'){
+    const W=new Set(R?R.w.map(w=>w[0]):[]),rows=[];for(let i=0;i<12;i++){const a=s.SP+i&65535;rows.push(`<tr><th>${h4(a)}</th><td class="${W.has(a)?'wr':''}">${h2(cpu.mem[a])}</td><td>${i?'':'SP'}</td></tr>`)}
+    const nm=a=>{for(const[k,v]of app.asm.sym)if(v===a)return k;return hs(a,4)};
+    h=`<div class="row" style="align-items:flex-start;gap:40px"><div><h3>Stack</h3><table class="hex">${rows.join('')}</table></div><div><h3>Calls</h3>${s.calls.length?'<table><tr><th>Subroutine</th><th>Called from</th><th>Returns to</th></tr>'+s.calls.slice().reverse().slice(0,20).map(c=>`<tr><td>${esc(nm(c.to))}</td><td class="mono">${hs(c.from,4)}</td><td class="mono">${hs(c.ret,4)}</td></tr>`).join('')+'</table>':'No subroutine is running.'}</div></div>`;
+  }else if(app.tab==='brk'){
+    h=`<p>Lines: ${[...app.bps[app.id]].sort((a,b)=>a-b).map(i=>i+1).join(', ')||'none'}. Click a line number to add or remove one.</p><div class="row">Stop when <select id="ck"><option value="reg">register equals</option><option value="mem">address is written</option><option value="port">port is used</option></select><select id="ca" aria-label="Register">${['A','B','C','D','E','H','L','SP'].map(k=>`<option>${k}</option>`).join('')}</select><input id="cv" class="short mono" placeholder="00H" aria-label="Value"><button data-act="addcond">Add</button></div><p></p>`
+      +app.conds.map((c,i)=>`<div class="row" style="margin-bottom:3px">${c.k==='reg'?`${c.a} equals ${hs(c.v,c.a==='SP'?4:2)}`:c.k==='mem'?`${hs(c.v,4)} is written`:`Port ${hs(c.v)} is used`} <button data-act="delcond:${i}">Remove</button></div>`).join('');
+  }else if(app.tab==='prof'){
+    const rows=app.asm.lines.filter(L=>L.ins).map(L=>({L,n:cpu.cnt[L.addr],t:cpu.tm[L.addr]})),tot=rows.reduce((n,r)=>n+r.t,0)||1;
+    h='<table><tr><th>Line</th><th>Instruction</th><th>Runs</th><th>T-states</th><th>Share</th></tr>'+rows.map(r=>`<tr><td>${r.L.i+1}</td><td class="mono">${esc(r.L.text)}</td><td>${r.n||'not run'}</td><td>${r.t}</td><td>${(r.t*100/tot).toFixed(1)}%</td></tr>`).join('')+'</table>';
+  }else h=app.asm.sym.size?'<table>'+[...app.asm.sym].map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td class="mono">${hs(v,4)}</td></tr>`).join('')+'</table>':'No labels.';
+  P.innerHTML=h;
+}
+
+/* ===== Drawing: registers ===== */
+function buildRight(){
+  const z=cpu.z,f=(k,l,w)=>`<button class="lab" data-act="why:${k}" title="What last changed ${l}?">${l}</button><span class="fld" data-r="${k}" data-w="${w}" role="button" tabindex="0"></span>`;
+  const fl=cpu.ch.flags.map(([b,n,t])=>`<span class="dim ${t==='Undocumented'?'lv3':''}">${b}</span><span class="lab ${t==='Undocumented'?'und lv3':''}" style="background:${t==='Undocumented'?'':'var(--lab)'}" title="${t}">${n}</span><span class="fld ${t==='Undocumented'?'lv3':''}" data-f="${b}" role="button" tabindex="0" aria-label="${t} flag"></span>`).join('');
+  $('#right').innerHTML=`<fieldset><legend>Instruction</legend><div class="rg"><span>Last</span><span class="now mono" id="nlast"></span><span>Next</span><span class="now mono" id="nnext"></span></div><div id="exp"></div></fieldset>
+  <div class="two"><fieldset id="regs"><legend>Main registers</legend><div class="rg">${['A','B','C','D','E','H','L'].map(k=>f(k,k,2)).join('')}</div></fieldset>
+  ${z?`<fieldset class="lv2"><legend>Alternate registers</legend><div class="rg">${['A','F','B','C','D','E','H','L'].map(k=>f(k+'2',k+"'",2)).join('')}</div></fieldset>`:''}
+  <fieldset><legend>Flags</legend><div class="fl">${fl}</div></fieldset>
+  <fieldset><legend>16-bit registers</legend><div class="rg">${f('PC','PC',4)}${f('SP','SP',4)}</div>${z?`<div class="rg lv2" style="margin-top:3px">${f('IX','IX',4)}${f('IY','IY',4)}</div><div class="rg lv3" style="margin-top:3px">${f('I','I',2)}${f('R','R',2)}</div>`:''}</fieldset></div>
+  <fieldset class="lv2"><legend>Interrupts</legend><div id="ints"></div></fieldset>
+  <fieldset><legend>Selected value</legend><div id="conv" class="mono"></div></fieldset>`;
+}
+function conv(){
+  const c=app.val;if(!c)return'Click a register or memory byte.';
+  const v=c.v,w=c.w===4?16:8,sg=v>=2**(w-1)?v-2**w:v,hx=c.w===4?h4(v):h2(v);
+  return`${hx}H = ${v}, signed ${sg}<br>${v.toString(2).padStart(w,'0')}B<br>BCD ${/^\d+$/.test(hx)?+hx:'not valid'}${w===8?`, ASCII ${v>31&&v<127?esc(String.fromCharCode(v)):'none'}`:''}`;
+}
+function render(){
+  const s=cpu.s,R=app.last,B=R?R.before:null;
+  $$('#right [data-r]').forEach(e=>{const k=e.dataset.r;e.textContent=e.dataset.w==='4'?h4(s[k]):h2(s[k]);e.classList.toggle('chg',!!B&&k!=='PC'&&k!=='R'&&B[k]!==s[k])});
+  $$('#right [data-f]').forEach(e=>{const b=e.dataset.f,v=s.F>>b&1;e.textContent=v;e.classList.toggle('chg',!!B&&(B.F>>b&1)!==v)});
+  $('#nlast').textContent=R?R.text:'';
+  $('#nnext').textContent=app.stale?'':s.halted?(s.iff1?'Waiting for an interrupt':'Stopped'):app.asm.at.has(s.PC)?disasm(cpu.ch,cpu.mem,s.PC):'No instruction here';
+  if(R){
+    const li=R.w.slice(0,4).map(w=>`${hs(w[0],4)} = ${hs(w[2])}`).concat(R.io.slice(0,3).map(i=>`Port ${hs(i.p)} ${i.d==='out'?'=':'gave'} ${hs(i.v)}`));
+    const f=cpu.ch.flags.filter(([b,,t])=>t!=='Undocumented'&&(B.F>>b&1)!==(s.F>>b&1)).map(([b,n])=>`${n} = ${s.F>>b&1}`);if(f.length)li.push('Flags: '+f.join(', '));
+    $('#exp').innerHTML=esc(say(R,cpu.z))+(li.length?`<ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
+  }else $('#exp').textContent='Press Step to run one instruction.';
+  $('#ints').textContent=cpu.z?`IFF1 ${s.iff1}, IFF2 ${s.iff2}, mode ${s.im}`:`Enabled ${s.iff1}. Masks 7.5: ${s.masks>>2&1}, 6.5: ${s.masks>>1&1}, 5.5: ${s.masks&1}. SOD ${s.sod}`;
+  $('#conv').innerHTML=conv();$('#bRun').textContent=app.run?'Pause':'Run';$('#bBack').disabled=!cpu.hist.length;
+  $('#stinfo').textContent=`${s.N} instructions   ${s.T} T-states   ${timeText(s.T)}`;
+  if(app.ws==='code'){drawCur();drawPane()}else if(app.ws==='cpu')drawCpu();else if(app.ws==='lab')drawLab();
+}
+function edit(el,w,val,cb){
+  if(app.run)return;const i=document.createElement('input');i.className='cell mono';i.value=val;i.maxLength=w;el.replaceChildren(i);i.focus();i.select();let done=false;
+  const end=ok=>{if(done)return;done=true;if(ok&&/^[0-9a-f]+$/i.test(i.value))cb(parseInt(i.value,16));i.remove();drawPane(true);render()};
+  i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')end(true);if(e.key==='Escape')end(false)};i.onblur=()=>end(true);
+}
+
+/* ===== Drawing: inside the CPU ===== */
+function cycles(R,z){
+  if(!R)return[];
+  const c=R.irq?[{k:'INTA',a:R.pc,d:null,t:4}]:R.bytes.map((d,i)=>{const m=i===0||(z&&i===1&&R.ins.pre.length>0);return{k:m?'M1':'MR',a:R.pc+i&65535,d,t:m?4:3,code:true}});
+  for(const a of R.acc)c.push({...a,t:a.k[0]==='I'&&z?4:3});
+  let sum=c.reduce((n,x)=>n+x.t,0);while(sum>R.t&&c.length>1)sum-=c.pop().t;
+  const ex=R.t-sum;if(ex>0){if(ex<=2)c[0].t+=ex;else c.push({k:'INT',t:ex,a:null,d:null})}
+  return c;
+}
+const CYN={M1:'Opcode fetch',MR:'Memory read',MW:'Memory write',IOR:'I/O read',IOW:'I/O write',INT:'Internal operation',INTA:'Interrupt acknowledge'};
+function drawCpu(){
+  const R=app.last,z=cpu.z,C=cycles(R,z);
+  if(!C.length){$('#cy').textContent='Step an instruction to see its machine cycles.';$('#bitv').textContent='Step an arithmetic or logic instruction.';$('#tim').textContent=''}
+  else{
+    const c=C[Math.min(app.cyc,C.length-1)],io=c.k[0]==='I'&&c.k!=='INT'&&c.k!=='INTA',bus=c.a!==null&&c.a!==undefined;
+    const sig=z?{M1:'M1, MREQ, RD',MR:'MREQ, RD',MW:'MREQ, WR',IOR:'IORQ, RD',IOW:'IORQ, WR',INT:'none',INTA:'M1, IORQ'}:{M1:'ALE, RD, IO/M = 0',MR:'ALE, RD, IO/M = 0',MW:'ALE, WR, IO/M = 0',IOR:'ALE, RD, IO/M = 1',IOW:'ALE, WR, IO/M = 1',INT:'none',INTA:'INTA'};
+    const B=(n,v,on)=>`<div class="blk ${on?'on':''}">${n}<br><span class="mono">${v}</span></div>`;
+    $('#cy').innerHTML=`<div class="row" style="margin-bottom:8px"><button data-act="cyc:-1">Previous cycle</button><button data-act="cyc:1">Next cycle</button><b>${Math.min(app.cyc,C.length-1)+1} of ${C.length}: ${CYN[c.k]}</b><span>${c.t} T-states</span></div>
+    <div class="row">${B('PC',h4(R.pc),c.code)}${B('Address bus',bus?(io?h2(c.a):h4(c.a)):'--',bus)}${B(io?'I/O port':'Memory',bus&&c.d!==null?h2(c.d):'--',bus&&c.k!=='INTA')}${B('Data bus',c.d===null||c.d===undefined?'--':h2(c.d),c.d!==null&&c.d!==undefined)}${B('IR',R.ins?h2(R.ins.op):'--',c.k==='M1')}${B('ALU',R.alu?h2(R.alu.q):'--',!!R.alu&&app.cyc>=C.length-1)}${B('A',h2(cpu.s.A),false)}</div>
+    <p style="margin:8px 0 0">Active signals: ${sig[c.k]}. ${c.k==='M1'?'The CPU fetches the opcode, then decodes it.':c.code?'The CPU reads the operand that follows the opcode.':''}</p>`;
+    if(R.alu){
+      const{y,a,v,c:ci,q}=R.alu,ar=y<4||y===7,sub=y===2||y===3||y===7,r=sub?a-v-ci:a+v+ci,k=a^v^r;
+      const row=(n,f,m='')=>`<tr><th>${n}</th>${[8,7,6,5,4,3,2,1,0].map(i=>`<td style="text-align:center;width:26px">${f(i)}</td>`).join('')}<td class="mono">${m}</td></tr>`,bt=x=>i=>i>7?'':x>>i&1;
+      $('#bitv').innerHTML=`<table class="hex">${row('Bit',i=>i>7?'':i)}${ar?row(sub?'Borrow':'Carry',i=>i===0?(ci||''):(k>>i&1)||''):''}${row('A',bt(a),h2(a)+'H')}${row(['+','+','-','-','AND','XOR','OR','-'][y],bt(v),h2(v)+'H')}${row('Result',bt(q),h2(q)+'H')}</table>${y===7?'<p style="margin:6px 0 0">Compare discards the result and keeps only the flags.</p>':''}`;
+    }else $('#bitv').textContent='This instruction did not use 8-bit arithmetic or logic with A.';
+    $('#tim').innerHTML=timing(C,z);
+  }
+  if(app.flowFor!==app.asm){$('#flow').innerHTML=app.stale?'Correct the program to see its flowchart.':flowchart(app.asm);app.flowFor=app.stale?null:app.asm}
+  const l=cpu.s.halted||app.stale?undefined:app.asm.at.get(cpu.s.PC);
+  $$('#flow [data-l]').forEach(e=>e.classList.toggle('on',l!==undefined&&e.dataset.l.split(' ').includes(String(l))));
+}
+function timing(C,z){
+  C=C.slice(0,8);const W=30,X0=74,n=C.reduce((a,c)=>a+c.t,0),T=[];C.forEach(c=>{for(let j=0;j<c.t;j++)T.push([c,j])});
+  const mem=c=>['M1','MR','MW'].includes(c.k),io=c=>c.k==='IOR'||c.k==='IOW',rd=c=>['M1','MR','IOR'].includes(c.k),wr=c=>c.k==='MW'||c.k==='IOW';
+  const rows=z?[['M1',(c,j)=>!(c.k==='M1'&&j<2)],['MREQ',(c,j)=>!(mem(c)&&(j<2||(c.k==='M1'&&j===3)))],['IORQ',(c,j)=>!(io(c)&&j>0&&j<3)],['RD',(c,j)=>!(rd(c)&&(io(c)?j>0&&j<3:j<2))],['WR',(c,j)=>!(wr(c)&&(io(c)?j>0&&j<3:j===1))]]
+    :[['ALE',(c,j)=>c.k!=='INT'&&j===0],['IO/M',c=>io(c)],['RD',(c,j)=>!(rd(c)&&(j===1||j===2))],['WR',(c,j)=>!(wr(c)&&(j===1||j===2))]];
+  let y=34,h='';
+  const label=(t,yy)=>`<text x="4" y="${yy+12}">${t}</text>`;
+  h+=label('CLK',y)+`<path class="s" d="M${X0} ${y+14}${T.map((_,i)=>`V${y}H${X0+i*W+W/2}V${y+14}H${X0+(i+1)*W}`).join('')}"/>`;y+=26;
+  for(const[n2,f]of rows){let d='';T.forEach(([c,j],i)=>{const v=f(c,j)?y:y+14;d+=(i?`V${v}`:`M${X0} ${v}`)+`H${X0+(i+1)*W}`});h+=label(n2,y)+`<path class="s" d="${d}"/>`;y+=24}
+  for(const[nm,f]of[['Address',c=>c.a===null?'':io(c)?h2(c.a):h4(c.a)],['Data',c=>c.d===null||c.d===undefined?'':h2(c.d)]]){let x=X0;h+=label(nm,y);for(const c of C){const t=f(c);if(t)h+=`<rect class="n" x="${x+2}" y="${y-2}" width="${c.t*W-4}" height="17"/><text x="${x+c.t*W/2}" y="${y+11}" text-anchor="middle">${t}</text>`;x+=c.t*W}y+=24}
+  let x=X0;for(const c of C){h+=`<text x="${x+3}" y="12">${c.k}</text><path class="s" stroke-dasharray="2 3" d="M${x} 16V${y}"/>`;x+=c.t*W}
+  T.forEach(([,j],i)=>{h+=`<text x="${X0+i*W+8}" y="28">T${j+1}</text>`});
+  return`<svg width="${X0+n*W+8}" height="${y+4}" role="img" aria-label="Timing diagram">${h}</svg><p class="dim" style="margin:4px 0 0">${z?'M1, MREQ, IORQ, RD and WR are active low.':'RD and WR are active low. ALE is active high.'}</p>`;
+}
+function flowOf(I){
+  const o=I.op,k=o&7,y=o>>3&7;
+  if(I.tab==='ed')return I.name==='RETI'||I.name==='RETN'?{k:'end',stop:1}:/^(IN|OUT|OT)/.test(I.name)?{k:'io'}:{k:'proc'};
+  if(I.tab.endsWith('cb'))return{k:'proc'};
+  if(I.name==='DJNZ')return{k:'dec',jump:1,q:'B not 0?'};
+  if(I.name==='JR')return o===0x18?{k:'go',jump:1,stop:1}:{k:'dec',jump:1,q:['Z = 0?','Z = 1?','C = 0?','C = 1?'][y-4]};
+  const Q=['Z = 0?','Z = 1?','C = 0?','C = 1?','P = 0?','P = 1?','S = 0?','S = 1?'][y];
+  if(o===0x76||o===0xC9)return{k:'end',stop:1};
+  if(o===0xC3)return{k:'go',jump:1,stop:1};
+  if(o===0xE9)return{k:'go',stop:1};
+  if(o===0xD3||o===0xDB)return{k:'io'};
+  if(o===0xCD||(o>=0xC0&&(k===4||k===7)))return{k:'sub'};
+  if(o>=0xC0&&k===2)return{k:'dec',jump:1,q:Q};
+  if(o>=0xC0&&k===0)return{k:'dec',q:Q.replace('?','')+': return?'};
+  return{k:'proc'};
+}
+function flowchart(a){
+  const code=a.lines.filter(L=>L.ins&&!L.err);if(!code.length)return'No program.';
+  const tg=new Set(code.filter(L=>flowOf(L.ins).jump).map(L=>L.target)),N=[{k:'end',t:['Start'],l:[]}],at=new Map();let open=null;
+  const cut=t=>t.length>32?t.slice(0,31)+'\u2026':t;
+  for(const L of code){
+    const f=flowOf(L.ins),t=cut(L.comment||L.text);if(tg.has(L.addr)||L.label)open=null;
+    if(f.k==='proc'&&open&&open.t.length<4){open.t.push(t);open.l.push(L.i)}
+    else{const n={k:f.k,t:[f.k==='dec'?f.q:f.k==='go'?cut(L.text):f.k==='end'?(L.ins.op===0x76?'Stop':'Return'):f.k==='sub'?cut(L.text):t],l:[L.i],stop:f.stop,to:f.jump?L.target:null};N.push(n);open=f.k==='proc'?n:null}
+    at.set(L.addr,N[N.length-1]);
+  }
+  const cx=140;let y=6,h='';for(const n of N){n.h=n.k==='dec'?54:n.t.length*16+14;n.y=y;y+=n.h+24}
+  let lane=0;
+  N.forEach((n,i)=>{
+    const m=n.y+n.h/2,b=n.y+n.h,c=`class="n" data-l="${n.l.join(' ')}"`;
+    h+=n.k==='end'?`<rect ${c} x="80" y="${n.y}" width="120" height="${n.h}" rx="15"/>`:n.k==='dec'?`<path ${c} d="M${cx} ${n.y}L245 ${m}L${cx} ${b}L35 ${m}Z"/>`:n.k==='io'?`<path ${c} d="M38 ${n.y}H255L242 ${b}H25Z"/>`:`<rect ${c} x="25" y="${n.y}" width="230" height="${n.h}"/>`;
+    if(n.k==='sub')h+=`<path class="s" d="M33 ${n.y}V${b}M247 ${n.y}V${b}"/>`;
+    n.t.forEach((t,j)=>{h+=`<text x="${cx}" y="${n.k==='dec'?m+4:n.y+19+j*16}" text-anchor="middle">${esc(t)}</text>`});
+    if(!n.stop&&i<N.length-1)h+=`<path class="s" marker-end="url(#ar)" d="M${cx} ${b}V${b+22}"/>`+(n.k==='dec'?`<text x="${cx+6}" y="${b+15}">No</text>`:'');
+    if(n.to!==null&&n.to!==undefined&&at.has(n.to)){const q=at.get(n.to),x=275+(lane++%6)*13,r=n.k==='dec'?245:255,e=q.k==='end'?200:q.k==='dec'?195:255,ty=q.k==='dec'?q.y+14:q.y+10;h+=`<path class="s" marker-end="url(#ar)" d="M${r} ${m}H${x}V${ty}H${e+2}"/>`+(n.k==='dec'?`<text x="248" y="${m-5}">Yes</text>`:'')}
+  });
+  return`<svg width="360" height="${y}" role="img" aria-label="Flowchart"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="currentColor"/></marker></defs>${h}</svg>`;
+}
+
+/* ===== Lab ===== */
+const outsOf=p=>cpu.outs.filter(o=>o[0]===p).map(o=>o[1]);
+const DEV={
+  leds:{n:'LEDs',h:()=>`<div class="bits">${[7,6,5,4,3,2,1,0].map(b=>`<span class="led" title="Bit ${b}"></span>`).join('')}</div>`,u:(d,e)=>e.querySelectorAll('.led').forEach((l,i)=>{const v=cpu.ports[d.p]>>(7-i)&1;l.textContent=v;l.classList.toggle('on',!!v)})},
+  switches:{n:'Switches',h:(d,i)=>`<div class="bits">${[7,6,5,4,3,2,1,0].map(b=>`<button style="padding:3px 7px" data-act="sw:${i}:${b}" title="Bit ${b}">0</button>`).join('')}</div>`,u:(d,e)=>e.querySelectorAll('.bits button').forEach((l,i)=>{const v=cpu.ports[d.p]>>(7-i)&1;l.textContent=v;l.setAttribute('aria-pressed',!!v)})},
+  seg:{n:'7-segment display',h:()=>`<svg width="58" height="84" style="margin-top:6px">${['M12 6H42','M45 9V37','M45 45V73','M12 76H42','M9 45V73','M9 9V37','M12 41H42','M53 76H54'].map(p=>`<path d="${p}" stroke-width="6" stroke-linecap="round"/>`).join('')}</svg><div class="dim">Bits 0 to 6 = segments a to g, bit 7 = point</div>`,u:(d,e)=>e.querySelectorAll('svg path').forEach((s,i)=>s.setAttribute('stroke',cpu.ports[d.p]>>i&1?'var(--on)':'var(--lab)'))},
+  keypad:{n:'Keypad',h:(d,i)=>`<div class="keys">${[...Array(16)].map((_,k)=>`<button data-act="key:${i}:${k}">${k.toString(16).toUpperCase()}</button>`).join('')}</div><div class="dim" style="margin-top:4px">Each key is read once. FFH means no key.</div>`},
+  lcd:{n:'LCD, 2 x 16',h:()=>'<pre class="lcd"></pre><div class="dim">This port: text. Next port: commands 01H clear, 80H line 1, C0H line 2.</div>',u:(d,e)=>{let m=Array(32).fill(' '),c=0;for(const[p,v]of cpu.outs){if(p===d.p){m[c%32]=v>31&&v<127?String.fromCharCode(v):' ';c++}else if(p===d.p+1){if(v===1){m=Array(32).fill(' ');c=0}else if(v>=0xC0)c=16+(v&15);else if(v>=0x80)c=v&15;else if(v===2)c=0}}e.querySelector('.lcd').textContent=m.slice(0,16).join('')+'\n'+m.slice(16).join('')}},
+  term:{n:'Output terminal',h:()=>'<pre class="tx"></pre>',u:(d,e)=>{e.querySelector('.tx').textContent=outsOf(d.p).slice(-2000).filter(v=>v!==13).map(v=>v===10||(v>31&&v<127)?String.fromCharCode(v):'.').join('')}},
+  input:{n:'Input terminal',h:(d,i)=>`<div class="row" style="margin-top:6px"><input id="in${i}" style="width:130px" aria-label="Data to send"><button data-act="send:${i}:t">Send text</button><button data-act="send:${i}:h">Send hex</button></div><div class="dim qn"></div>`,u:(d,e)=>{e.querySelector('.qn').textContent=`${(cpu.queue[d.p]||[]).length} bytes waiting`}},
+  once:{n:'One-shot input',h:(d,i)=>`<div class="row" style="margin-top:6px"><input id="in${i}" class="short mono" value="00" aria-label="Hex value"><button data-act="send:${i}:h">Send once</button></div><div class="dim qn"></div>`,u:(d,e)=>{e.querySelector('.qn').textContent=(cpu.queue[d.p]||[]).length?'Waiting to be read':'Nothing waiting'}},
+  traffic:{n:'Traffic lights',h:()=>'<div class="bits"><span class="led" title="Red"></span><span class="led amb" title="Amber"></span><span class="led grn" title="Green"></span></div><div class="dim" style="margin-top:4px">Bit 0 red, bit 1 amber, bit 2 green</div>',u:(d,e)=>e.querySelectorAll('.led').forEach((l,i)=>{const v=cpu.ports[d.p]>>i&1;l.textContent='RAG'[i];l.classList.toggle('on',!!v)})},
+  stepper:{n:'Stepper motor',h:()=>'<svg width="80" height="80" style="margin-top:6px"><circle class="n" cx="40" cy="40" r="34"/><path class="s hand" d="M40 40V10" stroke-width="3"/></svg><div class="dim ang"></div>',u:(d,e)=>{const S={1:0,3:1,2:2,6:3,4:4,12:5,8:6,9:7};let last=null,a=0;for(const v of outsOf(d.p)){const q=S[v&15];if(q===undefined)continue;if(last!==null){const x=(q-last+12)%8-4;if(x!==-4)a+=x}last=q}e.querySelector('.hand').setAttribute('transform',`rotate(${a*7.5} 40 40)`);e.querySelector('.ang').textContent=`${a} half steps, drawn at 7.5 degrees each. Coils on bits 0 to 3.`}}
+};
+function buildLab(){
+  const c=app.cfg,z=cpu.z,sel=(n,l)=>`<label>${l} <select data-set="cw" id="${n}"><option value="0">Output</option><option value="1">Input</option></select></label>`;
+  $('#ws-lab').innerHTML=`<div class="row"><select id="newdev" aria-label="Device">${Object.keys(DEV).map(k=>`<option value="${k}">${DEV[k].n}</option>`).join('')}</select><button data-act="devadd">Add device</button></div>
+  <div class="grid">${app.devs.map((d,i)=>`<fieldset class="dev" data-i="${i}"><legend>${DEV[d.t].n}</legend><div class="row"><label>Port <input class="short mono" data-set="devport:${i}" value="${h2(d.p)}"></label><button data-act="devdel:${i}">Remove</button></div>${DEV[d.t].h(d,i)}</fieldset>`).join('')}
+  <fieldset><legend>Interrupts</legend><div class="row">${(z?[['NMI',1],['INT',2]]:[['TRAP',1],['RST 7.5',2],['RST 6.5',4],['RST 5.5',8],['INTR',16]]).map(([n,b])=>`<button data-act="irq:${b}">${n}</button>`).join('')}</div><p id="pend" style="margin:6px 0"></p><label>Timer: ${z?'INT':'RST 7.5'} every <input class="short" type="number" min="0" data-set="timer" value="${c.timer}"> T-states (0 = off)</label></fieldset>
+  <fieldset><legend>8255 interface</legend><div class="row"><label><input type="checkbox" data-set="ppi" ${c.ppi?'checked':''}> Connected</label><label>Base port <input class="short mono" data-set="ppibase" value="${h2(c.ppiBase)}"></label></div><p id="ppist" style="margin:6px 0"></p><div class="row">${sel('pa','Port A')}${sel('pb','Port B')}${sel('pcu','C upper')}${sel('pcl','C lower')}</div><p id="cwout" class="mono" style="margin:6px 0 0"></p></fieldset>
+  <fieldset><legend>Memory map</legend><div class="row"><label>ROM from 0000H to <input class="short mono" data-set="rom" value="${c.rom<0?'':h4(c.rom)}" placeholder="none"></label></div><div class="row" style="margin-top:4px"><label>Memory-mapped I/O at <input class="short mono" data-set="mmio" value="${c.mmio<0?'':h4(c.mmio)}" placeholder="none"></label></div><div id="map" style="margin-top:6px"></div></fieldset>
+  <fieldset style="grid-column:span 1"><legend>Polling, interrupt or DMA</legend><div class="row"><label>Bytes <input id="xn" class="short" type="number" min="1" value="100" data-set="xfer"></label><label>One byte every <input id="xu" class="short" type="number" min="1" value="100" data-set="xfer"> \u00B5s</label></div><div id="xout" style="margin-top:6px"></div></fieldset></div>`;
+  cwCalc();xfer();drawMap();
+}
+function cwCalc(){const v=0x80|($('#pa').value==='1'?16:0)|($('#pcu').value==='1'?8:0)|($('#pb').value==='1'?2:0)|($('#pcl').value==='1'?1:0),p=hs(app.cfg.ppiBase+3);$('#cwout').innerHTML=`Control word ${b8(v)}B = ${h2(v)}H<br>${cpu.z?`LD A,${hs(v)}<br>OUT (${p}),A`:`MVI A,${hs(v)}<br>OUT ${p}`}`}
+function drawMap(){const c=app.cfg,r=[];if(c.rom>=0)r.push(['0000H',hs(c.rom,4),'ROM']);r.push([c.rom<0?'0000H':hs(c.rom+1,4),'FFFFH','RAM']);if(c.mmio>=0)r.push([hs(c.mmio,4),hs(Math.min(65535,c.mmio+255),4),'I/O, overlays RAM']);$('#map').innerHTML='<table>'+r.map(x=>`<tr><td class="mono">${x[0]}</td><td class="mono">${x[1]}</td><td>${x[2]}</td></tr>`).join('')+'</table>'}
+function xfer(){
+  const n=Math.max(1,+$('#xn').value||1),u=Math.max(1,+$('#xu').value||1),tot=n*u*mhz(),R=[['Polling',tot],['Interrupt',Math.min(tot,n*80)],['DMA',Math.min(tot,100+n*3)]];
+  $('#xout').innerHTML='<table><tr><th>Method</th><th>CPU T-states</th><th>CPU time used</th></tr>'+R.map(([k,t])=>`<tr><td>${k}</td><td>${Math.round(t)}</td><td>${(t*100/tot).toFixed(1)}%</td></tr>`).join('')+'</table><p class="dim" style="margin:4px 0 0">Estimate: 80 T per interrupt, 3 T per DMA byte and 100 T to set up DMA.</p>';
+}
+function drawLab(){
+  $$('#ws-lab .dev').forEach(e=>{const d=app.devs[e.dataset.i];if(d&&DEV[d.t].u)DEV[d.t].u(d,e)});
+  const s=cpu.s,N=cpu.z?{1:'NMI',2:'INT'}:{1:'TRAP',2:'RST 7.5',4:'RST 6.5',8:'RST 5.5',16:'INTR'},p=Object.keys(N).filter(b=>s.pend&b).map(b=>N[b]);
+  const pe=$('#pend');if(pe)pe.textContent=`Waiting: ${p.join(', ')||'none'}. Interrupts are ${s.iff1?'enabled':'disabled'}.`;
+  const st=$('#ppist');if(st)st.textContent=app.cfg.ppi?`A: ${s.cw&16?'input':'output'}, B: ${s.cw&2?'input':'output'}, C upper: ${s.cw&8?'input':'output'}, C lower: ${s.cw&1?'input':'output'}`:'Ports act as plain latches.';
+}
+Object.assign(ACT,{
+  devadd(){const t=$('#newdev').value,u=new Set(app.devs.map(d=>d.p));let p=0;while(u.has(p))p++;app.devs.push({t,p});if(t==='keypad')cpu.ports[p]=255;store();buildLab();drawLab()},
+  devdel(i){app.devs.splice(i,1);store();buildLab();drawLab()},
+  sw(i,b){const p=app.devs[i].p;cpu.ports[p]^=1<<b;drawLab()},
+  key(i,k){const p=app.devs[i].p;(cpu.queue[p]=cpu.queue[p]||[]).push(+k);drawLab()},
+  send(i,m){const p=app.devs[i].p,t=$('#in'+i).value,q=cpu.queue[p]=cpu.queue[p]||[];if(m==='t')for(const c of t)q.push(c.charCodeAt(0)&255);else for(const x of t.split(/[\s,]+/).filter(Boolean)){if(!/^[0-9a-f]{1,2}h?$/i.test(x)){status(`"${x}" is not a hex byte.`,true);break}q.push(parseInt(x,16))}drawLab()},
+  irq(b){cpu.s.pend|=+b;if(!app.run&&!app.stale)status('Interrupt requested. Press Step or Run.');drawLab()}
+});
+
+/* ===== Learn ===== */
+const strip=(name,items,cur)=>`<div class="strip">${items.map(([k,n])=>`<button role="tab" data-act="${name}:${k}" aria-selected="${cur===k}">${n}</button>`).join('')}</div>`;
+function newHand(){const L=cpu.ch.all.filter(i=>i.tab==='m'),i=L[Math.floor(Math.random()*L.length)],m=new Uint8Array(65536);m[0]=i.op;m[1]=Math.floor(Math.random()*100);m[2]=Math.floor(Math.random()*100);app.hand={t:disasm(cpu.ch,m,0),b:[...m.slice(0,i.len)].map(h2).join(' '),m:''}}
+function newFlag(){const c=new CPU(app.id),a=Math.floor(Math.random()*256),v=Math.random()<.2?a:Math.floor(Math.random()*256),y=Math.random()<.5?0:2;c.s.A=a;c.s.cySet=true;c.alu(y,v);app.flag={a,v,y,f:c.s.F,q:c.s.A,m:''}}
+function refRows(){
+  const q=app.q.trim().toUpperCase(),ch=cpu.ch,ot=CHIPS[other(app.id)],L=ch.all.filter(i=>!i.alt&&(!q||i.asm.toUpperCase().includes(q)||(i.pre.map(h2).join(' ')+' '+h2(i.op)).trim().startsWith(q))),v={n:0,nn:0,e:0,d:0};
+  return`<p>${L.length} instructions${L.length>120?', first 120 shown':''}</p><table><tr><th>Instruction</th><th>Opcode</th><th>Bytes</th><th>T-states</th><th>Flags</th><th>${ot.name}</th><th>Action</th></tr>`+L.slice(0,120).map(i=>`<tr><td class="mono">${esc(i.asm)}</td><td class="mono">${i.pre.concat(i.op).map(h2).join(' ')}</td><td>${i.len}</td><td>${i.t===i.t2?i.t:i.t+'/'+i.t2}</td><td>${flagText(i,ch.z)}</td><td class="mono">${i.tab==='m'&&!DIFF.has(i.op)&&ot.T.m[i.op]?esc(ot.T.m[i.op].asm):'-'}</td><td>${esc(say({ins:i,v,taken:true,known:false},ch.z).replace(/\b0000H\b/g,'nn').replace(/\b00H\b/g,'n').replace(/(I[XY]) \+ 0/g,'$1 + d'))}</td></tr>`).join('')+'</table>';
+}
+function drawLearn(){
+  const E=$('#ws-learn');let h=strip('learn',[['lessons','Lessons'],['practice','Practice'],['chal','Challenges'],['ref','Instruction reference']],app.learn);
+  if(app.learn==='lessons'){
+    const L=LESSONS[app.les];h+=`<div style="display:flex;gap:12px;align-items:flex-start"><div class="list" style="width:230px;flex:none">${LESSONS.map((l,i)=>`<button data-act="lesson:${i}" aria-pressed="${i===app.les}">${i+1}. ${l[0]}</button>`).join('')}</div><fieldset class="lesson" style="flex:1"><legend>Lesson ${app.les+1}</legend><h3>${L[0]}</h3>${L[1]}<button data-act="example:${L[2]}">Open the example: ${EX[L[2]].n}</button></fieldset></div>`;
+  }else if(app.learn==='practice'){
+    if(!app.hand)newHand();if(!app.flag)newFlag();const a=app.hand,f=app.flag;
+    h+=`<div class="cols"><fieldset><legend>Hand coding</legend><p>Write the machine code in hex for:</p><p class="mono" style="font-size:16px">${esc(a.t)}</p><div class="row"><input id="hin" class="mono" placeholder="3E 08" aria-label="Machine code"><button data-act="hcheck">Check</button><button data-act="hshow">Show answer</button><button data-act="hnew">Next</button></div><p style="margin:8px 0 0">${esc(a.m)}</p></fieldset>
+    <fieldset><legend>Predict the flags</legend><p>A = ${hs(f.a)}, then ${f.y?'subtract':'add'} ${hs(f.v)}. Tick every flag that becomes 1.</p><div class="row">${cpu.ch.flags.filter(x=>x[2]!=='Undocumented').map(([b,n,t])=>`<label title="${t}"><input type="checkbox" class="fp" value="${b}"> ${n}</label>`).join('')}</div><div class="row" style="margin-top:8px"><button data-act="fcheck">Check</button><button data-act="fnew">Next</button></div><p style="margin:8px 0 0">${esc(f.m)}</p></fieldset></div>`;
+  }else if(app.learn==='chal'){
+    const c=CHAL[app.ch];h+=`<div style="display:flex;gap:12px;align-items:flex-start"><div class="list" style="width:230px;flex:none">${CHAL.map((x,i)=>`<button data-act="chpick:${i}" aria-pressed="${i===app.ch}">${esc(x.t)}</button>`).join('')}<button data-act="chopen">Open challenge file</button></div><div style="flex:1;display:grid;gap:8px"><fieldset class="lesson"><legend>${cpu.ch.name}</legend><h3>${esc(c.t)}</h3><p>${esc(c.task)}</p><div class="row">${c.start?'<button data-act="chload">Load starting code</button>':''}<button data-act="ws:code">Go to editor</button><button data-act="chtest">Check my program</button><button data-act="chhint">Hint</button></div><p class="out" style="min-height:0;${app.chMsg?'':'display:none'}">${esc(app.chMsg)}</p></fieldset>
+    <fieldset class="lv2"><legend>Create a challenge</legend><div style="display:grid;grid-template-columns:110px 1fr;gap:5px"><label for="n1">Title</label><input id="n1"><label for="n2">Task</label><input id="n2"><label for="n3">Start values</label><input id="n3" class="mono" placeholder="[2050H]=12H, P01H=0FFH"><label for="n4">Expected</label><input id="n4" class="mono" placeholder="[2052H]=42H, A=0, T<=200"><label for="n5">Hint</label><input id="n5"></div><div class="row" style="margin-top:6px"><button data-act="chsave">Save challenge file</button></div></fieldset></div></div>`;
+  }else h+=`<div class="row"><label>Search <input id="rq" value="${esc(app.q)}" placeholder="ADD, LD A or 3E" data-live="ref"></label></div><div id="rr" class="scroll">${refRows()}</div>`;
+  E.innerHTML=h;
+}
+Object.assign(ACT,{
+  learn(t){app.learn=t;drawLearn()},lesson(i){app.les=+i;drawLearn()},
+  example(i){if(loadExample(+i))ACT.ws('code')},
+  hcheck(){const v=$('#hin').value.toUpperCase().replace(/H\b/g,'').replace(/[\s,]/g,'').replace(/(..)(?=.)/g,'$1 ');app.hand.m=v===app.hand.b?'Correct.':'Not yet. Check the opcode, and remember that addresses go low byte first.';const k=$('#hin').value;drawLearn();$('#hin').value=k},
+  hshow(){app.hand.m=app.hand.b;drawLearn()},hnew(){newHand();drawLearn()},
+  fcheck(){let v=0;$$('.fp').forEach(e=>{if(e.checked)v|=1<<e.value});const F=app.flag,set=cpu.ch.flags.filter(x=>x[2]!=='Undocumented'),mask=set.reduce((m,x)=>m|1<<x[0],0),ok=(F.f&mask)===v;F.m=(ok?'Correct. ':'Not quite. ')+`The result is ${hs(F.q)}. Flags at 1: ${set.filter(x=>F.f>>x[0]&1).map(x=>x[1]).join(', ')||'none'}.`;drawLearn()},
+  fnew(){newFlag();drawLearn()},
+  chpick(i){app.ch=+i;app.chMsg='';drawLearn()},chhint(){app.chMsg=CHAL[app.ch].hint||'No hint was given.';drawLearn()},
+  chload(){if(!okReplace())return;setCode(CHAL[app.ch].start[app.id]);ACT.ws('code')},
+  chtest(){
+    const a=assemble(ta.value,app.id);
+    if(a.errs.length)app.chMsg=`Line ${a.errs[0].i+1}: ${a.errs[0].m}`;
+    else try{
+      app.chMsg='';CHAL[app.ch].cases.forEach((c,i)=>{if(app.chMsg)return;const m=runProgram(a,parseSpec(c.set)),f=failed(m,parseSpec(c.want));if(!m.s.halted)app.chMsg=`Test ${i+1}: the program did not reach ${cpu.z?'HALT':'HLT'}.`;else if(f.length)app.chMsg=`Test ${i+1}, starting with ${c.set||'no values'}: expected ${f.join(', ')}.`});
+      if(!app.chMsg)app.chMsg='All tests passed.';
+    }catch(e){if(!e.m)throw e;app.chMsg=e.m}
+    drawLearn();
+  },
+  chsave(){try{parseSpec($('#n3').value);if(!parseSpec($('#n4').value).length)bad('Enter at least one expected value.');download('challenge.json',JSON.stringify({microtwinChallenge:1,t:$('#n1').value||'Challenge',task:$('#n2').value,hint:$('#n5').value,cases:[{set:$('#n3').value,want:$('#n4').value}]},null,2))}catch(e){if(!e.m)throw e;status(e.m,true)}},
+  chopen(){pick('.json',t=>{const c=JSON.parse(t);if(!c.microtwinChallenge||!Array.isArray(c.cases))bad('This is not a challenge file.');CHAL.push({t:String(c.t),task:String(c.task),hint:String(c.hint||''),cases:c.cases});app.ch=CHAL.length-1;app.chMsg='';drawLearn()})}
+});
+
+/* ===== Compare ===== */
+const CM={z80:null,i8085:null};
+function cmpLoad(id){const a=assemble($('#c-'+id).value,id);CM[id]={a,c:null,last:null};if(!a.errs.length){const c=new CPU(id);for(const L of a.lines)L.bytes.forEach((b,k)=>{c.mem[L.addr+k]=b});c.power('zero',a.start);CM[id].c=c}}
+function buildCmp(){
+  let h=strip('cmp',[['side','Side by side'],['basic','BASIC to machine code']],app.cmp);
+  if(app.cmp==='side'){
+    if(!app.pairSrc)app.pairSrc={z80:EX[4].z80,i8085:EX[4].i8085};
+    h+=`<div class="row"><button data-act="cstep">Step both</button><button data-act="crun">Run both</button><button data-act="creset">Reset</button><button data-act="cuse">Use my ${cpu.ch.name} program</button><button data-act="ctr:z80">Translate Z80 to 8085</button><button data-act="ctr:i8085">Translate 8085 to Z80</button></div><p style="margin:0" class="dim">Write your own version before you translate, then compare. A dot marks machine code found in both programs.</p>
+    <div class="cols">${['z80','i8085'].map(id=>`<fieldset><legend>${CHIPS[id].name}</legend><textarea class="code" id="c-${id}" spellcheck="false" wrap="off" data-live="cmp" aria-label="${CHIPS[id].name} program">${esc(app.pairSrc[id])}</textarea><div id="o-${id}" class="scroll" style="margin-top:6px"></div></fieldset>`).join('')}</div>`;
+  }else h+=`<div class="cols"><fieldset><legend>BASIC</legend><textarea class="code" id="bas" spellcheck="false" wrap="off" data-live="bas" aria-label="BASIC program">${esc(app.bas)}</textarea><p class="dim" style="margin:6px 0 0">Variables are 8-bit, 0 to 255. Supported: =, + - * /, IF THEN, ELSE, END IF, FOR NEXT, WHILE WEND, GOSUB, RETURN, OUT port, value, IN(port) and END.</p><div class="row" style="margin-top:6px"><button data-act="basopen">Open ${cpu.ch.name} code in the editor</button></div></fieldset><fieldset><legend>Assembly and machine code</legend><div id="basout" class="scroll"></div></fieldset></div>`;
+  $('#ws-cmp').innerHTML=h;if(app.cmp==='side'){cmpLoad('z80');cmpLoad('i8085');drawCmp()}else drawBas();
+}
+function drawCmp(){
+  const sets={};for(const id of['z80','i8085'])sets[id]=new Set(CM[id].a.lines.filter(L=>L.ins).map(L=>L.bytes.join()));
+  for(const id of['z80','i8085']){
+    const{a,c,last}=CM[id],o=$('#o-'+id);if(a.errs.length){o.innerHTML=`<p class="bad">Line ${a.errs[0].i+1}: ${esc(a.errs[0].m)}</p>`;continue}
+    const cur=c.s.halted?-1:a.at.get(c.s.PC),s=c.s,f=c.ch.flags.filter(x=>x[2]!=='Undocumented').map(([b,n])=>`${n}=${s.F>>b&1}`).join(' ');
+    o.innerHTML=`<p class="mono">A=${h2(s.A)} B=${h2(s.B)} C=${h2(s.C)} D=${h2(s.D)} E=${h2(s.E)} H=${h2(s.H)} L=${h2(s.L)} SP=${h4(s.SP)}<br>${f}<br>${s.T} T-states${s.halted?', stopped':''}</p><p>${last?esc(say(last,c.z)):'&nbsp;'}</p><table class="mono">${a.lines.filter(L=>L.bytes.length).map(L=>`<tr class="${L.i===cur?'cur':''}"><td>${L.ins&&sets[other(id)].has(L.bytes.join())?'\u2022':''}</td><td>${h4(L.addr)}</td><td>${L.bytes.slice(0,4).map(h2).join(' ')}</td><td>${esc(L.text)}</td></tr>`).join('')}</table>`;
+  }
+}
+function basBoth(){const b=basic(app.bas),z=assemble(b.asm,'z80'),t=translate(b.asm,'z80'),i=assemble(t,'i8085');return{b,z,t,i}}
+function drawBas(){
+  const o=$('#basout');try{
+    const{b,z,i}=basBoth();if(z.errs.length||i.errs.length)bad((z.errs[0]||i.errs[0]).m);
+    const row=(k)=>`<tr class="mono"><td>${esc((z.lines[k].label?z.lines[k].label+': ':'')+z.lines[k].text)}</td><td>${z.lines[k].bytes.map(h2).join(' ')}</td><td>${esc(i.lines[k].text)}</td><td>${i.lines[k].bytes.map(h2).join(' ')}</td></tr>`;
+    let h='<table><tr><th>Z80</th><th>Hex</th><th>8085</th><th>Hex</th></tr>'+row(0),k=1;
+    for(const m of b.map){h+=`<tr><td colspan="4" style="padding-top:7px"><b class="mono">${esc(m.basic)}</b></td></tr>`;for(k=m.from;k<m.to;k++)h+=row(k)}
+    if(k<z.lines.length)h+='<tr><td colspan="4" style="padding-top:7px"><b>Added by the compiler</b></td></tr>';for(;k<z.lines.length;k++)h+=row(k);
+    o.innerHTML=h+'</table>';
+  }catch(e){if(!e.m)throw e;o.innerHTML=`<p class="bad">${esc(e.m)}</p>`}
+}
+Object.assign(ACT,{
+  cmp(t){app.cmp=t;buildCmp()},
+  cstep(){for(const id of['z80','i8085']){const m=CM[id];if(m.c&&!m.c.s.halted&&m.a.at.has(m.c.s.PC))m.last=m.c.step()}drawCmp()},
+  crun(){for(const id of['z80','i8085']){const m=CM[id];let n=300000;while(m.c&&n-->0&&!m.c.s.halted&&m.a.at.has(m.c.s.PC))m.last=m.c.step()}drawCmp()},
+  creset(){cmpLoad('z80');cmpLoad('i8085');drawCmp()},
+  cuse(){app.pairSrc[app.id]=ta.value;buildCmp()},
+  ctr(id){app.pairSrc[other(id)]=translate($('#c-'+id).value,id);buildCmp()},
+  basopen(){try{const r=basBoth();if(!okReplace())return;setCode(app.id==='z80'?r.b.asm:r.t);ACT.ws('code')}catch(e){if(!e.m)throw e;status(e.m,true)}}
+});
+
+/* ===== Files and report ===== */
+function download(name,text){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+let onPick=null;
+function pick(accept,f){const i=$('#file');i.accept=accept;onPick=f;i.click()}
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{onPick(await f.text())}catch(x){status(x.m||'That file could not be read.',true)}};
+const chipFile=()=>app.id==='z80'?'z80':'8085';
+const mine=()=>ta.value.trim()&&!EX.some(e=>e[app.id].trim()===ta.value.trim());
+const okReplace=()=>!mine()||confirm('Replace the program in the editor? Save it first if you want to keep it.');
+function setCode(t){clearTimeout(deb);ta.value=t;ta.scrollTop=0;app.bps[app.id].clear();app.dirty=false;app.views[0]=0;cpu.ports.fill(0);cpu.queue={};store();load()}
+function loadExample(i){if(!okReplace())return false;app.cfg.ppi=!!EX[i].ppi;setCode(EX[i][app.id]);if(app.ws==='lab'){buildLab();drawLab()}return true}
+function save(){download(`program-${chipFile()}.asm`,ta.value);app.dirty=false;store();status('Saved to your Downloads folder.');emit('save')}
+function saveProject(){store();download('project.json',JSON.stringify({microtwinProject:1,id:app.id,code:app.code,cfg:app.cfg,devs:app.devs,clock:mhz(),bps:{z80:[...app.bps.z80],i8085:[...app.bps.i8085]},conds:app.conds},null,2));app.dirty=false;status('Project saved to your Downloads folder.')}
+function openFile(){pick('.asm,.txt,.z80,.s,.json',t=>{
+  if(/^\s*\{/.test(t)){const p=JSON.parse(t);if(!p.microtwinProject)bad('This is not a MicroTwin project.');if(!okReplace())return;
+    app.code={z80:String(p.code.z80||''),i8085:String(p.code.i8085||'')};Object.assign(app.cfg,CFG(),p.cfg);app.devs=(p.devs||[]).filter(d=>has(DEV,d.t));app.conds=p.conds||[];$('#clock').value=p.clock||4;
+    app.id=p.id==='i8085'?'i8085':'z80';cpu=new CPU(app.id,app.cfg);ta.value=app.code[app.id];for(const k of['z80','i8085'])app.bps[k]=new Set((p.bps||{})[k]||[]);app.dirty=false;ACT.chip(app.id);store();
+  }else if(okReplace())setCode(t.replace(/\r\n?/g,'\n'))})}
+function hexFile(){
+  if(!ready())return;const u=[...app.asm.used].sort((a,b)=>a-b),out=[];let i=0;
+  while(i<u.length){const a=u[i],d=[];while(i<u.length&&u[i]===a+d.length&&d.length<16)d.push(cpu.mem[u[i++]]);const b=[d.length,a>>8,a&255,0,...d];out.push(':'+b.map(h2).join('')+h2(-b.reduce((x,y)=>x+y,0)))}
+  download(`program-${chipFile()}.hex`,out.join('\n')+'\n:00000001FF\n');
+}
+function labReport(){
+  pause();if(app.stale&&!load())return;
+  dialog(`<h3>Lab report</h3><div style="display:grid;grid-template-columns:130px 1fr;gap:6px"><label for="r1">Name</label><input id="r1"><label for="r2">Registration no.</label><input id="r2"><label for="r3">Title</label><input id="r3"><label for="r4">Memory from</label><input id="r4" class="mono" value="2050"></div><p style="margin-top:8px"><label><input type="checkbox" id="r5" checked> Include the flowchart</label></p><button id="rgo">Print or save as PDF</button>`);
+  $('#rgo').onclick=()=>{
+    const s=cpu.s,a0=Math.min(65472,(parseInt($('#r4').value,16)||0)&0xFFF0);let m='';for(let r=0;r<4;r++)m+=`<tr><td>${h4(a0+r*16)}</td><td>${[...cpu.mem.slice(a0+r*16,a0+r*16+16)].map(h2).join(' ')}</td></tr>`;
+    $('#report').innerHTML=`<h2>${esc($('#r3').value||'Lab report')}</h2><p>${esc($('#r1').value)} ${esc($('#r2').value)}<br>${cpu.ch.name}, ${mhz()} MHz, ${new Date().toLocaleDateString()}</p><table class="mono"><tr><th>Address</th><th>Machine code</th><th>Label</th><th>Source</th><th>Comment</th></tr>${app.asm.lines.filter(L=>L.text||L.label).map(L=>`<tr><td>${L.addr===null?'':h4(L.addr)}</td><td>${L.bytes.map(h2).join(' ')}</td><td>${esc(L.label)}</td><td>${esc(L.text)}</td><td>${esc(L.comment)}</td></tr>`).join('')}</table><h3>Result</h3><p class="mono">${['A','B','C','D','E','H','L'].map(k=>`${k}=${h2(s[k])}`).join('  ')}  SP=${h4(s.SP)}  PC=${h4(s.PC)}<br>${cpu.ch.flags.filter(x=>x[2]!=='Undocumented').map(([b,n])=>`${n}=${s.F>>b&1}`).join('  ')}</p><table class="mono">${m}</table><p>${s.N} instructions, ${s.T} T-states, ${timeText(s.T)}. ${s.halted?'Program finished.':'Program not finished.'}</p>${$('#r5').checked?flowchart(app.asm):''}<p style="font-size:9pt">Produced with MicroTwin by Henry Wambua</p>`;
+    $('#dlg').close();window.print();
+  };
+}
+
+/* ===== Menus and dialogs ===== */
+function dialog(h){const d=$('#dlg');d.innerHTML=h+'<form method="dialog" style="text-align:right;margin-top:12px"><button>Close</button></form>';if(!d.open)d.showModal()}
+const setLevel=l=>{app.level=l;document.body.dataset.level=l;if(l===1&&(app.tab==='brk'||app.tab==='prof'))app.tab='mem';store();render()};
+const MENU={
+  File:()=>[['New','',()=>{if(okReplace())setCode('')}],['Open...','Ctrl+O',openFile],['Save program','Ctrl+S',save],['Save project','',saveProject],0,['Export Intel HEX','',hexFile],['Lab report...','Ctrl+P',labReport]],
+  Run:()=>[[app.run?'Pause':'Run','F8',ACT.run],['Step','F10',ACT.step],['Step back','F9',ACT.back],['Step over','',ACT.over],['Run to cursor','F4',ACT.cursor],['Reset','',ACT.reset],0,['Toggle breakpoint','F7',ACT.bp],['Clear breakpoints','',()=>{app.bps[app.id].clear();app.conds=[];drawGutter();render()}]],
+  Examples:()=>EX.map((e,i)=>[e.n,'',()=>{if(loadExample(i)&&app.ws!=='lab')ACT.ws('code')}]),
+  Options:()=>[['Beginner','',()=>setLevel(1),app.level===1],['Student','',()=>setLevel(2),app.level===2],['Expert','',()=>setLevel(3),app.level===3],0,
+    ...[['zero','00H'],['ff','FFH'],['random','random values']].map(([k,n])=>['Registers start at '+n,'',()=>{app.power=k;store();load()},app.power===k]),0,
+    ['Dark theme','',()=>{app.theme=app.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=app.theme;store()},app.theme==='dark'],['Large text for projectors','',()=>{app.large=!app.large;document.body.classList.toggle('large',app.large)},app.large]],
+  Help:()=>[['Tutorial','',()=>{ACT.ws('code');if(loadExample(0))showTour(0)}],['Keyboard and syntax','',()=>dialog('<h3>Keyboard</h3><table><tr><td>F8</td><td>Run or pause</td></tr><tr><td>F10</td><td>Step</td></tr><tr><td>F9</td><td>Step back</td></tr><tr><td>F4</td><td>Run to cursor</td></tr><tr><td>F7</td><td>Toggle breakpoint</td></tr><tr><td>Ctrl+S, Ctrl+O</td><td>Save, open</td></tr></table><h3 style="margin-top:12px">Numbers</h3><p>Hex 2AH, decimal 42, binary 00101010B, character \'A\'</p><h3>Directives</h3><p>ORG sets the address. EQU names a value. DB stores bytes or text. DW stores words. DS reserves space. END stops assembly.</p><h3>Registers</h3><p>Click a value to change it. Click its name to see which instruction last changed it.</p>')],['Run self-test','',showTests],0,['Show opening','',()=>intro(()=>{})],['About','',()=>dialog('<h3>MicroTwin 0.2</h3><p>Z80 and 8085 simulator and development environment.</p><p>Created by Henry Wambua. Free and open source under the MIT licence.</p><p>Work is backed up in this browser. Save a file to keep it.</p>')]]
+};
+function closeMenu(){$('#pop').style.display='none';$$('#menubar button').forEach(b=>b.classList.remove('open'))}
+function openMenu(b){
+  closeMenu();const P=$('#pop'),r=b.getBoundingClientRect(),z=app.large?1.3:1;b.classList.add('open');P.replaceChildren();
+  for(const m of MENU[b.dataset.menu]()){if(!m){P.append(document.createElement('hr'));continue}const e=document.createElement('button');e.setAttribute('role',m[3]===undefined?'menuitem':'menuitemcheckbox');if(m[3]!==undefined)e.setAttribute('aria-checked',!!m[3]);e.innerHTML=`<span>${m[3]?'\u2713':''}</span><span>${esc(m[0])}</span><span class="dim">${m[1]}</span>`;e.onclick=()=>{closeMenu();m[2]()};P.append(e)}
+  P.style.left=r.left/z+'px';P.style.top=r.bottom/z+'px';P.style.display='block';P.querySelector('button').focus();
+}
+
+/* ===== Self-test ===== */
+function selfTest(){
+  const out=[],ok=(n,v)=>out.push([n,!!v]);
+  const check=(c,w,z)=>{if(!c.s.halted)return false;for(const k in w){if(k==='mem'){for(const a in w.mem)if(c.mem[a]!==w.mem[a])return false}else if(k==='port'){for(const a in w.port)if(c.ports[a]!==w.port[a])return false}else if(c.s[k]!==(k==='T'?w.T[z?0:1]:w[k]))return false}return true};
+  for(const id of['z80','i8085']){
+    const ch=CHIPS[id],z=ch.z,n=ch.T.m.filter(Boolean).length,w1=[],w2=[];
+    ok(`${ch.name}: ${n} unprefixed opcodes`,n===(z?252:246));
+    const m=new Uint8Array(65536),c=new CPU(id);
+    for(const I of ch.all){
+      m.fill(0);const b=I.pre.length===2?[...I.pre,5,I.op]:[...I.pre,I.op,5,0x34,0x12].slice(0,I.len);m.set(b);
+      if(!I.alt){const a=assemble(disasm(ch,m,0),id);if(a.errs.length||a.lines[0].bytes.join()!==b.join())w1.push(I.asm)}
+      c.mem.fill(0x5A);c.power('random',0x4000);c.mem.set(b,0x4000);c.s.cySet=true;const s0=JSON.stringify(c.s),m0=c.mem.slice(),p0=c.ports.slice();
+      let good=false;try{const R=c.step();if(R){say(R,z);cycles(R,z);c.back();good=JSON.stringify(c.s)===s0&&c.mem.every((v,i)=>v===m0[i])&&c.ports.every((v,i)=>v===p0[i])}}catch(e){}
+      if(!good)w2.push(I.asm);
+    }
+    ok(`${ch.name}: ${ch.all.length} instructions assemble correctly${w1.length?': '+w1.slice(0,12).join('; '):''}`,!w1.length);
+    ok(`${ch.name}: every instruction can be stepped back${w2.length?': '+w2.slice(0,12).join('; '):''}`,!w2.length);
+    for(const e of EX){const a=assemble(e[id],id);ok(`${ch.name}: ${e.n}${a.errs.length?' ('+a.errs[0].m+')':''}`,!a.errs.length&&(!e.want||check(runProgram(a,[],20000,e.ppi),e.want,z)))}
+    const F=(s1,s2,a,f,t)=>{const c=runProgram(assemble(z?s1:s2,id),[]);ok(`${ch.name}: ${t}`,c.s.A===a&&c.s.F===f[z?0:1])};
+    F('LD A,7FH\nADD A,1\nHALT','MVI A,7FH\nADI 1\nHLT',0x80,[0x94,0x90],'flags for 7FH + 01H');
+    F('LD A,0\nSUB 1\nHALT','MVI A,0\nSUI 1\nHLT',0xFF,[0xBB,0x85],'flags for 00H - 01H');
+    F('LD A,0E5H\nAND 67H\nHALT','MVI A,0E5H\nANI 67H\nHLT',0x65,[0x34,0x14],'flags for E5H AND 67H');
+    F('LD A,15H\nADD A,27H\nDAA\nHALT','MVI A,15H\nADI 27H\nDAA\nHLT',0x42,[0x14,0x14],'BCD 15 + 27');
+  }
+  const Z=(s,f,t)=>{const a=assemble(s,'z80');ok('Z80: '+t+(a.errs.length?' ('+a.errs[0].m+')':''),!a.errs.length&&f(runProgram(a,[])))};
+  Z('LD IX,2050H\nLD (IX+5),42H\nLD A,(IX+5)\nINC (IX+5)\nHALT',c=>c.s.A===0x42&&c.mem[0x2055]===0x43,'IX with an offset');
+  Z('LD A,81H\nRLC A\nBIT 0,A\nJR Z,no\nSET 7,A\nno: HALT',c=>c.s.A===0x83,'rotate and bit instructions');
+  Z('LD HL,1234H\nLD DE,235H\nOR A\nSBC HL,DE\nHALT',c=>c.s.H===0x0F&&c.s.L===0xFF,'16-bit subtract');
+  Z('LD B,5\nXOR A\nn: ADD A,B\nDJNZ n\nHALT',c=>c.s.A===15,'DJNZ loop');
+  Z('LD A,1\nNEG\nHALT',c=>c.s.A===0xFF&&(c.s.F&1)===1,'NEG');
+  EX.forEach((e,i)=>{if(!e.want||i===11)return;const w={...e.want};delete w.T;const a=assemble(translate(e.z80,'z80'),'i8085');ok(`Translate to 8085: ${e.n}`,!a.errs.length&&check(runProgram(a,[],20000,e.ppi),w,false))});
+  for(const id of['z80','i8085']){
+    const c=new CPU(id),a=assemble(EX[12][id],id);for(const L of a.lines)L.bytes.forEach((b,k)=>{c.mem[L.addr+k]=b});c.power('zero',a.start);
+    for(let i=0;i<50&&!c.s.halted;i++)c.step();c.s.pend|=2;for(let i=0;i<20;i++)if(!c.step())break;
+    ok(`${CHIPS[id].name}: interrupt service routine`,c.mem[0x2050]===1&&c.s.halted&&c.s.SP===0x2100);
+  }
+  try{const b=basic('s = 0\nFOR i = 1 TO 5\ns = s + i * 2\nNEXT\nIF s > 20 THEN\nOUT 1, s\nEND IF\nEND'),a=assemble(b.asm,'z80'),t=assemble(translate(b.asm,'z80'),'i8085');ok('BASIC: Z80 code gives 30',!a.errs.length&&runProgram(a,[]).ports[1]===30);ok('BASIC: 8085 code gives 30',!t.errs.length&&runProgram(t,[]).ports[1]===30)}catch(e){ok('BASIC compiler: '+(e.m||e.message),false)}
+  ok('Fix offered for MVI on the Z80',(assemble('MVI A,05H','z80').errs[0]||{}).fix==='LD A,05H');
+  ok('Fix offered for JP NZ on the 8085',(assemble('JP NZ,0010H','i8085').errs[0]||{}).fix==='JNZ 0010H');
+  ok('Hex without a leading zero is accepted',!assemble('LD B,E5H','z80').errs.length);
+  ok('Flowchart draws',flowchart(assemble(EX[4].z80,'z80')).includes('C = 0?')||flowchart(assemble(EX[4].z80,'z80')).includes('Z = 0?'));
+  return out;
+}
+function showTests(){pause();let r;try{r=selfTest()}catch(e){r=[['The self-test stopped: '+(e.m||e.message),false]]}const f=r.filter(x=>!x[1]).length;dialog(`<h3>${f?`${f} of ${r.length} tests failed`:`All ${r.length} tests passed`}</h3><table>${r.sort((a,b)=>a[1]-b[1]).map(x=>`<tr><td class="${x[1]?'':'bad'}">${x[1]?'Pass':'FAIL'}</td><td>${esc(x[0])}</td></tr>`).join('')}</table>`)}
+
+/* ===== Tutorial and opening ===== */
+const TOUR=[
+  {s:'#chips',t:'Choose the CPU you are studying. Each one keeps its own program.'},
+  {s:'#editor',t:'This program adds 08H and 05H. Beside each line are its address, machine code and T-states.'},
+  {s:'#bStep',t:'Press Step to run the first line.',on:'step'},
+  {s:'#regs',t:'A now holds 08H. An asterisk marks a value that changed. Press Step again to load B.',on:'step'},
+  {s:'#right',t:'The next line adds B to A. What is 8 + 5 in hex?',quiz:['13H','0DH','85H'],a:'0DH'},
+  {s:'#bStep',t:'Correct: 13 in decimal is 0DH. Press Step to confirm it.',on:'step'},
+  {s:'#bBack',t:'Press Back to undo that instruction.',on:'back'},
+  {s:'#editor',t:'Change 05H to 03H in the program.',on:'edit'},
+  {s:'#bRun',t:'Press Run to run the whole program.',on:'done'},
+  {s:'#tabs',t:'Inside CPU shows the buses and a flowchart. Lab has devices. Learn has lessons and challenges. Compare shows both CPUs together. Save your work from the File menu.'}
+];
+let tour=-1;
+function emit(ev){if(tour>=0&&TOUR[tour].on===ev)showTour(tour+1)}
+function showTour(i){
+  $$('.lit').forEach(e=>e.classList.remove('lit'));const b=$('#tour');
+  if(i<0||i>=TOUR.length){tour=-1;b.style.display='none';app.seen=true;store();return}
+  tour=i;const T=TOUR[i];$(T.s).classList.add('lit');b.style.display='block';
+  b.innerHTML=`<div class="dim">${i+1} of ${TOUR.length}</div><p id="tt" aria-live="polite">${esc(T.t)}</p><div class="row">${T.quiz?T.quiz.map(q=>`<button data-act="quiz:${q}">${q}</button>`).join(''):`<button data-act="tour:${i+1}">${i===TOUR.length-1?'Finish':T.on?'Skip step':'Next'}</button>`}${i<TOUR.length-1?'<button data-act="tour:-1">Close tutorial</button>':''}</div>`;
+}
+ACT.tour=i=>showTour(+i);
+ACT.quiz=q=>{if(q===TOUR[tour].a)showTour(tour+1);else $('#tt').textContent=q==='13H'?'13H is one sixteen plus three, which is 19. Try again.':'Add the two values rather than joining the digits. Try again.'};
+function intro(done){
+  const E=$('#intro'),B=$('#ibytes'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,tm=[],at=(f,t)=>tm.push(setTimeout(f,t));let over=false;
+  const key=e=>{e.preventDefault();e.stopPropagation();end()};
+  function end(){if(over)return;over=true;tm.forEach(clearTimeout);removeEventListener('keydown',key,true);E.style.opacity=0;setTimeout(()=>{E.style.display='none';done()},300)}
+  B.replaceChildren();$('#ititle').style.opacity=0;E.style.display='flex';E.style.opacity=1;addEventListener('keydown',key,true);E.onclick=end;
+  [...'HENRY WAMBUA'].forEach((c,i)=>{const s=document.createElement('span');B.append(s);if(still){s.textContent=c;s.className='on';return}at(()=>{s.textContent=h2(c.charCodeAt(0))},100+i*50);at(()=>{s.textContent=c;s.className='on'},950+i*45)});
+  at(()=>{$('#ititle').style.opacity=1},still?0:1500);at(end,still?1500:2400);
+}
+
+/* ===== Events ===== */
+let deb=0;
+const hexIn=(v,max)=>{const n=parseInt(String(v).replace(/h$/i,''),16);return n>=0&&n<=max?n:null};
+const SET={
+  clock(){render();if(app.ws==='lab')xfer()},follow(v,e){app.follow=e.checked},
+  goto(v,e,i){const n=hexIn(v,65535);if(n!==null)app.views[i]=Math.min(n&0xFFF0,0xFF00);drawPane(true)},
+  devport(v,e,i){const n=hexIn(v,255);if(n!==null)app.devs[i].p=n;if(app.devs[i].t==='keypad'&&n!==null)cpu.ports[n]=255;store();buildLab();drawLab()},
+  cw:cwCalc,xfer,timer(v){app.cfg.timer=Math.max(0,Math.floor(+v||0))},ppi(v,e){app.cfg.ppi=e.checked;drawLab()},
+  ppibase(v){const n=hexIn(v,252);if(n!==null)app.cfg.ppiBase=n;buildLab();drawLab()},
+  rom(v){const n=v.trim()?hexIn(v,65534):-1;if(n!==null)app.cfg.rom=n;drawMap()},mmio(v){const n=v.trim()?hexIn(v,65280):-1;if(n!==null)app.cfg.mmio=n;drawMap()}
+};
+document.addEventListener('change',e=>{const d=e.target.dataset.set;if(!d)return;const[k,i]=d.split(':');SET[k](e.target.value,e.target,i)});
+document.addEventListener('input',e=>{const l=e.target.dataset.live;if(l==='ref'){app.q=e.target.value;$('#rr').innerHTML=refRows()}
+  else if(l==='bas'){app.bas=e.target.value;drawBas();store()}
+  else if(l==='cmp'){const id=e.target.id.slice(2);app.pairSrc[id]=e.target.value;cmpLoad(id);cmpLoad(other(id));drawCmp()}});
+function fieldAct(t){
+  const d=t.dataset;
+  if(d.r){const k=d.r,w=+d.w;app.val={v:cpu.s[k],w};$('#conv').innerHTML=conv();edit(t,w,w===4?h4(cpu.s[k]):h2(cpu.s[k]),v=>{cpu.s[k]=v;if(k==='SP')cpu.s.spSet=true;app.val={v,w}})}
+  else if(d.f!==undefined){if(!app.run){cpu.s.F^=1<<d.f;render()}}
+  else if(d.a!==undefined){const a=+d.a;app.val={v:cpu.mem[a],w:2};$('#conv').innerHTML=conv();edit(t,2,h2(cpu.mem[a]),v=>{cpu.mem[a]=v;app.val={v,w:2}})}
+  else if(d.p!==undefined){const p=+d.p;edit(t,2,h2(cpu.ports[p]),v=>{cpu.ports[p]=v})}
+  else if(d.line!==undefined)toggleBp(+d.line);
+}
+document.addEventListener('click',e=>{
+  const mb=e.target.closest('[data-menu]');if(mb){if(mb.classList.contains('open'))closeMenu();else openMenu(mb);return}
+  if(!e.target.closest('#pop'))closeMenu();
+  const b=e.target.closest('[data-act]');if(b){const[k,...a]=b.dataset.act.split(':');ACT[k](...a);return}
+  if(e.target.tagName==='INPUT')return;
+  const t=e.target.closest('[data-r],[data-f],[data-a],[data-p],[data-line]');if(t)fieldAct(t);
+});
+document.addEventListener('keydown',e=>{
+  const P=$('#pop');
+  if(P.style.display==='block'){
+    const L=[...P.querySelectorAll('button')],i=L.indexOf(document.activeElement),M=$$('#menubar [data-menu]'),m=M.findIndex(b=>b.classList.contains('open'));
+    if(e.key==='Escape'){closeMenu();M[m].focus()}else if(e.key==='ArrowDown')L[(i+1)%L.length].focus();else if(e.key==='ArrowUp')L[(i-1+L.length)%L.length].focus();
+    else if(e.key==='ArrowRight')openMenu(M[(m+1)%M.length]);else if(e.key==='ArrowLeft')openMenu(M[(m-1+M.length)%M.length]);else return;
+    e.preventDefault();return;
+  }
+  if($('#dlg').open)return;
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fld[data-r],.fld[data-f]')){e.preventDefault();fieldAct(e.target);return}
+  const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),f=c?{s:save,o:openFile,p:labReport}[k]:{f8:ACT.run,f10:ACT.step,f9:ACT.back,f4:ACT.cursor,f7:ACT.bp}[k];
+  if(f){e.preventDefault();f()}
+});
+ta.addEventListener('input',()=>{
+  pause();app.stale=true;app.dirty=true;const n=ta.value.split('\n').length,d=n-app.count,b=app.bps[app.id];
+  if(d&&b.size){const c=ta.value.slice(0,ta.selectionStart).split('\n').length-1,p=d>0?c-d:c;app.bps[app.id]=new Set([...b].map(i=>i>p?i+d:i).filter(i=>i>=0&&i<n))}
+  app.count=n;$('#stripe').style.display='none';clearTimeout(deb);deb=setTimeout(()=>{store();load();emit('edit')},350);
+});
+ta.addEventListener('scroll',()=>{$('#gut').scrollTop=ta.scrollTop;const g=$('.g.cur');if(g)$('#stripe').style.top=g.dataset.line*20-ta.scrollTop+'px'});
+addEventListener('beforeunload',e=>{store();if(app.dirty){e.preventDefault();e.returnValue=''}});
+
+/* ===== Start ===== */
+document.documentElement.dataset.theme=app.theme;document.body.dataset.level=app.level;
+app.devs=app.devs.filter(d=>d&&has(DEV,d.t));
+ta.value=app.code[app.id];
+ACT.chip(app.id);ACT.ws('code');
+if(!app.seen)intro(()=>showTour(0));
+</script>
 </body>
 </html>
