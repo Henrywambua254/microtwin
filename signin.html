@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Sign in to MicroTwin</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#d7e6cc;color:#1a1a1a;font:16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif}
+main{width:min(400px,90vw);background:#fff;border:1px solid #aeb8a2;border-radius:4px;padding:30px;text-align:center}
+h1{font-size:24px;font-weight:600;margin:0 0 6px}p{margin:0 0 18px}
+button{font:inherit;font-weight:600;width:100%;padding:11px;background:#91c9f7;border:1px solid #6c9cc2;border-radius:3px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#m{margin:16px 0 0;min-height:24px;color:#53584f}
+</style>
+</head>
+<body>
+<main><h1>MicroTwin</h1><p id="t">Sign in to the MicroTwin app on this computer.</p><button id="g">Continue with Google</button><p id="m" role="status"></p></main>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
+import{getAuth,GoogleAuthProvider,signInWithPopup,setPersistence,inMemoryPersistence}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
+const $=s=>document.querySelector(s),say=t=>{$('#m').textContent=t};
+const p=new URLSearchParams(location.hash.slice(1)),port=p.get('port')||'',state=p.get('state')||'';
+if(!/^\d{4,5}$/.test(port)||+port<1024||+port>65535||!/^[0-9a-f]{48}$/.test(state)){
+  $('#t').textContent='Open this page from the MicroTwin app: choose "Guest: sign in", then "Continue with Google".';$('#g').hidden=true;
+}else{
+  const auth=getAuth(initializeApp({apiKey:'AIzaSyDo6bvHoptT-uy34T2aJT6FryMf4M26xBo',authDomain:'microtwin-9ce7b.firebaseapp.com',projectId:'microtwin-9ce7b',appId:'1:527525259760:web:bf4bee2d0c3209c90cd535'},'desktop'));
+  setPersistence(auth,inMemoryPersistence).catch(()=>{});
+  const google=new GoogleAuthProvider();google.setCustomParameters({prompt:'select_account'});
+  $('#g').onclick=async()=>{
+    $('#g').disabled=true;say('Choose your account in the Google window.');
+    try{
+      const c=GoogleAuthProvider.credentialFromResult(await signInWithPopup(auth,google));
+      if(!c||!c.idToken)throw{code:'no-token'};
+      say('Returning to MicroTwin...');
+      location.replace(`http://127.0.0.1:${port}/callback#state=${state}&id=${encodeURIComponent(c.idToken)}`);
+    }catch(e){
+      $('#g').disabled=false;
+      say({'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups, then try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/cancelled-popup-request':'Try again.','auth/network-request-failed':'There is no connection. Try again.'}[e.code]||'Sign-in did not finish. Try again.');
+    }
+  };
+}
+</script>
+</body>
+</html>
