@@ -124,3 +124,9 @@ selfTest=function(){
   return out;
 };
 }
+
+/* ===== Privacy policy link ===== */
+{
+  const helpBefore=MENU.Help;
+  MENU.Help=()=>[...helpBefore(),['Privacy policy','',()=>window.open('https://henrywambua254.github.io/microtwin/privacy.html','_blank','noopener')]];
+}
