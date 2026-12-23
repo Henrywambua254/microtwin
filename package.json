@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "icon": "node desktop/icon.js",
-    "dist": "npm run icon && electron-builder --win --x64 --publish never"
+    "dist": "npm run icon && electron-builder --win --x64 --publish never",
+    "store": "npm run icon && node desktop/storeicon.js && electron-builder --win appx --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -20,9 +21,21 @@
   "build": {
     "appId": "io.github.henrywambua254.microtwin",
     "productName": "MicroTwin",
-    "files": ["index.html", "*.js", "desktop/main.js", "desktop/preload.js", "LICENSE", "package.json"],
-    "directories": { "output": "dist" },
-    "win": { "target": ["nsis"], "icon": "build/icon.png" },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "*.js",
+      "desktop/main.js",
+      "desktop/preload.js",
+      "LICENSE",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.png"
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
@@ -31,6 +44,15 @@
       "createStartMenuShortcut": true,
       "shortcutName": "MicroTwin",
       "artifactName": "MicroTwin-Setup-${version}.exe"
+    },
+    "appx": {
+      "applicationId": "MicroTwin",
+      "displayName": "MicroTwin",
+      "identityName": "HenryWmbua.MicroTwin",
+      "publisher": "CN=6DEC1039-1970-49D6-A593-59B0862F12A1",
+      "publisherDisplayName": "Henry Wmbua",
+      "backgroundColor": "transparent",
+      "artifactName": "MicroTwin-Store-${version}.${ext}"
     }
   }
 }
