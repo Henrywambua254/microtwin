@@ -125,7 +125,8 @@ intro=function(done){
   E.innerHTML=`<div class="op"><svg id="stage" viewBox="-380 -75 760 150" aria-hidden="true"><g id="all"><path id="wire" class="p"/><g id="byt"><rect class="b" x="-26" y="-17" width="52" height="34" rx="3"/><text y="6"></text></g>${chip('cA','Z80',-1)}${chip('cB','8085',1)}</g></svg><div class="nm">MicroTwin</div><div class="byl">by Henry Wambua</div><div class="ln"><div></div></div><div class="pc">Loading 0%</div><div class="ft"></div></div><div class="skip">Press any key or click to skip</div>`;
   E.style.display='flex';E.style.opacity=1;
   const q=s=>E.querySelector(s),all=q('#all'),wire=q('#wire'),byt=q('#byt'),label=q('#byt text'),A=q('#cA'),B=q('#cB'),bar=q('.ln div'),pc=q('.pc'),fact=q('.ft'),head=[q('.nm'),q('.byl')];
-  fact.textContent=nextFact();
+  fact.innerHTML='<b style="display:block;font-size:13px;color:var(--dim);margin-bottom:4px">Did you know?</b><span></span>';
+  fact.lastChild.textContent=nextFact();
   const PROG=['3E','08','06','05','80','76'],hits=[900];
   for(let d=950;hits[hits.length-1]+d<JOIN-100;d=Math.max(420,d*.93))hits.push(hits[hits.length-1]+d);
   const clamp=x=>x<0?0:x>1?1:x,ease=x=>{x=clamp(x);return x*x*(3-2*x)};
