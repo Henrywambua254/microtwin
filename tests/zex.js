@@ -1,0 +1,124 @@
+'use strict';
+/* Runs ZEXDOC or ZEXALL on MicroTwin's own Z80 code.
+   Copyright (c) 2026 Henry Wambua. MIT licence.
+   Use: node tests/zex.js zexdoc.com quick|full */
+const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),crypto=require('crypto');
+const{Worker,isMainThread,parentPort,workerData}=require('worker_threads');
+const hex=v=>v.toString(16).toUpperCase().padStart(2,'0');
+const sha=d=>crypto.createHash('sha256').update(d).digest('hex');
+const PER_CASE=3060; /* rough instructions per case, for progress only */
+
+/* Takes the engine straight from index.html, so the real code is tested. */
+function source(){
+  const page=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  const end=page.indexOf('/* ===== Explanations ===== */');
+  const start=page.lastIndexOf('<script>',end);
+  if(end<0||start<0)throw new Error('The CPU code was not found in index.html');
+  return page.slice(start+8,end);
+}
+const engine=()=>new vm.Script(source()+'\n;({CPU,CFG})',{filename:'microtwin-engine.js'}).runInThisContext();
+
+function tableOf(com){
+  for(let i=0;i<com.length-7;i++)
+    if(com[i]===0x21&&com[i+3]===0x7E&&com[i+4]===0x23&&com[i+5]===0xB6&&com[i+6]===0xCA)return com[i+1]|com[i+2]<<8;
+  throw new Error('The test table was not found in this file');
+}
+function listTests(com,table){
+  const at=a=>com[a-0x100]||0,word=a=>at(a)|at(a+1)<<8,list=[];
+  const bits=(a,n)=>{let c=0;for(let i=0;i<n;i++)for(let v=at(a+i);v;v>>=1)c+=v&1;return c};
+  for(let p=table;word(p)&&list.length<200;p+=2){
+    const d=word(p);let name='';
+    for(let a=d+65;at(a)!==0x24&&name.length<60;a++)name+=String.fromCharCode(at(a));
+    list.push({i:list.length,address:d,name:name.replace(/\.+\s*$/,'').trim(),cases:2**bits(d+21,20)*(bits(d+41,20)+1)});
+  }
+  return list;
+}
+
+/* Runs one test group on a fresh CPU, with the CP/M print calls it needs. */
+function run(E,com,table,t,deadline,progress){
+  const c=new E.CPU('z80',E.CFG());
+  c.power('zero',0x100);
+  c.hist={length:0,push(){return 0},pop(){},shift(){}}; /* no undo history needed */
+  const m=c.mem;
+  m.set(com,0x100);
+  m[5]=0xC9;m[6]=0x00;m[7]=0xF0;
+  m[table]=t.address&255;m[table+1]=t.address>>8;m[table+2]=0;m[table+3]=0;
+  let out='',n=0;
+  const done=(state,note)=>({state,note,n});
+  for(;;){
+    const s=c.s,pc=s.PC;
+    if(pc===0)break;
+    if(pc===5){
+      if(s.C===2)out+=String.fromCharCode(s.E);
+      else if(s.C===9)for(let a=s.D<<8|s.E,k=0;m[a]!==0x24&&k<500;a=(a+1)&65535,k++)out+=String.fromCharCode(m[a]);
+    }
+    if(!c.step()){
+      const b=[0,1,2,3].map(k=>hex(m[(pc+k)&65535])).join(' ');
+      return c.s.halted?done('STOPPED','The CPU halted'):done('MISSING','Instruction not supported: '+b);
+    }
+    n++;
+    if((n&0x3FFFFF)===0){
+      if(Date.now()>deadline)return done('TIME','Ran out of time');
+      if((n&0xFFFFFFF)===0)progress(n);
+    }
+  }
+  if(!out.includes(t.name))return done('UNCLEAR','The wrong test ran');
+  const e=/expected:\s*([0-9a-f]{8})\s*found:\s*([0-9a-f]{8})/i.exec(out);
+  if(/ERROR/.test(out))return done('FAIL',e?`Expected ${e[1]}, got ${e[2]}`:'Result did not match');
+  return /\bOK\b/.test(out)?done('PASS',''):done('UNCLEAR','No result was printed');
+}
+
+if(!isMainThread){
+  const E=engine(),{com,table,deadline}=workerData;
+  parentPort.on('message',t=>{
+    let r;
+    try{r=run(E,com,table,t,deadline,n=>parentPort.postMessage({t,n}))}
+    catch(e){r={state:'STOPPED',note:String(e&&(e.m||e.message)||e),n:0}}
+    parentPort.postMessage({t,r});
+  });
+}else main();
+
+function main(){
+  const file=process.argv[2],mode=process.argv[3]==='full'?'full':'quick';
+  if(!file){console.error('Use: node tests/zex.js zexdoc.com quick|full');process.exit(1)}
+  const com=new Uint8Array(fs.readFileSync(file)),table=tableOf(com),all=listTests(com,table);
+  const program=path.basename(file,path.extname(file)).toUpperCase();
+  const chosen=all.filter(t=>mode==='full'||t.cases<=4096),queue=[...chosen].sort((a,b)=>b.cases-a.cases);
+  const began=Date.now(),deadline=began+335*60000,results=[];
+  const mins=()=>((Date.now()-began)/60000).toFixed(1);
+  if(!chosen.length)throw new Error('No tests were found');
+  console.log(`${program}, ${mode}: running ${chosen.length} of ${all.length} test groups\n`);
+  const workers=Math.min(os.cpus().length,queue.length);
+  for(let k=0;k<workers;k++){
+    const w=new Worker(__filename,{workerData:{com,table,deadline}});
+    const next=()=>{const t=queue.shift();if(t)w.postMessage(t);else w.terminate()};
+    w.on('error',e=>{console.error(e);process.exit(1)});
+    w.on('message',({t,n,r})=>{
+      if(!r){console.log(`  ...     ${t.name}: about ${Math.min(99,Math.round(n/(t.cases*PER_CASE)*100))}% (${mins()} min)`);return}
+      results.push({t,r});
+      console.log(`${r.state.padEnd(8)}${t.name}${r.note?'  '+r.note:''}  [${results.length}/${chosen.length}, ${mins()} min]`);
+      if(results.length===chosen.length)finish();else next();
+    });
+    next();
+  }
+  function finish(){
+    results.sort((a,b)=>a.t.i-b.t.i);
+    const pass=results.filter(x=>x.r.state==='PASS').length,steps=results.reduce((a,x)=>a+x.r.n,0);
+    const speed=Math.round(steps/((Date.now()-began)/1000));
+    const report=[
+      `## ${program}: ${pass} of ${chosen.length} passed${mode==='quick'?` (quick run, ${all.length} groups in total)`:''}`,'',
+      `- Instructions run: ${steps.toLocaleString('en-GB')}`,
+      `- Speed: ${speed.toLocaleString('en-GB')} instructions a second`,
+      `- Time: ${mins()} minutes`,
+      `- Commit: ${process.env.GITHUB_SHA||'local'}`,
+      `- CPU code SHA-256: \`${sha(source())}\``,
+      `- Test file SHA-256: \`${sha(com)}\``,'',
+      '| No. | Test group | Result | Detail |','|---|---|---|---|',
+      ...results.map(({t,r})=>`| ${t.i+1} | \`${t.name}\` | ${r.state} | ${r.note} |`),''
+    ].join('\n');
+    fs.writeFileSync(`${program.toLowerCase()}-${mode}.md`,report);
+    if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report+'\n');
+    console.log(`\n${program}: ${pass} of ${chosen.length} passed`);
+    process.exit(pass===chosen.length?0:1);
+  }
+}
