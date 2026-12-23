@@ -472,3 +472,32 @@ selfTest=function(){
 };
 if(app.ws==='lab'){buildLab();drawLab()}
 }
+
+/* ===== Clearer terminal messages ===== */
+{
+  const drawTerminal=DEV.console.u;
+  const terminalText=(running,ended,errors,keys)=>{
+    if(errors)return 'Correct the program in the Code tab first.';
+    if(running)return keys>4?`Running, but ${keys} keys are waiting. This program may not be reading the keyboard port.`:'Running';
+    if(ended)return 'This program has finished. Press Reset, then Run, to type again.';
+    return keys?`Press Run to start. ${keys} ${keys===1?'key is':'keys are'} waiting.`:'Press Run to start.';
+  };
+  DEV.console.u=function(...a){
+    const result=drawTerminal.apply(this,a);
+    const card=a.find(x=>x instanceof Element),line=card&&card.querySelector('.tstate');
+    if(line){
+      const found=/(\d+) keys? waiting/.exec(line.textContent);
+      line.textContent=terminalText(app.run,cpu.s.halted,app.stale,found?+found[1]:0);
+    }
+    return result;
+  };
+  const selfTestM=selfTest;
+  selfTest=function(){
+    const out=selfTestM();
+    out.push(['Terminal: a finished program says what to do next',
+      terminalText(false,true,false,41).includes('Press Reset, then Run')&&
+      terminalText(false,false,false,0)==='Press Run to start.'&&
+      terminalText(true,false,false,0)==='Running']);
+    return out;
+  };
+}
