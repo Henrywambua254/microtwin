@@ -29,31 +29,59 @@ intro=function(done){
 };
 
 /* ===== Popup on the website, Windows only ===== */
+css.textContent+='#getapp{left:auto;right:14px}';
+const FILES='https://github.com/henrywambua254/microtwin/releases/download/';
+const goodFile=u=>typeof u==='string'&&u.startsWith(FILES)&&/\.exe$/i.test(u);
 const onWindows=()=>{const p=navigator.userAgentData&&navigator.userAgentData.platform;return p?p==='Windows':/Windows NT/.test(navigator.userAgent)};
 const wanted=()=>!IN_APP&&/^https?:$/.test(location.protocol)&&onWindows()&&!matchMedia('(display-mode:standalone)').matches;
-async function release(){
+const describe=(v,size)=>`Version ${String(v).replace(/^v/,'').slice(0,20)}${size>0?`, ${Math.round(size/1048576)} MB`:''}`;
+/* Choices saved on the admin board */
+async function choices(){
+  try{
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/config/app?key=${FIREBASE.apiKey}`,{cache:'no-store'});
+    if(!r.ok)return{};const f=(await r.json()).fields||{},s=k=>f[k]&&f[k].stringValue||'';
+    return{off:!!f.on&&f.on.booleanValue===false,mode:s('mode'),url:s('url'),version:s('version'),size:+(f.size&&(f.size.integerValue||f.size.doubleValue))||0,text:s('text').slice(0,200)};
+  }catch(e){return{}}
+}
+async function release(c){
+  if(c.mode==='fixed'&&goodFile(c.url))return{url:c.url,note:describe(c.version,c.size)};
   try{
     const r=await fetch('https://api.github.com/repos/henrywambua254/microtwin/releases/latest');
     if(r.status===404)return null;if(!r.ok)throw 0;
-    const j=await r.json(),a=(j.assets||[]).find(x=>/\.exe$/i.test(x.name)&&String(x.browser_download_url).startsWith('https://github.com/'));
-    return a?{url:a.browser_download_url,note:`Version ${String(j.tag_name).replace(/^v/,'')}, ${Math.round(a.size/1048576)} MB`}:null;
+    const j=await r.json(),a=(j.assets||[]).find(x=>goodFile(x.browser_download_url));
+    return a?{url:a.browser_download_url,note:describe(j.tag_name,a.size)}:null;
   }catch(e){return{url:RELEASES,note:'Opens the download page'}}
 }
-function showCard(r){
+function showCard(r,text){
   if($('#getapp'))return;
-  const c=document.createElement('aside');c.id='getapp';c.setAttribute('aria-label','MicroTwin for Windows');
-  c.innerHTML=`<button type="button" class="x" aria-label="Close">&times;</button><h2>MicroTwin for Windows</h2><p>Install it once and use it without internet. You can still sign in to keep your progress.</p><div class="row"><a class="go" href="${esc(r.url)}" ${r.url===RELEASES?'target="_blank" rel="noopener"':''}>Download</a><span class="dim">${esc(r.note)}</span></div>`;
+  const page=r.url===RELEASES,c=document.createElement('aside');c.id='getapp';c.setAttribute('aria-label','MicroTwin for Windows');
+  c.innerHTML=`<button type="button" class="x" aria-label="Close">&times;</button><h2>MicroTwin for Windows</h2><p>${esc(text||'Install it once and use it without internet. You can still sign in to keep your progress.')}</p><div class="row"><a class="go" href="${esc(r.url)}" ${page?'target="_blank" rel="noopener"':''}>Download</a><span class="dim">${esc(r.note)}</span></div>`;
   c.querySelector('.x').onclick=()=>c.remove();
-  c.querySelector('.go').addEventListener('click',()=>{c.querySelector('p').textContent='When the download finishes, open it. If Windows shows a warning, choose More info, then Run anyway.'});
-  document.body.append(c);
+  c.querySelector('.go').addEventListener('click',()=>{
+    USED.add('download');sendUsage();
+    c.querySelector('p').textContent=page?'Choose the file that ends in .exe on the page that opened.':'Your download has started. Open the file when it finishes to install MicroTwin.';
+  });
+  document.body.append(c);USED.add('popup');
   if(motion())c.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
 }
 if(wanted())addEventListener('load',()=>{
-  const t=setInterval(()=>{
+  const t=setInterval(async()=>{
     if($('#intro').style.display!=='none'||tour>=0||$('#dlg').open)return;
-    clearInterval(t);release().then(r=>{if(r)showCard(r)});
+    clearInterval(t);const c=await choices();if(c.off)return;
+    const r=await release(c);if(r)showCard(r,c.text);
   },500);
 });
+
+/* ===== Anonymous totals from the Windows app ===== */
+if(IN_APP){
+  USED.delete('visits');USED.add('app');
+  let first=true;try{first=localStorage.getItem('microtwin-installed')!=='1'}catch(e){}
+  if(first){
+    USED.add('install');
+    const t=setInterval(()=>{if(!SENT.has('install'))return;clearInterval(t);setTimeout(()=>{if(SENT.has('install'))try{localStorage.setItem('microtwin-installed','1')}catch(e){}},5000)},4000);
+  }
+  countable=function(){return usageOn&&!!FIREBASE.apiKey};
+}
 
 /* ===== Accounts in the Windows app ===== */
 if(DESKTOP&&FIREBASE.apiKey){
