@@ -123,16 +123,22 @@ function cleanCode(text,id){
   const ch=CHIPS[id],ot=CHIPS[other(id)],src=text.replace(/[\u2018\u2019\u201B]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/[\t\u00a0]/g,' ');
   const M='LD|MVI|MOV|OUT|IN|LDA|STA|JP|JMP|JNZ|HALT|HLT|LXI|ADD|DEC|DCR',up=(src.match(new RegExp(`\\b(${M})\\b`,'g'))||[]).length,low=(src.match(new RegExp(`\\b(${M.toLowerCase()})\\b`,'g'))||[]).length,caps=up>0&&up>=low;
   const word=w=>{const u=w.toUpperCase();return(!caps||w===u)&&(has(ch.byName,u)||has(ot.byName,u)||DIR.has(u))};
-  const valid=s=>{
-    if(/,\s*$/.test(s))return false;const m=s.match(/^([A-Za-z]+)\s*,?\s*(.*)$/);if(!m||!word(m[1]))return false;
-    const mn=m[1].toUpperCase(),ops=m[2]?splitOps(m[2]):[];if(DIR.has(mn))return mn==='END'||ops.length>0;
-    return!!(findIns(ch,mn,ops)||findIns(ot,mn,ops));
+  const valid=(s,chips=[ch,ot])=>{
+    if(/,\s*$/.test(s))return false;
+    const m=s.match(/^([A-Za-z]+)\s*,?\s*(.*)$/);
+    if(!m||!word(m[1]))return false;
+    const mn=m[1].toUpperCase(),ops=m[2]?splitOps(m[2]):[];
+    if(DIR.has(mn))return mn==='END'||ops.length>0;
+    return chips.some(k=>!!findIns(k,mn,ops));
   };
   const cut=s=>{
     const t=tokens(s);
-    for(let n=1;n<=t.length;n++){
-      if(!valid(t.slice(0,n).join(' ')))continue;
-      if(n===1&&t[1]&&CC.includes(t[1])&&valid(t[0]+' '+t[1]))n=2;
+    /* CPI followed by a number is the 8085 instruction */
+    const first=/^CPI$/i.test(t[0]||'')&&/^\d/.test(t[1]||'')?2:1;
+    /* Try the chosen processor first, then the other one */
+    for(const chips of[[ch],[ot]])for(let n=first;n<=t.length;n++){
+      if(!valid(t.slice(0,n).join(' '),chips))continue;
+      if(n===1&&t[1]&&CC.includes(t[1])&&valid(t[0]+' '+t[1],chips))n=2;
       while(t[n]&&t[n][0]===','&&t[n+(t[n]===','?1:0)])n+=t[n]===','?2:1;
       while(/^[+-]$/.test(t[n]||'')&&/^\d/.test(t[n+1]||''))n+=2;
       return[t.slice(0,n).join(' '),t.slice(n).join(' ')];
