@@ -31,7 +31,7 @@ intro=function(done){
 /* ===== Popup on the website, Windows only ===== */
 css.textContent+='#getapp{left:auto;right:14px}';
 const FILES='https://github.com/henrywambua254/microtwin/releases/download/';
-const goodFile=u=>typeof u==='string'&&u.startsWith(FILES)&&/\.exe$/i.test(u);
+const goodFile=u=>typeof u==='string'&&u.toLowerCase().startsWith(FILES)&&/\.exe$/i.test(u);
 const onWindows=()=>{const p=navigator.userAgentData&&navigator.userAgentData.platform;return p?p==='Windows':/Windows NT/.test(navigator.userAgent)};
 const wanted=()=>!IN_APP&&/^https?:$/.test(location.protocol)&&onWindows()&&!matchMedia('(display-mode:standalone)').matches;
 const describe=(v,size)=>`Version ${String(v).replace(/^v/,'').slice(0,20)}${size>0?`, ${Math.round(size/1048576)} MB`:''}`;
@@ -49,7 +49,7 @@ async function release(c){
     const r=await fetch('https://api.github.com/repos/henrywambua254/microtwin/releases/latest');
     if(r.status===404)return null;if(!r.ok)throw 0;
     const j=await r.json(),a=(j.assets||[]).find(x=>goodFile(x.browser_download_url));
-    return a?{url:a.browser_download_url,note:describe(j.tag_name,a.size)}:null;
+    return a?{url:a.browser_download_url,note:describe(j.tag_name,a.size)}:{url:RELEASES,note:'Opens the download page'};
   }catch(e){return{url:RELEASES,note:'Opens the download page'}}
 }
 function showCard(r,text){
