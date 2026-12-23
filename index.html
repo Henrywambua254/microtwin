@@ -1564,13 +1564,358 @@ ta.addEventListener('input',()=>{
 });
 ta.addEventListener('scroll',()=>{$('#gut').scrollTop=ta.scrollTop;const g=$('.g.cur');if(g)$('#stripe').style.top=g.dataset.line*20-ta.scrollTop+'px'});
 addEventListener('beforeunload',e=>{store();if(app.dirty){e.preventDefault();e.returnValue=''}});
+</script>
+<style>
+fieldset{padding:0 8px 8px}
+legend{float:left;width:calc(100% + 16px);margin:0 -8px 8px;padding:4px 8px;font-size:12px;font-weight:600;background:var(--lab);border-bottom:1px solid var(--edge)}
+legend+*{clear:both}
+fieldset.bare{border:0;padding:0;background:none}
+fieldset.bare:disabled{opacity:.5}
+#right{width:326px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rg{grid-template-columns:36px 1fr}
+.flagrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px;text-align:center}
+.flagrow .fld{padding:1px 0;text-align:center;margin-top:2px}
+.flagrow .fld.chg::after{content:""}
+.flagrow .name{background:var(--lab);display:block;font-size:12px;padding:1px 0}
+.flagrow .und{background:var(--pink)}
+#exp{min-height:88px}
+.nor #tools>button,.nor #tools>label,.nor #stinfo{display:none}
+#stinfo span{margin-left:16px}
+#pane .hex td,#pane .hex th{line-height:16px;padding-top:0;padding-bottom:0}
+.memrow{display:flex;gap:22px;align-items:flex-start}
+.key{display:grid;gap:5px;font-size:12px}
+.key i{display:inline-block;width:24px;height:14px;margin-right:7px;vertical-align:-2px;border:1px solid var(--edge);background:var(--field)}
+.bench{display:grid;grid-template-columns:250px minmax(0,1fr);gap:8px;align-items:start}
+.benchr{display:grid;gap:8px;min-width:0}
+.plist{max-height:calc(100vh - 210px);overflow:auto;background:var(--field);border:1px solid var(--edge);font:12px/19px Consolas,Menlo,monospace}
+.plist div{display:grid;grid-template-columns:38px 1fr;gap:6px;padding:0 5px;white-space:nowrap}
+.plist div span:first-child{color:var(--dim)}
+.plist .cur{background:var(--cur)}
+.cards{columns:250px;column-gap:8px}
+.cards>fieldset{break-inside:avoid;margin-bottom:8px;width:100%}
+.sect{font-size:13px;font-weight:600;margin:2px 0 0}
+.bit{display:grid;justify-items:center;gap:2px}
+.bit small{color:var(--dim);font-size:11px}
+.led{transition:background .15s}
+.tog{width:24px;height:38px;padding:1px 0;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(to top,var(--field) 50%,var(--edge) 50%)}
+.tog[aria-pressed=true]{align-items:flex-start;background:linear-gradient(to bottom,var(--sel) 50%,var(--edge) 50%)}
+.form{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;justify-items:start}
+.regbox{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:6px;text-align:center}
+.regbox .fld{cursor:default;padding:1px 0}
+.regbox .fld.chg::after{content:""}
+.pairsrc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pairsrc pre{margin:4px 0 0;background:var(--field);border:1px solid var(--edge);padding:6px 8px;overflow:auto;line-height:18px}
+#ws-learn .list button{border-color:transparent;background:none;padding:5px 9px}
+#ws-learn .list button:hover{background:var(--hover)}
+#ws-learn .list button[aria-pressed=true]{background:var(--sel)}
+#path svg{width:100%;max-width:760px;height:auto;display:block}
+#path .tok rect{fill:var(--sel);stroke:var(--ink)}
+#path .bus{stroke:var(--dim);stroke-width:5;opacity:.45}
+#path .bus.on{opacity:1}
+svg .n{transition:fill .2s}
+#tour{right:auto;bottom:auto}
+#intro{background:var(--bg);color:var(--ink);gap:0;transition:none}
+#film{width:min(1100px,96vw);height:auto;max-height:88vh}
+#film path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#film .tr{stroke:var(--edge);stroke-dasharray:1}
+#film .pu{stroke:#5d8f4a;stroke-width:3;stroke-dasharray:.05 1.3;stroke-dashoffset:.06}
+#film .body{fill:var(--box);stroke-width:3;stroke-dasharray:1}
+#film .bl{stroke:var(--dim)}
+#film .byte rect{fill:var(--sel);stroke:currentColor;stroke-width:1.5}
+#film text{fill:currentColor;text-anchor:middle;font:600 20px Consolas,Menlo,monospace}
+#film .cl{font-size:36px}
+#film .cap{font-size:25px}
+#film .wd{font:600 78px "Segoe UI",Tahoma,Arial,sans-serif;text-anchor:start}
+#film .by{font:400 23px "Segoe UI",Tahoma,Arial,sans-serif}
+.skip{position:absolute;bottom:18px;color:var(--dim);font-size:12px}
+@media(max-width:920px){.bench{grid-template-columns:minmax(0,1fr)}.plist{max-height:200px}#right{width:auto}.pairsrc{grid-template-columns:1fr}}
+</style>
+<script>
+'use strict';
+/* ===== 0.3: layout, animation and fixes ===== */
+let motionOn=true;try{motionOn=localStorage.getItem('microtwin-motion')!=='off'}catch(e){}
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const motion=()=>motionOn&&!reduced()&&!!Element.prototype.animate;
+const BITS=[7,6,5,4,3,2,1,0];
+
+/* Register panel */
+buildRight=function(){
+  const z=cpu.z,f=(k,l,w)=>`<button class="lab" data-act="why:${k}" title="What last changed ${l}?">${l}</button><span class="fld" data-r="${k}" data-w="${w}" role="button" tabindex="0"></span>`;
+  const col=(ks,s,c)=>`<div class="rg ${c||''}">${ks.map(k=>f(k+(s?'2':''),k+(s?"'":''),2)).join('')}</div>`,all=['A','F','B','C','D','E','H','L'];
+  $('#right').innerHTML=`<fieldset><legend>Instruction</legend><div class="rg"><span>Last</span><span class="now mono" id="nlast"></span><span>Next</span><span class="now mono" id="nnext"></span></div><div id="exp"></div></fieldset>
+  <fieldset id="regs"><legend>${z?'Main and alternate registers':'Registers'}</legend><div class="pairs">${z?col(all)+col(all,true,'lv2'):col(all.slice(0,4))+col(all.slice(4))}</div></fieldset>
+  <fieldset><legend>Flags</legend><div class="flagrow">${cpu.ch.flags.map(([b,n,t])=>{const u=t==='Undocumented';return`<div class="${u?'lv3':''}" title="${t}, bit ${b}"><span class="name ${u?'und':''}">${n}</span><span class="fld" data-f="${b}" role="button" tabindex="0" aria-label="${t} flag"></span></div>`}).join('')}</div></fieldset>
+  <fieldset><legend>16-bit registers</legend><div class="pairs"><div class="rg">${f('PC','PC',4)}${f('SP','SP',4)}</div>${z?`<div class="rg lv2">${f('IX','IX',4)}${f('IY','IY',4)}</div>`:''}</div>${z?`<div class="pairs lv3" style="margin-top:3px"><div class="rg">${f('I','I',2)}</div><div class="rg">${f('R','R',2)}</div></div>`:''}</fieldset>
+  <fieldset class="lv2"><legend>Interrupts</legend><div id="ints"></div></fieldset>
+  <fieldset><legend>Selected value</legend><div id="conv" class="mono"></div></fieldset>`;
+};
+let flashed=null;
+const render0=render;
+render=function(){
+  render0();
+  const s=cpu.s,R=app.last;
+  const masked=['5.5','6.5','7.5'].filter((_,i)=>s.masks>>i&1);
+  $('#ints').textContent=cpu.z?`Maskable interrupts are ${s.iff1?'on':'off'}. Mode ${s.im}.`:`Interrupts are ${s.iff1?'on':'off'}. Blocked by SIM: ${masked.join(', ')||'none'}.`;
+  $('#stinfo').innerHTML=`<span>${s.N} instructions</span><span>${s.T} T-states</span><span>${timeText(s.T)}</span>`;
+  if(R!==flashed){
+    flashed=R;
+    if(R&&!app.run&&motion())$$('#right .fld.chg').forEach(e=>e.animate([{boxShadow:'0 0 0 4px #4a90c8'},{boxShadow:'0 0 0 0 rgba(74,144,200,0)'}],{duration:650,easing:'ease-out'}));
+  }
+};
+
+/* Memory and stack */
+let stackSeen=null;
+const drawPane0=drawPane;
+drawPane=function(force){
+  drawPane0(force);
+  const P=$('#pane');
+  if(app.tab==='mem'){
+    const p=P.querySelector(':scope>p.dim'),t=P.querySelector(':scope>table');
+    if(p&&t){
+      const k=document.createElement('div');k.className='key';
+      k.innerHTML='<span><i style="background:var(--rd)"></i>Read</span><span><i style="background:var(--wr)"></i>Written</span><span><i style="border:2px solid var(--ink)"></i>PC</span><span><i style="border-bottom:3px solid var(--on)"></i>SP</span><span><i style="background:var(--peach)"></i>ROM</span><span class="dim">Click a byte to change it.</span>';
+      p.remove();const d=document.createElement('div');d.className='memrow';t.before(d);d.append(t,k);
+    }
+  }
+  if(app.tab==='stack'&&app.last!==stackSeen){
+    stackSeen=app.last;
+    if(app.last&&!app.run&&motion())P.querySelectorAll('td.wr').forEach((e,i)=>e.animate([{transform:'translateY(-22px)',opacity:0},{transform:'none',opacity:1}],{duration:300,delay:i*120,fill:'backwards',easing:'ease-out'}));
+  }
+};
+
+/* Program listing used by Lab and Inside CPU */
+function drawList(q){
+  const E=$(q);if(!E||!app.asm)return;
+  if(E._asm!==app.asm){E._asm=app.asm;E.innerHTML=app.asm.lines.filter(L=>L.text||L.label).map(L=>`<div data-l="${L.i}"><span>${L.addr===null?'':h4(L.addr)}</span><span>${esc((L.label?L.label+': ':'')+L.text)}</span></div>`).join('')||'<div><span></span><span>No program</span></div>'}
+  const l=app.stale||cpu.s.halted?undefined:app.asm.at.get(cpu.s.PC);
+  E.querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));
+  if(l===undefined)return;
+  const c=E.querySelector(`[data-l="${l}"]`);if(!c)return;
+  c.classList.add('cur');
+  const y=c.offsetTop-E.offsetTop;if(y<E.scrollTop||y>E.scrollTop+E.clientHeight-24)E.scrollTop=y-60;
+}
+
+/* Inside CPU */
+$('#ws-cpu').innerHTML=`<div class="bench"><fieldset><legend>Program</legend><div id="list2" class="plist"></div></fieldset><div class="benchr">
+<fieldset><legend>Data movement</legend><div id="cy" hidden></div><div id="path"></div></fieldset>
+<div class="cols"><div style="display:grid;gap:8px"><fieldset><legend>Bit view</legend><div id="bitv"></div></fieldset><fieldset class="lv2"><legend>Timing diagram (simplified)</legend><div id="tim" class="scroll"></div></fieldset></div>
+<fieldset><legend>Flowchart</legend><div id="flow" class="scroll"></div></fieldset></div></div></div>`;
+let pathRec=null,playing=false,playTimer=0,bitRec=null;
+function stopPlay(){playing=false;clearTimeout(playTimer)}
+function drawPath(anim){
+  const R=app.last,C=cycles(R,cpu.z),E=$('#path');
+  if(!C.length){E.textContent='Press Step to watch an instruction move through the CPU.';return}
+  const i=Math.min(app.cyc,C.length-1),c=C[i],io=c.k==='IOR'||c.k==='IOW',wr=c.k==='MW'||c.k==='IOW',busy=c.k!=='INT'&&c.k!=='INTA',end=i===C.length-1;
+  const adr=busy?(io?h2(c.a):h4(c.a)):'',dat=busy?h2(c.d):'',s=cpu.s;
+  const box=(x,y,n,v,on,id)=>`<rect ${id?`id="${id}"`:''} class="n ${on?'on':''}" x="${x}" y="${y}" width="94" height="50"/><text x="${x+47}" y="${y+19}" text-anchor="middle">${n}</text><text x="${x+47}" y="${y+38}" text-anchor="middle" class="mono">${v}</text>`;
+  const bus=(y,n,on)=>`<path class="bus ${on?'on':''}" d="M340 ${y}H556"/><text x="448" y="${y-17}" text-anchor="middle">${n}</text>`;
+  const tok=(id,y,t)=>t?`<g class="tok" id="${id}"><rect x="342" y="${y-11}" width="50" height="22"/><text x="367" y="${y+4}" text-anchor="middle">${t}</text></g>`:'';
+  const Z={M1:'M1, MREQ, RD',MR:'MREQ, RD',MW:'MREQ, WR',IOR:'IORQ, RD',IOW:'IORQ, WR',INTA:'M1, IORQ'},I={M1:'ALE, RD',MR:'ALE, RD',MW:'ALE, WR',IOR:'ALE, RD, IO/M',IOW:'ALE, WR, IO/M',INTA:'INTA'};
+  const note={M1:'The opcode is copied from memory into IR and decoded.',MR:c.code?'The byte after the opcode is read as an operand.':'A data byte is read from memory.',MW:'The CPU writes a byte to memory.',IOR:'The CPU reads a byte from a port.',IOW:'The CPU sends a byte to a port.',INT:'The CPU is working internally, so the buses are idle.',INTA:'The CPU accepts the interrupt.'}[c.k];
+  E.innerHTML=`<div class="row" style="margin-bottom:6px"><button data-act="cyc:-1" ${i?'':'disabled'}>Previous</button><button data-act="cycplay">Play</button><button data-act="cyc:1" ${end?'disabled':''}>Next</button><b>${esc(R.text)}</b><span>Cycle ${i+1} of ${C.length}: ${CYN[c.k]}, ${c.t} T-states</span></div>
+  <svg viewBox="0 0 728 226" role="img" aria-label="${CYN[c.k]}"><rect class="s" x="6" y="6" width="334" height="212"/><text x="16" y="25">${cpu.ch.name} CPU</text><rect class="s" x="556" y="6" width="166" height="212"/><text x="566" y="25">${io?'I/O port':'Memory'}</text>
+  ${box(20,40,'PC',h4(c.code?c.a:s.PC),!!c.code)}${box(126,40,'A',h2(s.A),busy&&!wr&&!c.code)}${box(232,40,'ALU',R.alu?h2(R.alu.q):'--',!!R.alu&&end)}
+  ${box(20,140,'IR',R.ins?h2(R.ins.op):'--',c.k==='M1','dst')}${box(126,140,'Decoder',R.ins?esc(R.ins.name):'--',c.k==='M1')}${box(232,140,'Flags',h2(s.F),!!R.alu&&end)}
+  ${bus(62,'Address',busy)}${bus(126,'Data',busy)}${bus(190,cpu.z?Z[c.k]||'Control':I[c.k]||'Control',busy)}
+  ${box(592,56,'Address',adr||'--',busy)}${box(592,136,'Value',dat||'--',busy)}${tok('ta1',62,adr)}${tok('td1',126,dat)}</svg><p style="margin:6px 0 0">${note}</p>`;
+  const a=$('#ta1'),d=$('#td1'),L='translate(0px,0px)',Q='translate(160px,0px)';
+  if(a)a.style.transform=Q;
+  if(d)d.style.transform=wr?Q:L;
+  if(anim&&motion()){
+    if(a)a.animate([{transform:L},{transform:Q}],{duration:480,easing:'ease-in-out'});
+    if(d)d.animate([{transform:wr?L:Q,opacity:0},{transform:wr?L:Q,opacity:1,offset:.12},{transform:wr?Q:L,opacity:1}],{duration:540,delay:480,easing:'ease-in-out',fill:'backwards'});
+    if(c.k==='M1')$('#dst').animate([{fillOpacity:.1},{fillOpacity:1}],{duration:260,delay:980,fill:'backwards'});
+  }
+}
+function playCycles(){
+  if(app.ws!=='cpu'){stopPlay();return}
+  playing=true;clearTimeout(playTimer);drawPath(true);
+  const n=cycles(app.last,cpu.z).length;
+  playTimer=setTimeout(()=>{if(app.cyc<n-1){app.cyc++;playCycles()}else stopPlay()},1350);
+}
+function drawBits(){
+  let R=app.last;const E=$('#bitv');
+  if(!R||!R.alu)R=cpu.hist.slice(-400).reverse().find(x=>x.alu)||null;
+  if(!R){E.textContent='Step an 8-bit add, subtract, compare or logic instruction.';bitRec=null;return}
+  const{y,a,v,c,q}=R.alu,ar=y<4||y===7,sub=y===2||y===3||y===7,r=sub?a-v-c:a+v+c,k=a^v^r;
+  const row=(n,f,m,cl)=>`<tr class="${cl||''}"><th>${n}</th>${[8,...BITS].map(i=>`<td style="width:26px">${f(i)}</td>`).join('')}<td>${m||''}</td></tr>`,bt=x=>i=>i>7?'':x>>i&1;
+  E.innerHTML=`<p>${R===app.last?'':'Last arithmetic: '}<b class="mono">${esc(R.text)}</b></p><table class="hex">${row('Bit',i=>i>7?'':i)}${ar?row(sub?'Borrow':'Carry',i=>i===0?(c||''):(k>>i&1)||'','','cr'):''}${row('A',bt(a),h2(a)+'H')}${row(['+','+','-','-','AND','XOR','OR','-'][y],bt(v),h2(v)+'H')}${row('Result',bt(q),h2(q)+'H','rs')}</table>${y===7?'<p style="margin:6px 0 0">Compare keeps only the flags, so A does not change.</p>':''}`;
+  if(R!==bitRec){
+    bitRec=R;
+    if(!app.run&&R===app.last&&motion())for(const s of['.cr','.rs'])E.querySelectorAll(s+' td').forEach((t,i)=>{if(i<9)t.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,delay:(8-i)*110+(s==='.rs'?60:0),fill:'backwards'})});
+  }
+}
+const drawCpu0=drawCpu;
+drawCpu=function(){
+  drawCpu0();drawBits();drawList('#list2');
+  if(app.last!==pathRec){pathRec=app.last;stopPlay();if(app.last&&!app.run&&motion()){app.cyc=0;playCycles()}else drawPath(false)}
+  else if(!playing)drawPath(false);
+};
+ACT.cyc=d=>{stopPlay();const n=cycles(app.last,cpu.z).length;app.cyc=Math.max(0,Math.min(n-1,app.cyc+ +d));drawPath(true)};
+ACT.cycplay=()=>{stopPlay();app.cyc=0;playCycles()};
+
+/* Lab */
+DEV.leds.h=()=>`<div class="bits">${BITS.map(b=>`<span class="bit"><span class="led"></span><small>${b}</small></span>`).join('')}</div>`;
+DEV.switches.h=(d,i)=>`<div class="bits">${BITS.map(b=>`<span class="bit"><button class="tog" data-act="sw:${i}:${b}" aria-label="Bit ${b}">0</button><small>${b}</small></span>`).join('')}</div>`;
+const labSet={pa:'0',pb:'0',pcu:'0',pcl:'0',xn:'100',xu:'100'},labText=new WeakMap();let labDevs=[];
+buildLab=function(){
+  labDevs.forEach((d,i)=>{const e=$('#in'+i);if(e)labText.set(d,e.value)});
+  labDevs=app.devs.slice();
+  const c=app.cfg,z=cpu.z,sel=(n,l)=>`<label for="${n}">${l}</label><select data-set="cw" id="${n}"><option value="0">Output</option><option value="1" ${labSet[n]==='1'?'selected':''}>Input</option></select>`;
+  const irqs=z?[['NMI',1],['INT',2]]:[['TRAP',1],['RST 7.5',2],['RST 6.5',4],['RST 5.5',8],['INTR',16]];
+  $('#ws-lab').innerHTML=`<div class="bench"><fieldset><legend>Program</legend><div id="list1" class="plist"></div></fieldset><div class="benchr">
+  <div class="row"><span class="sect">Devices</span><select id="newdev" aria-label="Device to add">${Object.keys(DEV).map(k=>`<option value="${k}">${DEV[k].n}</option>`).join('')}</select><button data-act="devadd">Add device</button></div>
+  <div class="cards">${app.devs.map((d,i)=>`<fieldset class="dev" data-i="${i}"><legend>${DEV[d.t].n}</legend><div class="row"><label>Port <input class="short mono" data-set="devport:${i}" value="${h2(d.p)}"></label><button data-act="devdel:${i}">Remove</button></div>${DEV[d.t].h(d,i)}</fieldset>`).join('')||'<p>No devices yet. Choose one above and add it.</p>'}</div>
+  <div class="sect">System</div><div class="cards">
+  <fieldset><legend>Interrupts</legend><div class="row">${irqs.map(([n,b])=>`<button data-act="irq:${b}">${n}</button>`).join('')}</div><p id="pend" style="margin:6px 0"></p><div class="row"><label>Request ${z?'INT':'RST 7.5'} every <input class="short" type="number" min="0" data-set="timer" value="${c.timer}"> T-states</label></div><p class="dim" style="margin:4px 0 0">Enter 0 to turn the timer off.</p></fieldset>
+  <fieldset><legend>8255 interface</legend><div class="row"><label><input type="checkbox" data-set="ppi" ${c.ppi?'checked':''}> Connected</label><label>First port <input class="short mono" data-set="ppibase" value="${h2(c.ppiBase)}"></label></div><p id="ppist" style="margin:6px 0"></p><fieldset class="bare" ${c.ppi?'':'disabled'}><div class="form">${sel('pa','Port A')}${sel('pb','Port B')}${sel('pcu','Port C, bits 7 to 4')}${sel('pcl','Port C, bits 3 to 0')}</div><p id="cwout" class="mono" style="margin:6px 0 0"></p></fieldset></fieldset>
+  <fieldset><legend>Memory map</legend><div class="form"><label for="mrom">Last ROM address</label><input id="mrom" class="short mono" data-set="rom" value="${c.rom<0?'':h4(c.rom)}" placeholder="none"><label for="mio">I/O starts at</label><input id="mio" class="short mono" data-set="mmio" value="${c.mmio<0?'':h4(c.mmio)}" placeholder="none"></div><div id="map" style="margin-top:6px"></div></fieldset>
+  <fieldset><legend>Polling, interrupt or DMA</legend><div class="form"><label for="xn">Bytes to move</label><input id="xn" class="short" type="number" min="1" value="${esc(labSet.xn)}" data-set="xfer"><label for="xu">Microseconds per byte</label><input id="xu" class="short" type="number" min="1" value="${esc(labSet.xu)}" data-set="xfer"></div><div id="xout" style="margin-top:6px"></div></fieldset></div></div></div>`;
+  app.devs.forEach((d,i)=>{const e=$('#in'+i);if(e&&labText.has(d))e.value=labText.get(d)});
+  cwCalc();xfer();drawMap();
+};
+const drawLab0=drawLab;
+drawLab=function(){drawLab0();drawList('#list1');const p=$('#ppist');if(p&&!app.cfg.ppi)p.textContent='Not connected. OUT and IN use the ports directly.'};
+function systemChanged(t){buildLab();ACT.reset();if(!app.stale)status(t+' The program was reset.')}
+SET.cw=()=>{for(const k of['pa','pb','pcu','pcl'])labSet[k]=$('#'+k).value;cwCalc()};
+SET.xfer=()=>{labSet.xn=$('#xn').value;labSet.xu=$('#xu').value;xfer()};
+SET.ppi=(v,e)=>{app.cfg.ppi=e.checked;systemChanged(e.checked?'8255 connected.':'8255 disconnected.')};
+SET.ppibase=v=>{const n=hexIn(v,252);if(n===null){status('Enter a port from 00H to FCH.',true);buildLab();drawLab();return}app.cfg.ppiBase=n;systemChanged('8255 port changed.')};
+SET.rom=v=>{const n=v.trim()?hexIn(v,65534):-1;if(n===null){status('Enter an address in hex, such as 1FFF.',true);return}app.cfg.rom=n;systemChanged('ROM area changed.')};
+SET.mmio=v=>{const n=v.trim()?hexIn(v,65280):-1;if(n===null){status('Enter an address in hex up to FF00.',true);return}app.cfg.mmio=n;systemChanged('I/O address changed.')};
+const load0=load;
+load=function(){const r=load0();for(const d of app.devs)if(d.t==='keypad')cpu.ports[d.p]=255;return r};
+ACT.reset=()=>{
+  const keep=app.devs.filter(d=>d.t==='switches').map(d=>[d.p,cpu.ports[d.p]]);
+  cpu.ports.fill(0);cpu.queue={};for(const[p,v]of keep)cpu.ports[p]=v;load();
+};
+loadExample=function(i){
+  if(!okReplace())return false;
+  const was=app.cfg.ppi,now=!!EX[i].ppi;app.cfg.ppi=now;setCode(EX[i][app.id]);
+  if(app.ws==='lab'){buildLab();drawLab()}
+  if(was!==now)status(now?'The 8255 was connected for this example.':'The 8255 was disconnected because this example uses the ports directly.');
+  return true;
+};
+
+/* Learn */
+const drawLearn0=drawLearn;
+drawLearn=function(){
+  drawLearn0();
+  if(app.learn!=='lessons')return;
+  const e=EX[LESSONS[app.les][2]],F=$('#ws-learn .lesson');
+  F.style.maxWidth='900px';
+  F.insertAdjacentHTML('beforeend',`<div class="pairsrc"><div><b>Z80</b><pre>${esc(e.z80)}</pre></div><div><b>8085</b><pre>${esc(e.i8085)}</pre></div></div><div class="row" style="margin-top:12px"><button data-act="lesson:${app.les-1}" ${app.les?'':'disabled'}>Previous lesson</button><button data-act="lesson:${app.les+1}" ${app.les<LESSONS.length-1?'':'disabled'}>Next lesson</button></div>`);
+};
+
+/* Compare */
+drawCmp=function(){
+  const sets={};for(const id of['z80','i8085'])sets[id]=new Set(CM[id].a.lines.filter(L=>L.ins).map(L=>L.bytes.join()));
+  for(const id of['z80','i8085']){
+    const{a,c,last}=CM[id],o=$('#o-'+id);
+    if(a.errs.length){o.innerHTML=`<p class="bad">Line ${a.errs[0].i+1}: ${esc(a.errs[0].m)}</p>`;continue}
+    const s=c.s,B=last&&last.before,cur=s.halted?-1:a.at.get(s.PC),cell=(n,v,ch)=>`<div>${n}<span class="fld ${ch?'chg':''}">${v}</span></div>`;
+    o.innerHTML=`<div class="regbox">${['A','B','C','D','E','H','L'].map(k=>cell(k,h2(s[k]),B&&B[k]!==s[k])).join('')}${cell('SP',h4(s.SP),B&&B.SP!==s.SP)}</div>
+    <div class="regbox">${c.ch.flags.filter(x=>x[2]!=='Undocumented').map(([b,n])=>cell(n,s.F>>b&1,B&&(B.F>>b&1)!==(s.F>>b&1))).join('')}</div>
+    <p style="min-height:36px"><b>${s.T} T-states${s.halted?', stopped':''}</b><br>${last?esc(say(last,c.z)):'Press Step both.'}</p>
+    <table class="mono">${a.lines.filter(L=>L.bytes.length).map(L=>`<tr class="${L.i===cur?'cur':''}"><td>${L.ins&&sets[other(id)].has(L.bytes.join())?'\u2022':''}</td><td>${h4(L.addr)}</td><td>${L.bytes.slice(0,4).map(h2).join(' ')}</td><td>${esc(L.text)}</td></tr>`).join('')}</table>`;
+  }
+};
+const ctr0=ACT.ctr;let lastTr='';
+ACT.ctr=id=>{
+  const o=other(id),t=app.pairSrc[o];
+  if(t.trim()&&t!==lastTr&&!EX.some(e=>e[o]===t)&&!confirm(`Replace the ${CHIPS[o].name} program with the translation?`))return;
+  ctr0(id);lastTr=app.pairSrc[o];
+};
+/* Run keys follow the visible screen */
+for(const k of['run','step','back','over','cursor']){
+  const f=ACT[k];
+  ACT[k]=(...a)=>{
+    if(app.ws==='learn')return;
+    if(app.ws==='cmp'){if(app.cmp==='side'){if(k==='step')ACT.cstep();if(k==='run')ACT.crun()}return}
+    f(...a);
+  };
+}
+const ws0=ACT.ws;
+ACT.ws=w=>{if(w==='learn'||w==='cmp')pause();stopPlay();ws0(w)};
+
+/* Tutorial */
+const showTour0=showTour;
+showTour=function(i){
+  if(i>=0&&i<TOUR.length&&app.ws!=='code')ACT.ws('code');
+  showTour0(i);if(tour<0)return;
+  const b=$('#tour'),r=$(TOUR[tour].s).getBoundingClientRect(),z=app.large?1.3:1,w=b.offsetWidth*z,h=b.offsetHeight*z;let x,y;
+  if(r.left>innerWidth/2){x=r.left-w-14;y=r.top+8}else if(r.height>200){x=r.right-w-24;y=r.bottom-h-20}else{x=r.left;y=r.bottom+12}
+  b.style.left=Math.max(8,Math.min(x,innerWidth-w-8))/z+'px';b.style.top=Math.max(8,Math.min(y,innerHeight-h-8))/z+'px';
+};
+const emit0=emit;
+emit=function(ev){if((tour===0||tour===1)&&ev==='step'){showTour(3);return}emit0(ev)};
+
+/* Options */
+const options0=MENU.Options;
+MENU.Options=()=>[...options0(),['Animations','',()=>{motionOn=!motionOn;stopPlay();try{localStorage.setItem('microtwin-motion',motionOn?'on':'off')}catch(e){}render()},motionOn]];
+
+/* Opening */
+intro=function(done){
+  const E=$('#intro'),runs=[],still=reduced(),can=!!Element.prototype.animate;let over=false,timer=0;
+  const ys=[24,51,78,105,132,159,186];
+  const chip=(id,x,n)=>`<g id="${id}" style="transform:translate(${x}px,140px)">${ys.map(y=>`<path class="pin" d="M-16 ${y}H0M190 ${y}H206"/>`).join('')}<path class="body" pathLength="1" d="M0 0H80A15 15 0 0 0 110 0H190V210H0Z"/><text class="cl" x="95" y="120">${n}</text></g>`;
+  const tr=['M0 90H110L150 130V210H154','M0 430H90L130 390V326H154','M250 0V70L230 90V140','M960 90H850L810 130V210H806','M960 430H870L830 390V326H806','M710 0V70L730 90V140','M265 540V470L265 350','M695 540V470L695 350'];
+  const show=[['3E 08','LD A,08H','MVI A,08H'],['80','ADD A,B','ADD B'],['76','HALT','HLT']];
+  E.innerHTML=`<svg id="film" viewBox="0 0 960 540" aria-hidden="true"><g id="trs">${tr.map(d=>`<path class="tr" pathLength="1" d="${d}"/>`).join('')}${tr.map(d=>`<path class="pu" pathLength="1" d="${d}"/>`).join('')}</g>
+  <g id="bus">${ys.map(y=>`<path class="bl" d="M376 ${y+140}H584"/>`).join('')}</g>
+  ${show.map((s,i)=>`<g class="byte b${i}l"><rect x="440" y="226" width="80" height="38"/><text x="480" y="252">${s[0]}</text></g><g class="byte b${i}r"><rect x="440" y="226" width="80" height="38"/><text x="480" y="252">${s[0]}</text></g><text class="cap c${i}" x="265" y="410">${s[1]}</text><text class="cap c${i}" x="695" y="410">${s[2]}</text>`).join('')}
+  ${chip('chA',170,'Z80')}${chip('chB',600,'8085')}<path id="lnk" d="M470 158H490" style="stroke-width:4"/><g id="word">${[...'MicroTwin'].map(c=>`<text class="wd" y="306">${c}</text>`).join('')}</g><path id="rule" pathLength="1" stroke-dasharray="1" d="M330 330H630"/><text class="by" x="480" y="370">by Henry Wambua</text></svg><div class="skip">Press any key to skip</div>`;
+  E.style.display='flex';E.style.opacity=1;
+  const W=$$('#word text');let tw=0;const ws=W.map(t=>t.getComputedTextLength());tw=ws.reduce((a,b)=>a+b,0);let x=480-tw/2;W.forEach((t,i)=>{t.setAttribute('x',x);x+=ws[i]});
+  const an=(q,k,delay,dur,ease='cubic-bezier(.3,.7,.2,1)')=>$$('#film '+q).forEach((e,i)=>runs.push(e.animate(k,{delay:typeof delay==='function'?delay(i):delay,duration:dur,easing:ease,fill:'both'})));
+  function end(){
+    if(over)return;over=true;clearTimeout(timer);removeEventListener('keydown',key,true);E.onclick=null;
+    const fin=()=>{runs.forEach(a=>a.cancel());E.style.display='none';E.innerHTML='';done()};
+    if(can&&!still){E.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'}).onfinish=function(){fin();this.cancel()}}else fin();
+  }
+  function key(e){e.preventDefault();e.stopPropagation();end()}
+  addEventListener('keydown',key,true);E.onclick=end;
+  if(can){
+    const fade=[{opacity:0},{opacity:1}],draw=[{strokeDashoffset:1},{strokeDashoffset:0}];
+    an('.tr',draw,i=>i*70,1100,'ease-in-out');
+    an('.pu',[{strokeDashoffset:.06},{strokeDashoffset:-1.05}],i=>1100+i*330,1000,'linear');
+    an('.body',[{strokeDashoffset:1,fillOpacity:0},{strokeDashoffset:0,fillOpacity:0,offset:.7},{strokeDashoffset:0,fillOpacity:1}],300,1200,'ease-in-out');
+    an('.pin',fade,i=>1050+(i%7)*70,200);an('.cl',fade,1450,350);
+    an('.bl',[{transform:'translateX(192px) scaleX(.6)',opacity:0},{transform:'none',opacity:1}],i=>1600+i*40,350);
+    show.forEach((_,i)=>{
+      const t=2050+i*980;
+      for(const[s,d]of[['l',-150],['r',150]])an(`.b${i}${s}`,[{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none',offset:.22},{opacity:1,transform:'none',offset:.38},{opacity:1,transform:`translateX(${d*.85}px)`,offset:.85},{opacity:0,transform:`translateX(${d}px)`}],t,820,'ease-in-out');
+      an(`.c${i}`,[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'none',offset:.82},{opacity:0,transform:'none'}],t+480,900,'linear');
+    });
+    an('#bus',[{opacity:1},{opacity:0}],5050,300);an('#trs',[{opacity:1},{opacity:.35}],5050,600);
+    an('#chA',[{transform:'translate(170px,140px) scale(1)'},{transform:'translate(396px,120px) scale(.36)'}],5150,900,'cubic-bezier(.6,0,.2,1)');
+    an('#chB',[{transform:'translate(600px,140px) scale(1)'},{transform:'translate(496px,120px) scale(.36)'}],5150,900,'cubic-bezier(.6,0,.2,1)');
+    an('#lnk',fade,5950,250);
+    an('.wd',[{opacity:0,transform:'translateY(46px)'},{opacity:1,transform:'none'}],i=>5800+i*65,520);
+    an('#rule',draw,6450,500);an('.by',[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],6650,500);
+    if(still)runs.forEach(a=>a.finish());
+  }
+  timer=setTimeout(end,can&&!still?8000:2200);
+};
+
+/* Self-test also opens every screen */
+const selfTest0=selfTest;
+selfTest=function(){
+  const out=selfTest0(),ws=app.ws,ln=app.learn,cm=app.cmp;
+  const t=(n,f)=>{try{f();out.push(['Screen: '+n,true])}catch(e){out.push([`Screen: ${n} (${e.message||e.m})`,false])}};
+  t('Code',()=>ACT.ws('code'));t('Inside CPU',()=>ACT.ws('cpu'));t('Lab',()=>ACT.ws('lab'));
+  for(const k of['lessons','practice','chal','ref'])t('Learn, '+k,()=>{app.learn=k;ACT.ws('learn')});
+  for(const k of['side','basic'])t('Compare, '+k,()=>{app.cmp=k;ACT.ws('cmp')});
+  app.learn=ln;app.cmp=cm;ACT.ws(ws);return out;
+};
 
 /* ===== Start ===== */
 document.documentElement.dataset.theme=app.theme;document.body.dataset.level=app.level;
 app.devs=app.devs.filter(d=>d&&has(DEV,d.t));
 ta.value=app.code[app.id];
 ACT.chip(app.id);ACT.ws('code');
-if(!app.seen)intro(()=>showTour(0));
+intro(()=>{if(!app.seen)showTour(0)});
 </script>
 </body>
 </html>
