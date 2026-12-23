@@ -1,0 +1,35 @@
+name: Microsoft Store package
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number, such as 1.2.0
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check the version number
+        run: |
+          [[ "$VERSION" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]] || { echo "Use a number such as 1.2.0"; exit 1; }
+      - run: npm install
+      - run: npm pkg set version="$VERSION"
+      - run: npm run store
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MicroTwin-Store
+          if-no-files-found: error
+          path: |
+            dist/*.appx
+            build/listing/logo-300.png
