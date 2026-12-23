@@ -285,3 +285,23 @@ selfTest=function(){
   return out;
 };
 buildRight();render();
+/* ===== Unbalanced stack warning ===== */
+const oneX=one;
+one=function(){
+  const calls=cpu.s.calls,R=oneX();
+  if(!R||!R.ins||app.warn)return R;
+  const s=cpu.s,op=R.ins.op,main=R.ins.tab==='m';
+  const ret=(main&&(op===0xC9||(op&0xC7)===0xC0)&&R.taken)||/^RET[IN]$/.test(R.ins.name);
+  if(ret&&calls.length&&calls[calls.length-1].ret!==s.PC){
+    app.warn=`The return went to ${hs(s.PC,4)} instead of ${hs(calls[calls.length-1].ret,4)}. Check that every PUSH in the subroutine has a POP.`;
+  }else if(main&&op===0x76&&!s.iff1&&!s.calls.length){
+    for(let i=cpu.hist.length-1;i>=0;i--){
+      const h=cpu.hist[i],I=h.ins;
+      if(!I||!((I.tab==='m'&&I.op===0x31)||I.name==='SPHL'||/^LD SP,/.test(I.asm)))continue;
+      const top=i+1<cpu.hist.length?cpu.hist[i+1].before.SP:s.SP,left=top-s.SP;
+      if(left>0)app.warn=`The program ended with ${left} bytes still on the stack. Check that every PUSH has a POP.`;
+      break;
+    }
+  }
+  return R;
+};
