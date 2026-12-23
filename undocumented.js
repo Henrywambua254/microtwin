@@ -125,4 +125,6 @@ P.cbOp=function(op){
   return r;
 };
 }
+/* Check the open program again now that these instructions exist */
+if(typeof app!=='undefined'&&app.stale&&typeof load==='function'){load();render()}
 /* END OF UNDOCUMENTED.JS */
