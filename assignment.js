@@ -325,7 +325,13 @@ const selfTestB=selfTest;
 selfTest=function(){
   const out=selfTestB(),ok=(n,f)=>{let v=false,m='';try{v=f()}catch(e){m=' ('+(e.m||e.message)+')'}out.push([n+m,!!v])};
   ok('Clean code: remarks become comments',()=>{const c=cleanCode('Label Source code Remarks\nstart LD A,08H Load the first number\nOUT (02H), A Print it\nand carry on\nHALT Stop','z80'),a=assemble(c.text,'z80');return c.fixed>=4&&!a.errs.length&&a.used.size===5});
-  ok('Clean code: tidy programs are left alone',()=>EX.every(e=>cleanCode(e.z80,'z80').fixed===0&&cleanCode(e.i8085,'i8085').fixed===0));
+  let untidy='';
+for(const e of EX)for(const id of['z80','i8085']){
+  if(untidy||!cleanCode(e[id],id).fixed)continue;
+  const line=e[id].split('\n').find(l=>cleanCode(l,id).fixed);
+  untidy=` [${e.n}, ${id}: ${line||'line not found'}]`;
+}
+ok('Clean code: tidy programs are left alone'+untidy,()=>!untidy);
   ok('Clean code: keeps RET Z, spaced operands and text',()=>{const a=assemble(cleanCode('RET Z leave early\nLD (2050H), A store it\nDB "A B C",0 text','z80').text,'z80');return!a.errs.length&&a.lines[0].bytes[0]===0xC8&&a.lines[1].bytes[0]===0x32&&a.lines[2].bytes.length===6});
   ok('I/O terminal: screen and keyboard',()=>{const a=assemble('IN A,(00H)\nOUT (02H),A\nLD A,21H\nOUT (02H),A\nHALT','z80'),c=new CPU('z80');for(const L of a.lines)L.bytes.forEach((b,k)=>{c.mem[L.addr+k]=b});c.power('zero',0);c.queue[0]=[0x79];while(c.step());return screenText({p:2,q:0},c)==='y!'});
   ok('Saved programs keep their devices',()=>{const m=normMore({files:[{name:'x',id:'z80',code:'NOP',t:5,dev:{d:[{t:'console',p:2,q:0}],c:{ppi:true}}}]}),n=mergeMore(m,normMore(null));return n.files[0].dev.d[0].q===0&&n.files[0].dev.c.ppi});
