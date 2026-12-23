@@ -1,0 +1,34 @@
+name: Phone icons
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --prefix /tmp/tools sharp@0.34
+      - name: Draw icons
+        env:
+          NODE_PATH: /tmp/tools/node_modules
+        run: |
+          mkdir -p icons
+          cat > /tmp/draw.js <<'EOF'
+          const sharp=require('sharp'),src='desktop/icon.svg',bg='#d7e6cc';
+          (async()=>{
+            for(const n of [192,512])await sharp(src).resize(n,n).png().toFile(`icons/icon-${n}.png`);
+            await sharp(src).resize(180,180).flatten({background:bg}).png().toFile('icons/apple.png');
+            const mid=await sharp(src).resize(400,400).flatten({background:bg}).png().toBuffer();
+            await sharp({create:{width:512,height:512,channels:3,background:bg}}).composite([{input:mid,left:56,top:56}]).png().toFile('icons/maskable-512.png');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          node /tmp/draw.js
+      - name: Save icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icons
+          git diff --cached --quiet || (git commit -m "Add phone icons" && git push)
