@@ -55,7 +55,7 @@ function chart(days,by){
 /* Releases and download counts from GitHub */
 async function releases(){
   const r=await fetch('https://api.github.com/repos/henrywambua254/microtwin/releases?per_page=50');if(!r.ok)throw Error('GitHub did not answer. Try again later.');
-  return(await r.json()).filter(x=>!x.draft).map(x=>{const a=(x.assets||[]).find(f=>/\.exe$/i.test(f.name)&&String(f.browser_download_url).startsWith(FILES));return a?{v:String(x.tag_name).replace(/^v/,''),d:x.published_at,url:a.browser_download_url,size:a.size,n:a.download_count,pre:x.prerelease}:null}).filter(Boolean);
+  return(await r.json()).filter(x=>!x.draft).map(x=>{const a=(x.assets||[]).find(f=>/\.exe$/i.test(f.name)&&String(f.browser_download_url).toLowerCase().startsWith(FILES));return a?{v:String(x.tag_name).replace(/^v/,''),d:x.published_at,url:a.browser_download_url,size:a.size,n:a.download_count,pre:x.prerelease}:null}).filter(Boolean);
 }
 function popupForm(c,L){
   const now=L.find(x=>!x.pre)||L[0],list=L.slice();if(c.mode==='fixed'&&c.url&&!list.some(x=>x.url===c.url))list.push({v:c.version+' (no longer listed)',url:c.url,size:c.size});
