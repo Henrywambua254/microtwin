@@ -27,7 +27,7 @@ countOn('ws',w=>{if(['cpu','lab','learn','cmp'].includes(w))USED.add(w)});
 countOn('share',()=>USED.add('share'));
 countOn('chtest',()=>USED.add('challenge'));
 addEventListener('beforeprint',()=>{if($('#report').innerHTML)USED.add('report')});
-setTimeout(sendUsage,20000);
+setTimeout(sendUsage,15000+Math.random()*60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sendUsage()});
 const optionsU=MENU.Options;
 MENU.Options=()=>[...optionsU(),['Share anonymous usage totals','',()=>{usageOn=!usageOn;try{localStorage.setItem('microtwin-usage',usageOn?'on':'off')}catch(e){}},usageOn]];
