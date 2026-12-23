@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="130" viewBox="0 0 440 130" role="img" aria-label="MicroTwin">
+  <rect width="440" height="130" rx="6" fill="#d7e6cc"/>
+  <g fill="none" stroke="#1a1a1a" stroke-width="4">
+    <path d="M28 38h36v54H28zM88 38h36v54H88zM64 65h24"/>
+    <path d="M20 50h8M20 65h8M20 80h8M124 50h8M124 65h8M124 80h8" stroke-width="3"/>
+  </g>
+  <text x="154" y="70" font-family="Segoe UI,Tahoma,Arial,sans-serif" font-size="46" font-weight="600" fill="#1a1a1a">MicroTwin</text>
+  <text x="156" y="97" font-family="Segoe UI,Tahoma,Arial,sans-serif" font-size="17" fill="#53584f">Z80 and 8085 simulator</text>
+</svg>
