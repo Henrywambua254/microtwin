@@ -10,10 +10,16 @@ const files=[
   ['appx/Wide310x150Logo.png',310,150],
   ['listing/logo-300.png',300,300]
 ];
+/* Taskbar icons for the normal, dark and light themes.
+   The unplated ones stop Windows drawing a coloured square behind the icon. */
+for(const size of [16,20,24,30,32,36,40,44,48,60,64,72,80,96,256])
+  for(const kind of ['','_altform-unplated','_altform-lightunplated'])
+    files.push([`appx/Square44x44Logo.targetsize-${size}${kind}.png`,size,size]);
 (async()=>{
   for(const[name,w,h]of files){
     const out=path.join(build,name);
     fs.mkdirSync(path.dirname(out),{recursive:true});
-    await sharp(svg).resize(w,h,{fit:'contain',background:clear}).png().toFile(out);
+    await sharp(svg,{density:300}).resize(w,h,{fit:'contain',background:clear}).png().toFile(out);
   }
+  console.log(`Made ${files.length} icons`);
 })().catch(e=>{console.error(e);process.exit(1)});
