@@ -334,3 +334,129 @@ selfTest=function(){
   return out;
 };
 }
+/* ===== Terminal with a visible screen and keyboard ===== */
+{
+const st=document.createElement('style');
+st.textContent=`
+.wideterm .term{display:grid;grid-template-columns:minmax(240px,1fr) minmax(410px,1.3fr);gap:12px;margin-top:8px}
+.dev pre.con.scr{height:228px;min-height:0;max-height:none;margin:0;padding:9px 11px;background:#12241b;color:#b9f6c6;border:6px solid #39423b;border-radius:5px;font-size:15px;line-height:1.4;overflow:auto;white-space:pre-wrap;cursor:text}
+.dev pre.con.scr:empty::before{content:attr(data-ph);color:#7fae8b}
+.dev pre.con.scr::after{content:"\\2588";color:#b9f6c6;animation:tblink 1.1s steps(1) infinite}
+.dev pre.con.scr:empty::after{content:""}
+.dev pre.con.scr:focus{outline:2px solid #2b6cb0;outline-offset:1px}
+@keyframes tblink{50%{opacity:0}}
+.tbar{display:flex;gap:8px;align-items:center;margin-top:7px}
+.tlamp{width:11px;height:11px;border-radius:50%;background:#999;border:1px solid #666;flex:none}
+.tlamp.go{background:#3fa34d}.tlamp.end{background:#d98200}
+.vkb{display:grid;gap:5px;align-content:start;background:#c9d3c0;border:1px solid var(--edge);border-radius:5px;padding:9px}
+[data-theme=dark] .vkb{background:#39453d}
+.vkb div{display:flex;gap:4px}
+.vkb .in1{padding-left:14px}.vkb .in2{padding-left:24px}
+.vk{flex:1 1 0;min-width:0;height:36px;padding:0;font:600 14px "Segoe UI",Tahoma,Arial,sans-serif;color:#1a1a1a;background:#fffdf4;border:1px solid #8f9a86;border-bottom-width:3px;border-radius:4px}
+.vk.num{background:#cfe1f7}.vk.sym{background:#f8e7b0}
+.vk.act{background:#f7cba9}.vk.ent{background:#b9e0ae}.vk.del{background:#f5bdbd}
+.vk.w2{flex-grow:1.9}.vk.w6{flex-grow:7}
+.vk:hover:not(:disabled){background:#fff;border-color:#4a5a43}
+.vk:active,.vk.hit{transform:translateY(2px);border-bottom-width:1px;background:#91c9f7!important}
+.vk[aria-pressed=true]{background:#91c9f7}
+@media(max-width:1240px){.wideterm .term{grid-template-columns:minmax(0,1fr)}.dev pre.con.scr{height:150px}}
+@media(max-width:520px){.vk{height:32px;font-size:12px}.vkb .in1,.vkb .in2{padding-left:0}}
+@media(prefers-reduced-motion:reduce){.dev pre.con.scr::after{animation:none}}`;
+document.head.append(st);
+
+const port=d=>Number.isInteger(d.q)&&d.q>=0&&d.q<256?d.q:0;
+const wiped=new WeakMap();
+function shown(d){
+  const o=cpu.outs,w=wiped.get(d);let t='';
+  for(let i=w&&w.o===o?Math.max(0,w.a-(cpu.outBase||0)):0;i<o.length;i++){
+    if(o[i][0]!==d.p||o[i].blocked)continue;const v=o[i][1];
+    if(v===12)t='';else if(v===8)t=t.slice(0,-1);else if(v===10)t+='\n';else if(v!==13)t+=v>31&&v<127?String.fromCharCode(v):'.';
+  }
+  return t.slice(-4000);
+}
+const ROWS=[['1234567890-=','!@#$%^&*()_+'],['qwertyuiop[]','QWERTYUIOP{}'],["asdfghjkl;'",'ASDFGHJKL:"'],['zxcvbnm,./','ZXCVBNM<>?']];
+let shift=false;
+const kind=c=>/\d/.test(c)?'num':/[a-z]/.test(c)?'':'sym';
+function keyboard(i){
+  const row=r=>[...ROWS[r][0]].map((c,k)=>{const b=c.charCodeAt(0),s=ROWS[r][1].charCodeAt(k);return`<button type="button" class="vk ${kind(c)}" data-act="vkey:${i}:${b}:${s}" data-b="${b}" data-s="${s}">${esc(String.fromCharCode(shift?s:b))}</button>`}).join('');
+  const key=(n,code,c)=>`<button type="button" class="vk ${c}" data-act="vkey:${i}:${code}:${code}" data-b="${code}" data-s="${code}" data-fixed>${n}</button>`;
+  return`<div class="vkb" aria-label="Keyboard"><div>${row(0)}${key('Delete',8,'del w2')}</div><div class="in1">${row(1)}</div><div class="in2">${row(2)}${key('Enter',13,'ent w2')}</div><div><button type="button" class="vk act w2" data-act="vshift" data-shift aria-pressed="${shift}">Shift</button>${row(3)}</div><div>${key('Space',32,'w6')}<button type="button" class="vk act w2" data-act="conclr:${i}">Clear screen</button></div></div>`;
+}
+function relabel(){
+  $$('.vk[data-b]:not([data-fixed])').forEach(b=>{b.textContent=String.fromCharCode(shift?+b.dataset.s:+b.dataset.b)});
+  $$('.vk[data-shift]').forEach(b=>b.setAttribute('aria-pressed',shift));
+}
+ACT.vshift=()=>{shift=!shift;relabel()};
+ACT.vkey=(i,b,s)=>{const c=shift?+s:+b;if(shift){shift=false;relabel()}ACT.conkey(i,c)};
+ACT.conkey=(i,c)=>{
+  const d=app.devs[i];if(!d)return;const q=port(d);c=+c&255;
+  (cpu.queue[q]=cpu.queue[q]||[]).push(c);
+  $$(`#ws-lab .dev[data-i="${i}"] .vk[data-b]`).forEach(k=>{if(+k.dataset.b!==c&&+k.dataset.s!==c)return;k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),140)});
+  drawLab();
+};
+ACT.conclr=i=>{const d=app.devs[i];if(!d)return;wiped.set(d,{o:cpu.outs,a:(cpu.outBase||0)+cpu.outs.length});cpu.queue[port(d)]=[];drawLab()};
+
+DEV.console.h=(d,i)=>`<div class="kport"><label>Keyboard port <input class="short mono" data-set="devq:${i}" value="${h2(port(d))}"></label></div>
+<div class="term"><div><pre class="tx con scr" tabindex="0" data-con="${i}" data-ph="" role="textbox" aria-label="Terminal screen"></pre><div class="tbar"><span class="tlamp"></span><span class="tstate"></span><button type="button" class="trun" data-act="run" style="margin-left:auto">Run</button></div></div>${keyboard(i)}</div>`;
+DEV.console.u=(d,e)=>{
+  const p=e.querySelector('.tx'),t=shown(d),n=(cpu.queue[port(d)]||[]).length,v=$('#speed').value,slow=v==='5'||v==='0';
+  if(p.textContent!==t){p.textContent=t;p.scrollTop=p.scrollHeight}
+  p.dataset.ph=app.stale?'Correct the program in the Code tab first.':app.run?(slow?'Running slowly. Choose Fast for quicker typing.':'Running. Type on either keyboard.'):cpu.s.halted?'Finished with nothing printed.':'Press Run to start.';
+  e.querySelector('.tlamp').className='tlamp '+(app.run?'go':cpu.s.halted?'end':'');
+  e.querySelector('.tstate').textContent=(app.run?'Running':cpu.s.halted?'Finished':'Not running')+(n?`, ${n} ${n===1?'key':'keys'} waiting`:'');
+  e.querySelector('.trun').textContent=app.run?'Pause':'Run';
+};
+/* Typing works anywhere in the Lab, except inside a text box */
+document.addEventListener('keydown',e=>{
+  if(app.ws!=='lab'||$('#dlg').open||$('#intro').style.display==='flex'||$('#pop').style.display==='block'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;if(!t.closest||t.closest('input,select,textarea,summary,[data-con],.fld'))return;
+  const i=app.devs.findIndex(d=>d.t==='console');if(i<0)return;
+  const btn=!!t.closest('button'),c=e.key==='Enter'?13:e.key==='Backspace'?8:e.key.length===1&&e.key.charCodeAt(0)<127?e.key.charCodeAt(0):-1;
+  if(c<0||(btn&&(c===13||c===32)))return;
+  e.preventDefault();ACT.conkey(i,c);
+});
+
+/* Setups that stay selected */
+const SETS={
+  basic:{n:'LEDs on 00H, switches on 01H',ppi:false,d:[{t:'leds',p:0},{t:'switches',p:1}]},
+  sw:{n:'8255: switches on A, LEDs on B',ppi:true,d:[{t:'switches',p:0},{t:'leds',p:1}]},
+  term:{n:'8255: keyboard on A, screen on C',ppi:true,fast:true,d:[{t:'console',p:2,q:0}]},
+  two:{n:'No 8255: switches on 01H and 02H',ppi:false,d:[{t:'switches',p:1},{t:'switches',p:2}]},
+  all:{n:'No 8255: LEDs, switches, 7-segment, keypad, terminal',ppi:false,fast:true,d:[{t:'console',p:16,q:17},{t:'leds',p:0},{t:'switches',p:1},{t:'keypad',p:5},{t:'seg',p:6}]}
+};
+const plain=L=>L.map(d=>[d.t,d.p,d.t==='console'?port(d):''].join()).sort().join(';');
+const current=()=>Object.keys(SETS).find(k=>SETS[k].ppi===app.cfg.ppi&&(!SETS[k].ppi||app.cfg.ppiBase===0)&&plain(SETS[k].d)===plain(app.devs))||'';
+SET.setup=v=>{
+  const S=SETS[v];if(!S)return;
+  pause();app.devs=S.d.map(d=>({...d}));app.cfg.ppi=S.ppi;app.cfg.ppiBase=0;
+  if(S.ppi)Object.assign(labSet,{pa:'1',pb:'0',pcu:'0',pcl:'0'});
+  if(S.fast)$('#speed').value='3';
+  store();buildLab();ACT.reset();
+  if(!app.stale)status(S.fast?'Setup ready, and the speed is now Fast. Press Run.':'Setup ready. Press Run.');
+};
+const buildLabK=buildLab;
+buildLab=function(){
+  buildLabK();
+  const s=$('#ws-lab [data-set="setup"]'),now=current();
+  if(s)s.innerHTML=`<option value="" ${now?'':'selected'} disabled>Custom</option>`+Object.keys(SETS).map(k=>`<option value="${k}" ${k===now?'selected':''}>${SETS[k].n}</option>`).join('');
+  $$('#ws-lab .dev').forEach(f=>{
+    const d=app.devs[f.dataset.i];if(!d||d.t!=='console')return;
+    const cards=f.parentElement,row=f.querySelector('.row'),k=f.querySelector('.kport');
+    f.classList.add('wideterm');row.querySelector('label').firstChild.textContent='Screen port ';
+    row.insertBefore(k.firstElementChild,row.querySelector('button'));k.remove();
+    cards.before(f);if(!cards.children.length)cards.remove();
+  });
+};
+const drawLabK=drawLab;
+drawLab=function(){
+  drawLabK();const p=$('#ppist');
+  if(p&&app.cfg.ppi&&cpu.s.cw===0x9B)p.textContent='All ports are inputs until the program sends a control word.';
+};
+const selfTestK=selfTest;
+selfTest=function(){
+  const out=selfTestK(),codes=new Set(ROWS.flatMap(r=>[...r[0]+r[1]]));
+  out.push(['Keyboard: every letter and digit is present',[...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!'].every(c=>codes.has(c))&&ROWS.every(r=>r[0].length===r[1].length)]);
+  return out;
+};
+if(app.ws==='lab'){buildLab();drawLab()}
+}
