@@ -14,7 +14,8 @@ function source(){
   const end=page.indexOf('/* ===== Explanations ===== */');
   const start=page.lastIndexOf('<script>',end);
   if(end<0||start<0)throw new Error('The CPU code was not found in index.html');
-  return page.slice(start+8,end);
+  return page.slice(start+8,end)+'
+'+fs.readFileSync(path.join(__dirname,'..','undocumented.js'),'utf8');
 }
 const engine=()=>new vm.Script(source()+'\n;({CPU,CFG})',{filename:'microtwin-engine.js'}).runInThisContext();
 
