@@ -233,4 +233,122 @@ drawLearn=function(){
   E.querySelectorAll('.cobody .cocard').forEach(c=>{c.style.order=c.classList.contains('cotext')?1:c.querySelector('.conew')?2:c.querySelector('.colist')?3:c.querySelector('.coq')?4:5});
 };
 ACT.mlist=()=>{listOpen=!listOpen;drawLearn()};
-for(const k of['cogo','cotr']){const
+for(const k of['cogo','cotr']){const f=ACT[k];ACT[k]=(...a)=>{if(k==='cogo')listOpen=false;f(...a)}}
+
+/* ===== Terminal keyboard with ten keys in a row ===== */
+const buildLabM=buildLab;
+buildLab=function(){
+  buildLabM();if(!ph())return;
+  $$('#ws-lab .vkb').forEach(k=>{const last=k.lastElementChild,del=k.querySelector('.del'),ent=k.querySelector('.ent'),clr=last.lastElementChild;if(del)last.insertBefore(del,clr);if(ent)last.insertBefore(ent,clr);clr.textContent='Clear'});
+};
+
+/* ===== Phone keyboard ===== */
+const typing=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])')?a:null};
+const KEYS={z80:[',','(',')',':',';','H','LD ','ADD ','INC ','DEC ','CP ','JP ','CALL ','OUT ','HALT'],i8085:[',',':',';','H','MVI ','MOV ','ADD ','INR ','DCR ','CPI ','JNZ ','CALL ','OUT ','HLT']};
+function helper(){$('#mkeys').innerHTML=`<button type="button" data-t="        ">Tab</button>${KEYS[app.id].map(k=>`<button type="button" data-t="${k}">${k.trim()}</button>`).join('')}<button type="button" data-done>Done</button>`}
+$('#mkeys').addEventListener('mousedown',e=>e.preventDefault());
+$('#mkeys').addEventListener('click',e=>{
+  const b=e.target.closest('button'),a=typing();if(!b||!a)return;
+  if('done'in b.dataset){a.blur();return}
+  if(!document.execCommand('insertText',false,b.dataset.t)){a.setRangeText(b.dataset.t,a.selectionStart,a.selectionEnd,'end');a.dispatchEvent(new Event('input',{bubbles:true}))}
+});
+let tall=0,wide=0,was=false;
+function fit(){
+  const v=window.visualViewport;
+  if(!ph()||!v){B.classList.remove('kb','kt');B.style.removeProperty('--vvh');B.style.top='';return}
+  if(v.scale>1.05)return;
+  const w=Math.round(v.width);if(w!==wide){wide=w;tall=0}
+  tall=Math.max(tall,v.height);
+  const a=typing(),kb=!!a&&v.height<tall*.78;
+  B.classList.toggle('kb',kb);B.classList.toggle('kt',kb&&a.tagName==='TEXTAREA');
+  B.style.setProperty('--vvh',v.height+'px');B.style.top=v.offsetTop+'px';
+  if(kb&&!was){
+    helper();
+    setTimeout(()=>{
+      const t=typing();if(!t)return;
+      if(t===ta){const y=(ta.value.slice(0,ta.selectionStart).split('\n').length-1)*20;if(y<ta.scrollTop||y>ta.scrollTop+ta.clientHeight-44)ta.scrollTop=Math.max(0,y-40)}
+      else t.scrollIntoView({block:'center'});
+    },120);
+  }
+  was=kb;
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+document.addEventListener('focusin',()=>setTimeout(fit,60));
+document.addEventListener('focusout',()=>setTimeout(fit,60));
+$('#tools').addEventListener('click',()=>{if(ph()){const a=typing();if(a===ta)a.blur()}});
+
+/* ===== Tutorial and opening ===== */
+const showTourM=showTour;
+showTour=function(i){
+  if(ph()&&i>=0)view('a');
+  showTourM(i);
+  if(ph()&&tour>=0&&/regs|right/.test(TOUR[tour].s))$('#mnow').classList.add('lit');
+};
+const introM=intro;
+intro=function(done){introM(done);const s=$('#intro .skip');if(s&&ph())s.textContent='Tap to skip'};
+
+/* ===== Switching between layouts ===== */
+function layout(){
+  B.classList.toggle('ph',ph());cpuTab.textContent=ph()?'CPU':'Inside CPU';
+  B.dataset.ws=app.ws;view('a');fit();
+  if(app.ws==='lab')buildLab();
+  if(app.ws==='learn')drawLearn();
+  drawPane(true);render();
+}
+mq.addEventListener('change',layout);layout();
+
+/* ===== Offline use and Home Screen ===== */
+if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),ANDROID=/Android/.test(UA);
+const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+let offer=null,queued=false;
+addEventListener('beforeinstallprompt',e=>{if(!ANDROID)return;e.preventDefault();offer=e;later()});
+addEventListener('appinstalled',()=>{offer=null;const c=$('#addhome');if(c)c.remove();status('MicroTwin was added to your Home Screen.')});
+const added=()=>{try{return localStorage.getItem('microtwin-added')==='1'}catch(e){return false}};
+const ICON='<svg class="i" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="72" fill="#d7e6cc"/><g fill="#f6f7ef" stroke="#1a1a1a" stroke-width="22"><path d="M206 256h100" fill="none"/><rect x="84" y="150" width="122" height="212" rx="8"/><rect x="306" y="150" width="122" height="212" rx="8"/></g></svg>';
+const SHARE='<svg width="17" height="20" viewBox="0 0 17 20" aria-label="Share" style="vertical-align:-4px"><path d="M8.5 13V2M5 5l3.5-3.5L12 5M5 8H2v10.5h13V8h-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function card(){
+  if($('#addhome')||!ph()||installed())return;
+  const inside=/FBAN|FBAV|Instagram|; wv\)/.test(UA);let body='';
+  if(offer)body='<p>Add it to your Home Screen. It opens full screen and works without internet.</p><button type="button" class="go">Add to Home Screen</button>';
+  else if(inside)body='<p>To install it, open this page in your normal browser first. Use the menu in the corner of this screen.</p>';
+  else if(IOS)body=`<p>Add it to your Home Screen:</p><ol><li>Tap Share ${SHARE}. It may be inside the browser menu.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><button type="button" class="no">I have already added it</button>`;
+  else body='<p>Open your browser menu, then choose <b>Install</b> or <b>Add to Home screen</b>.</p><button type="button" class="no">I have already added it</button>';
+  const c=document.createElement('aside');c.id='addhome';c.setAttribute('aria-label','Install MicroTwin');
+  c.innerHTML=`<button type="button" class="x" aria-label="Close">&times;</button><div class="h">${ICON}<h2>Install MicroTwin</h2></div>${body}`;
+  c.querySelector('.x').onclick=()=>c.remove();
+  const no=c.querySelector('.no'),go=c.querySelector('.go');
+  if(no)no.onclick=()=>{try{localStorage.setItem('microtwin-added','1')}catch(e){}c.remove()};
+  if(go)go.onclick=async()=>{const o=offer;offer=null;c.remove();if(o){o.prompt();await o.userChoice.catch(()=>{})}};
+  B.append(c);
+  if(motion())c.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
+}
+function later(){
+  if(queued||!WEB||installed()||(!offer&&added()))return;
+  queued=true;
+  const t=setInterval(()=>{
+    if($('#intro').style.display!=='none'||tour>=0||$('#dlg').open||sheet.open||B.classList.contains('kb'))return;
+    clearInterval(t);card();
+  },600);
+}
+/* Android browsers based on Chrome say when it can be installed. Others need instructions. */
+addEventListener('load',()=>{if(IOS||(ANDROID&&!('onbeforeinstallprompt'in window)))later()});
+
+/* ===== Tests ===== */
+const selfTestM=selfTest;
+selfTest=function(){
+  const out=selfTestM();
+  out.push(['Phone layout: every control exists',['#mmenu','#mseg','#mnow','#mkeys','#msheet'].every(q=>$(q))]);
+  if(ph()){
+    const w=app.ws,l=app.learn;
+    for(const s of['code','cpu','lab','learn','cmp']){
+      if(s==='learn')app.learn='lessons';
+      ACT.ws(s);const e=$('#ws-'+s);
+      out.push([`Phone layout: no sideways scrolling in ${s}`,e.scrollWidth<=e.clientWidth+2&&document.documentElement.scrollWidth<=innerWidth+2]);
+    }
+    app.learn=l;ACT.ws(w);
+  }
+  return out;
+};
+}
+/* END OF MOBILE.JS */
