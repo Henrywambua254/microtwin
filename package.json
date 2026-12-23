@@ -50,7 +50,7 @@
       "displayName": "MicroTwin",
       "identityName": "HenryWmbua.MicroTwin",
       "publisher": "CN=6DEC1039-1970-49D6-A593-59B0862F12A1",
-      "publisherDisplayName": "Henry Wmbua",
+      "publisherDisplayName": "Henry Wambua",
       "backgroundColor": "transparent",
       "artifactName": "MicroTwin-Store-${version}.${ext}"
     }
