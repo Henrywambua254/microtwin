@@ -1,0 +1,31 @@
+name: Windows app
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number, such as 1.0.0
+        required: true
+        default: 1.0.0
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check the version number
+        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Use a number such as 1.0.0"; exit 1; }'
+      - run: npm install
+      - run: npm pkg set version="$VERSION"
+      - run: npm run dist
+      - name: Publish
+        run: gh release create "v$VERSION" dist/MicroTwin-Setup-*.exe --title "MicroTwin $VERSION" --generate-notes --target "$GITHUB_SHA"
