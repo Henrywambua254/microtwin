@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MicroTwin admin</title>
+<style>
+:root{--bg:#d7e6cc;--box:#e9ebdc;--lab:#dcdcdc;--field:#fff;--ink:#1a1a1a;--dim:#53584f;--edge:#aeb8a2;--bar:#6f8f5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Tahoma,Arial,sans-serif}
+header{display:flex;gap:10px;align-items:center;background:#fff;border-bottom:1px solid var(--edge);padding:8px 16px}
+header b{font-size:16px;margin-right:auto}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:12px}
+button,select{font:inherit;background:var(--lab);border:1px solid var(--edge);border-radius:2px;padding:4px 12px;cursor:pointer}
+section{background:var(--box);border:1px solid var(--edge);border-radius:2px;overflow:auto}
+h2{font-size:13px;margin:0;padding:4px 10px;background:var(--lab);border-bottom:1px solid var(--edge)}
+.in{padding:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stats div{background:var(--field);border:1px solid var(--edge);padding:10px 12px;color:var(--dim)}
+.stats b{display:block;font-size:26px;font-weight:600;color:var(--ink);line-height:1.2}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--edge);font-weight:400}
+th{color:var(--dim)}
+.meter{height:9px;background:var(--field);border:1px solid var(--edge);min-width:110px}
+.meter i{display:block;height:100%;background:var(--bar)}
+svg{width:100%;height:170px;display:block}
+.dim{color:var(--dim)}
+</style>
+</head>
+<body>
+<header><b>MicroTwin admin</b><span id="who" class="dim"></span><select id="days" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button id="refresh">Refresh</button><button id="sign">Sign in</button></header>
+<main id="main"><p>Sign in with your admin account.</p></main>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
+import{getFirestore,collection,getDocs,query,where,limit,documentId}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js';
+const site=initializeApp({apiKey:'AIzaSyDo6bvHoptT-uy34T2aJT6FryMf4M26xBo',authDomain:'microtwin-9ce7b.firebaseapp.com',projectId:'microtwin-9ce7b',appId:'1:527525259760:web:bf4bee2d0c3209c90cd535'});
+const auth=getAuth(site),db=getFirestore(site),$=s=>document.querySelector(s),main=$('#main');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const NAMES={run:'Ran or stepped a program',cpu:'Inside CPU',lab:'Lab',learn:'Learn',cmp:'Compare',challenge:'Checked a challenge',report:'Printed a lab report',share:'Opened the share link',account:'Were signed in'};
+const box=(t,h)=>`<section><h2>${t}</h2><div class="in">${h}</div></section>`;
+function meter(rows,total){
+  return rows.length?`<table>${rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td style="width:45%"><div class="meter"><i style="width:${total?Math.min(100,v*100/total):0}%"></i></div></td><td>${v}</td><td class="dim">${total?Math.round(v*100/total):0}%</td></tr>`).join('')}</table>`:'<p class="dim">Nothing yet.</p>';
+}
+function chart(days,by){
+  const v=days.map(d=>(by[d]||{}).visits||0),top=Math.max(1,...v),w=900/days.length;
+  return`<svg viewBox="0 0 900 170" preserveAspectRatio="none" role="img" aria-label="Visits per day">${v.map((n,i)=>`<rect x="${i*w+w*.12}" y="${165-n*155/top}" width="${w*.76}" height="${Math.max(1,n*155/top)}" fill="#6f8f5e"><title>${days[i]}: ${n}</title></rect>`).join('')}</svg><div style="display:flex;justify-content:space-between" class="dim"><span>${days[0]}</span><span>Busiest day: ${Math.max(...v)}</span><span>${days[days.length-1]}</span></div>`;
+}
+async function show(){
+  if(!auth.currentUser)return;
+  main.innerHTML='<p>Loading...</p>';
+  const n=+$('#days').value,days=[...Array(n)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(n-1-i));return iso(d)});
+  try{
+    const[u,a]=await Promise.all([getDocs(query(collection(db,'usage'),where(documentId(),'>=',days[0]))),getDocs(query(collection(db,'users'),limit(500)))]);
+    try{localStorage.setItem('microtwin-admin','1')}catch(e){}
+    const by={},sum={};
+    u.forEach(d=>{if(!days.includes(d.id))return;by[d.id]=d.data();for(const[k,v]of Object.entries(d.data()))sum[k]=(sum[k]||0)+(+v||0)});
+    const les={},chal={},people=[];
+    a.forEach(d=>{
+      let m={};try{m=JSON.parse(d.data().data)||{}}catch(e){}
+      const t=d.data().updated&&d.data().updated.toDate?d.data().updated.toDate():null,r=m.rep||{},p=r.mode==='group'?null:(r.members||[])[0];
+      const L=Object.keys(m.les||{}),C=Object.keys(m.chal||{});
+      L.forEach(k=>{les[k]=(les[k]||0)+1});C.forEach(k=>{chal[k]=(chal[k]||0)+1});
+      people.push({n:p&&p.n?p.n:'Not given',c:[r.course,r.year].filter(Boolean).join(', '),l:L.length,h:C.length,f:(m.files||[]).filter(x=>x&&!x.del).length,t});
+    });
+    people.sort((x,y)=>(y.t||0)-(x.t||0));
+    const active=people.filter(p=>p.t&&Date.now()-p.t<7*864e5).length,visits=sum.visits||0,sort=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]);
+    main.innerHTML=`<div class="stats"><div><b>${(by[iso(new Date())]||{}).visits||0}</b>Visits today</div><div><b>${visits}</b>Visits in ${n} days</div><div><b>${people.length}${people.length===500?'+':''}</b>Accounts</div><div><b>${active}</b>Accounts active in 7 days</div><div><b>${sum.report||0}</b>Visits that printed a report</div></div>
+    ${box('Visits per day',chart(days,by))}
+    <div class="two">${box('What visitors use',meter(Object.keys(NAMES).map(k=>[NAMES[k],sum[k]||0]).sort((x,y)=>y[1]-x[1]),visits))}${box('CPU used',meter([['Z80',sum.z80||0],['8085',sum.i8085||0]],visits)+'<p class="dim">One visit can use both.</p>')}</div>
+    <div class="two">${box('Lessons completed',meter(sort(les),people.length))}${box('Challenges completed',meter(sort(chal),people.length))}</div>
+    ${box('Accounts',people.length?`<table><tr><th>Name on lab report</th><th>Course and year</th><th>Lessons</th><th>Challenges</th><th>Programs</th><th>Last saved</th></tr>${people.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.c)}</td><td>${p.l}</td><td>${p.h}</td><td>${p.f}</td><td>${p.t?p.t.toLocaleString():''}</td></tr>`).join('')}</table>`:'<p class="dim">No accounts yet.</p>')}`;
+  }catch(e){
+    main.innerHTML=e.code==='permission-denied'?`<p>This account is not set as the admin. If it is yours, put this user ID in the Firestore rules:</p><p><b>${esc(auth.currentUser.uid)}</b></p>`:`<p>Could not load the figures. ${esc(e.message||'')}</p>`;
+  }
+}
+$('#sign').onclick=async()=>{try{if(auth.currentUser)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){main.innerHTML=`<p>Sign-in did not finish. ${esc(e.code||'')}</p>`}};
+$('#refresh').onclick=show;$('#days').onchange=show;
+onAuthStateChanged(auth,u=>{$('#sign').textContent=u?'Sign out':'Sign in';$('#who').textContent=u?u.email:'';if(u)show();else main.innerHTML='<p>Sign in with your admin account.</p>'});
+</script>
+</body>
+</html>
