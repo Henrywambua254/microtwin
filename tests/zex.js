@@ -10,14 +10,15 @@ const PER_CASE=3060; /* rough instructions per case, for progress only */
 
 /* Takes the engine straight from index.html, so the real code is tested. */
 function source(){
-  const page=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  const root=path.join(__dirname,'..');
+  const page=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const extra=fs.readFileSync(path.join(root,'undocumented.js'),'utf8');
   const end=page.indexOf('/* ===== Explanations ===== */');
   const start=page.lastIndexOf('<script>',end);
   if(end<0||start<0)throw new Error('The CPU code was not found in index.html');
-  return page.slice(start+8,end)+'
-'+fs.readFileSync(path.join(__dirname,'..','undocumented.js'),'utf8');
+  return [page.slice(start+8,end),extra].join(String.fromCharCode(10));
 }
-const engine=()=>new vm.Script(source()+'\n;({CPU,CFG})',{filename:'microtwin-engine.js'}).runInThisContext();
+const engine=()=>new vm.Script(source()+';({CPU,CFG})',{filename:'microtwin-engine.js'}).runInThisContext();
 
 function tableOf(com){
   for(let i=0;i<com.length-7;i++)
