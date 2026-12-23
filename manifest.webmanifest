@@ -1,0 +1,18 @@
+{
+  "id": "/microtwin/",
+  "name": "MicroTwin",
+  "short_name": "MicroTwin",
+  "description": "Learn, write and run Z80 and 8085 assembly.",
+  "start_url": "/microtwin/",
+  "scope": "/microtwin/",
+  "display": "standalone",
+  "background_color": "#d7e6cc",
+  "theme_color": "#d7e6cc",
+  "lang": "en",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
