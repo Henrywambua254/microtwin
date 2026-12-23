@@ -1,14 +1,27 @@
 'use strict';
-/* Runs ZEXDOC or ZEXALL on MicroTwin's own Z80 code.
+/* Runs ZEXDOC, ZEXALL or the 8085 exerciser on MicroTwin's own CPU code.
    Copyright (c) 2026 Henry Wambua. MIT licence.
-   Use: node tests/zex.js zexdoc.com quick|full */
+   Use: node tests/zex.js zexdoc.com quick|full
+        node tests/zex.js 8085exm.com quick|full */
 const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),crypto=require('crypto');
 const{Worker,isMainThread,parentPort,workerData}=require('worker_threads');
+const NL=String.fromCharCode(10);
 const hex=v=>v.toString(16).toUpperCase().padStart(2,'0');
 const sha=d=>crypto.createHash('sha256').update(d).digest('hex');
 const PER_CASE=3060; /* rough instructions per case, for progress only */
 
-/* Takes the engine straight from index.html, so the real code is tested. */
+/* Results from real Intel 8085 chips, in test order.
+   D8085AH-1: 8080/8085 CPU Exerciser page. P8085AH-2: retro-comp group.
+   The third group was measured on the P8085AH-2 only. */
+const REAL_8085=[
+  ['dad','44331def'],['aluop','98faf22b'],['aluop','0cfd75b5'],['<daa','17cfab99'],['<inr','9ef4ef36'],
+  ['<inr','b0afba7d'],['<inx','d38a84e2'],['<inr','d6b4db23'],['<inr','26f7fea2'],['<inx','5b56262e'],
+  ['<inr','fc681aae'],['<inr','21f03c14'],['<inx','bb3320ef'],['<inr','cc157a6e'],['<inr','a1abca85'],
+  ['<inx','f1682c84'],['lhld','6d1eeb35'],['shld','2c5b71d8'],['lxi','cfdfbbb3'],['ldax','30cdccc6'],
+  ['mvi','cc3f3d29'],['mov','e2c0feb3'],['sta','f6187eeb'],['<rlc','7ea730b3'],['stax','b726a433']
+];
+
+/* Takes the engine from the real files, so the live code is tested. */
 function source(){
   const root=path.join(__dirname,'..');
   const page=fs.readFileSync(path.join(root,'index.html'),'utf8');
@@ -16,9 +29,9 @@ function source(){
   const end=page.indexOf('/* ===== Explanations ===== */');
   const start=page.lastIndexOf('<script>',end);
   if(end<0||start<0)throw new Error('The CPU code was not found in index.html');
-  return [page.slice(start+8,end),extra].join(String.fromCharCode(10));
+  return [page.slice(start+8,end),extra].join(NL);
 }
-const engine=()=>new vm.Script(source()+';({CPU,CFG})',{filename:'microtwin-engine.js'}).runInThisContext();
+const engine=()=>new vm.Script([source(),';({CPU,CFG})'].join(NL),{filename:'microtwin-engine.js'}).runInThisContext();
 
 function tableOf(com){
   for(let i=0;i<com.length-7;i++)
@@ -37,8 +50,8 @@ function listTests(com,table){
 }
 
 /* Runs one test group on a fresh CPU, with the CP/M print calls it needs. */
-function run(E,com,table,t,deadline,progress){
-  const c=new E.CPU('z80',E.CFG());
+function run(E,id,com,table,t,deadline,progress){
+  const c=new E.CPU(id,E.CFG());
   c.power('zero',0x100);
   c.hist={length:0,push(){return 0},pop(){},shift(){}}; /* no undo history needed */
   const m=c.mem;
@@ -65,16 +78,24 @@ function run(E,com,table,t,deadline,progress){
     }
   }
   if(!out.includes(t.name))return done('UNCLEAR','The wrong test ran');
+  if(id==='i8085'){
+    const real=REAL_8085[t.i];
+    if(!real||!t.name.toLowerCase().startsWith(real[0]))return done('UNCLEAR','The test order is different');
+    const f=/(?:found|crc is):\s*([0-9a-f]{8})/i.exec(out);
+    if(!f)return done('UNCLEAR','No result was printed');
+    const got=f[1].toLowerCase();
+    return got===real[1]?done('PASS',''):done('FAIL',`Real 8085 gives ${real[1]}, got ${got}`);
+  }
   const e=/expected:\s*([0-9a-f]{8})\s*found:\s*([0-9a-f]{8})/i.exec(out);
   if(/ERROR/.test(out))return done('FAIL',e?`Expected ${e[1]}, got ${e[2]}`:'Result did not match');
   return /\bOK\b/.test(out)?done('PASS',''):done('UNCLEAR','No result was printed');
 }
 
 if(!isMainThread){
-  const E=engine(),{com,table,deadline}=workerData;
+  const E=engine(),{id,com,table,deadline}=workerData;
   parentPort.on('message',t=>{
     let r;
-    try{r=run(E,com,table,t,deadline,n=>parentPort.postMessage({t,n}))}
+    try{r=run(E,id,com,table,t,deadline,n=>parentPort.postMessage({t,n}))}
     catch(e){r={state:'STOPPED',note:String(e&&(e.m||e.message)||e),n:0}}
     parentPort.postMessage({t,r});
   });
@@ -83,16 +104,18 @@ if(!isMainThread){
 function main(){
   const file=process.argv[2],mode=process.argv[3]==='full'?'full':'quick';
   if(!file){console.error('Use: node tests/zex.js zexdoc.com quick|full');process.exit(1)}
+  const id=/8085/.test(path.basename(file))?'i8085':'z80';
   const com=new Uint8Array(fs.readFileSync(file)),table=tableOf(com),all=listTests(com,table);
   const program=path.basename(file,path.extname(file)).toUpperCase();
+  if(id==='i8085'&&all.length!==REAL_8085.length)throw new Error(`Expected ${REAL_8085.length} groups but found ${all.length}`);
   const chosen=all.filter(t=>mode==='full'||t.cases<=4096),queue=[...chosen].sort((a,b)=>b.cases-a.cases);
   const began=Date.now(),deadline=began+335*60000,results=[];
   const mins=()=>((Date.now()-began)/60000).toFixed(1);
   if(!chosen.length)throw new Error('No tests were found');
-  console.log(`${program}, ${mode}: running ${chosen.length} of ${all.length} test groups\n`);
+  console.log(`${program}, ${mode}: running ${chosen.length} of ${all.length} test groups`);
   const workers=Math.min(os.cpus().length,queue.length);
   for(let k=0;k<workers;k++){
-    const w=new Worker(__filename,{workerData:{com,table,deadline}});
+    const w=new Worker(__filename,{workerData:{id,com,table,deadline}});
     const next=()=>{const t=queue.shift();if(t)w.postMessage(t);else w.terminate()};
     w.on('error',e=>{console.error(e);process.exit(1)});
     w.on('message',({t,n,r})=>{
@@ -117,10 +140,10 @@ function main(){
       `- Test file SHA-256: \`${sha(com)}\``,'',
       '| No. | Test group | Result | Detail |','|---|---|---|---|',
       ...results.map(({t,r})=>`| ${t.i+1} | \`${t.name}\` | ${r.state} | ${r.note} |`),''
-    ].join('\n');
+    ].join(NL);
     fs.writeFileSync(`${program.toLowerCase()}-${mode}.md`,report);
-    if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report+'\n');
-    console.log(`\n${program}: ${pass} of ${chosen.length} passed`);
+    if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report+NL);
+    console.log(`${program}: ${pass} of ${chosen.length} passed`);
     process.exit(pass===chosen.length?0:1);
   }
 }
