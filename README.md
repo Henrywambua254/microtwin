@@ -115,11 +115,7 @@ Create a clean PDF for one student or a group. A report can hold several program
 
 ## Use it offline
 
-- **Windows app:** works without internet once installed.
-- **Website and Home Screen:** work offline after your first visit, in most browsers.
-- **ZIP file:** [download it](https://github.com/Henrywambua254/microtwin/archive/refs/heads/main.zip), extract it, and open `index.html`. Keep all the files together.
-
-Signing in and syncing need internet. Share links can only be made on the website.
+Signing in and syncing need internet. Share links can only be made on the website. All versions work without internet after the first visit or installation. You need internet only to sign in, sync or make a share link.
 
 ## Accuracy
 
