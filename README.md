@@ -40,6 +40,8 @@ It is made for students, including complete beginners. It runs in your browser, 
 
 The Windows installer is not digitally signed, so Windows may show a warning. Download it only from this repository.
 
+New features reach the website first and the Windows app in its next version.
+
 ## Start here
 
 **New to assembly?** Open **Learn** and begin with lesson 1. No experience is needed.
@@ -63,7 +65,8 @@ The names differ, but the machine code is the same.
 
 | Area | What you can do |
 |---|---|
-| **Code** | Assemble as you type, step forwards and back, drag the timeline, set breakpoints and watch values |
+| **Code** | Assemble as you type, step forwards and back, drag the timeline, set breakpoints, watch values, and find and replace text |
+| **Disassembly** | See memory as instructions, with the meaning of every byte |
 | **Inside CPU** | Follow bytes along the buses, see carries bit by bit, and view flowcharts and signals |
 | **Lab** | Connect devices, set up an 8255, send interrupts and change the memory map |
 | **Learn** | Follow the course, use the tools, practise, and solve challenges that are marked for you |
@@ -90,13 +93,17 @@ Number system converter, memory calculator, programmer's models, pinouts, and a 
 
 Create a clean PDF for one student or a group. A report can hold several programs, each with its algorithm, flowchart, program list, results and snapshots.
 
+### Machine code files
+
+Open HEX and BIN files of up to 16 KB as programs you can run, step through and edit. You can also export a program as Intel HEX. Machine code does not keep label names or comments, so MicroTwin creates new labels.
+
 ### Also included
 
 - Explanations of each instruction in plain English
 - Fixes for code written for the other CPU
 - Clean-up of code pasted from a PDF
 - Warnings for common mistakes, such as a `PUSH` without a `POP`
-- Share links, saved programs and Intel HEX export
+- Share links and saved programs
 - Optional accounts that keep your progress on every device
 - Dark theme and large text for projectors
 
@@ -109,21 +116,35 @@ Create a clean PDF for one student or a group. A report can hold several program
 | F9 | Step back |
 | F4 | Run to cursor |
 | F7 | Add or remove a breakpoint |
+| Ctrl+F | Find and replace |
 | Ctrl+S | Save the program |
 | Ctrl+O | Open a program |
 | Ctrl+P | Create a lab report |
 
 ## Use it offline
 
-Signing in and syncing need internet. Share links can only be made on the website. All versions work without internet after the first visit or installation. You need internet only to sign in, sync or make a share link.
+MicroTwin works without internet after your first visit or installation. You need internet only to sign in, sync or make a share link. Share links can only be made on the website.
 
 ## Accuracy
 
-Choose **Help > Run self-test** to check both CPUs. It covers instructions, flags, T-states, stepping back, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values.
+MicroTwin's CPU code is tested with well-known instruction exercisers. They run each group of instructions with many different values and compare the results with real chips.
+
+| Test | CPU | Groups passed so far |
+|---|---|---|
+| ZEXDOC | Z80, documented behaviour | 48 of 67 |
+| ZEXALL | Z80, including undocumented flags | 48 of 67 |
+| 8085EXM | 8085, compared with real Intel chips | 20 of 25 |
+
+Every group run so far has passed. The remaining groups are much larger and take several hours. See the public results for the [Z80](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy.yml) and the [8085](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml).
+
+These tests check instruction results. They do not check timing, interrupts or devices.
+
+You can also choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values.
 
 Known limits:
 
-- Only documented instructions are supported.
+- The Z80 includes `IXH`, `IXL`, `IYH`, `IYL` and `SLL`, but not every undocumented instruction.
+- The 8085's undocumented instructions and flags are not included.
 - The 8255 supports simple input and output (mode 0).
 - WAIT, bus request and hold signals are not simulated.
 - Z80 interrupt mode 0 and 8085 INTR always use address 0038H.
@@ -137,6 +158,8 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 - **Accounts:** your email, course progress, saved programs and lab report details are stored in Firebase, where the project owner can access them. Report details may include the names and registration numbers of group members. You can delete your account at any time.
 - **Usage totals:** the website and Windows app count anonymous daily totals, such as visits, app opens, first installs and which tabs were used. They do not record who you are. You can turn this off under **Options**.
 
+Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privacy.html).
+
 ## Built with
 
 | Technology | Used for |
@@ -147,16 +170,17 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 | Firebase Authentication | Optional accounts |
 | Cloud Firestore | Syncing accounts, and anonymous usage totals |
 | GitHub Pages | Hosting the website |
-| GitHub Actions | Building the Windows installer and phone icons |
+| GitHub Actions | Building the Windows app and phone icons, and running the accuracy tests |
 
 ## Files
 
 | File | Contents |
 |---|---|
 | `index.html` | The simulator |
+| `undocumented.js` | Undocumented Z80 instructions and flags |
 | `extras.js` | Timeline, watch list, logic analyser, saved programs and share links |
 | `opening.js` | Opening animation and facts |
-| `accuracy.js` | Accuracy tests |
+| `accuracy.js` | Accuracy checks used by the self-test |
 | `report.js` | Lab reports and extra slow speed |
 | `assignment.js` | Terminal, pasted code clean-up, snapshots and reports with several programs |
 | `topics.js` | Number tools, memory calculator, models, pinouts and logic playground |
@@ -164,13 +188,17 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 | `account.js` | Optional accounts |
 | `layout.js` | Screen layout for computers |
 | `mobile.js` | Screen layout for phones and tablets |
+| `phone.js` | Simple phone controls and step-by-step lessons |
+| `editor-tools.js` | Find and replace, HEX and BIN files, and disassembly |
 | `windows.js` | Windows app sign-in and download popup |
 | `usage.js` | Anonymous usage totals |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and Home Screen icons |
 | `signin.html` | Browser sign-in for the Windows app |
+| `privacy.html` | Privacy policy |
 | `admin.html` | Usage figures for the project owner |
 | `desktop/`, `package.json` | The Windows app |
-| `.github/workflows/` | Automatic builds |
+| `tests/` | Runner for ZEXDOC, ZEXALL and the 8085 exerciser |
+| `.github/workflows/` | Automatic builds and accuracy tests |
 | `docs/` | Architecture, logo and screenshot |
 
 ## Contributing
@@ -180,9 +208,18 @@ Corrections, lessons, examples and translations are welcome.
 1. Make your change.
 2. If you edited a `.js` file, raise the version number in the script links at the end of `index.html`.
 3. Run **Help > Run self-test** on a computer and a phone, and check that everything passes.
-4. Send a pull request that explains what you changed.
+4. If you changed how a CPU works, run the accuracy tests in **Actions** too.
+5. Send a pull request that explains what you changed.
 
 Please contribute only work you wrote yourself or have permission to share.
+
+## Thanks
+
+- Frank Cringle wrote the original Z80 instruction exerciser.
+- Ian Bartholomew adapted it for the 8080 and 8085.
+- The people who ran it on real Intel 8085 chips and published their results.
+
+The test programs are downloaded when the tests run. They are not part of this repository.
 
 ## Author
 
