@@ -1,26 +1,44 @@
 <p align="center"><img src="docs/logo.svg" alt="MicroTwin" width="440"></p>
 
 <p align="center">
-Learn, write and run Z80 and 8085 assembly in your browser.<br>
+Learn, write and run Z80 and 8085 assembly on any computer or phone.<br>
 <b>See every step. Understand every byte.</b>
 </p>
 
-<p align="center"><a href="https://henrywambua254.github.io/microtwin/"><b>Open MicroTwin</b></a></p>
+<p align="center">
+<a href="https://henrywambua254.github.io/microtwin/"><b>Open MicroTwin</b></a>
+&nbsp;|&nbsp;
+<a href="https://github.com/Henrywambua254/microtwin/releases/latest"><b>Download for Windows</b></a>
+</p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
 <img src="https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white" alt="CSS">
 <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white" alt="Electron">
 <img src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white" alt="Firebase">
 <img src="https://img.shields.io/badge/GitHub_Pages-222222?logo=githubpages&logoColor=white" alt="GitHub Pages">
 <img src="https://img.shields.io/badge/Licence-MIT-3d7a3d" alt="MIT licence">
 </p>
 
+<p align="center"><img src="docs/screenshot.png" alt="MicroTwin running a Z80 program" width="820"></p>
+
 ## About
 
 MicroTwin is a free simulator, assembler, debugger and course for two classic microprocessors: the Zilog Z80 and the Intel 8085. Write a program, run it one instruction at a time, and see what happens to the registers, flags, memory and buses.
 
-It is made for students, including complete beginners. There is nothing to install, and you do not need an account.
+It is made for students, including complete beginners. It runs in your browser, and you do not need an account.
+
+## Get MicroTwin
+
+| Where | How |
+|---|---|
+| **Any browser** | [Open the website](https://henrywambua254.github.io/microtwin/) |
+| **Windows 10 and 11, 64-bit** | [Download the installer](https://github.com/Henrywambua254/microtwin/releases/latest) |
+| **Android** | Open the website in Chrome, then choose **Add to Home Screen** |
+| **iPhone and iPad** | Open the website, tap **Share**, then **Add to Home Screen** |
+
+The Windows installer is not digitally signed, so Windows may show a warning. Download it only from this repository.
 
 ## Start here
 
@@ -28,11 +46,9 @@ It is made for students, including complete beginners. There is nothing to insta
 
 **Know the basics?**
 
-1. [Open MicroTwin](https://henrywambua254.github.io/microtwin/) and choose **Z80** or **8085**.
+1. Choose **Z80** or **8085**.
 2. Pick a program from **Examples**.
 3. Press **Step** and read what changed.
-
-<p align="center"><img src="docs/screenshot.png" alt="MicroTwin running a Z80 program" width="820"></p>
 
 | Z80 | 8085 | Machine code |
 |---|---|---|
@@ -79,7 +95,9 @@ Create a clean PDF for one student or a group. A report can hold several program
 - Explanations of each instruction in plain English
 - Fixes for code written for the other CPU
 - Clean-up of code pasted from a PDF
+- Warnings for common mistakes, such as a `PUSH` without a `POP`
 - Share links, saved programs and Intel HEX export
+- Optional accounts that keep your progress on every device
 - Dark theme and large text for projectors
 
 ## Keyboard
@@ -97,7 +115,11 @@ Create a clean PDF for one student or a group. A report can hold several program
 
 ## Use it offline
 
-[Download the ZIP](https://github.com/henrywambua254/microtwin/archive/refs/heads/main.zip), extract it, and open `index.html`. Keep all the files in the same folder. Accounts and share links need the website.
+- **Windows app:** works without internet once installed.
+- **Website and Home Screen:** work offline after your first visit, in most browsers.
+- **ZIP file:** [download it](https://github.com/Henrywambua254/microtwin/archive/refs/heads/main.zip), extract it, and open `index.html`. Keep all the files together.
+
+Signing in and syncing need internet. Share links can only be made on the website.
 
 ## Accuracy
 
@@ -111,23 +133,25 @@ Known limits:
 - Z80 interrupt mode 0 and 8085 INTR always use address 0038H.
 - Signal diagrams are simplified for teaching.
 
-Found a wrong result? Please [open an issue](https://github.com/henrywambua254/microtwin/issues) with your program, the result you got and the result you expected.
+Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/microtwin/issues) with your program, the result you got and the result you expected.
 
 ## Privacy
 
-- **Guests:** your work stays in your browser. On a shared computer, clear your report details and remove saved programs when you finish.
+- **Guests:** your work stays on your device. On a shared computer, clear your report details and remove saved programs when you finish.
 - **Accounts:** your email, course progress, saved programs and lab report details are stored in Firebase, where the project owner can access them. Report details may include the names and registration numbers of group members. You can delete your account at any time.
-- **Usage totals:** MicroTwin counts anonymous daily totals, such as visits and which tabs were used. It does not record who visited. You can turn this off under **Options**.
+- **Usage totals:** the website and Windows app count anonymous daily totals, such as visits, app opens, first installs and which tabs were used. They do not record who you are. You can turn this off under **Options**.
 
 ## Built with
 
 | Technology | Used for |
 |---|---|
-| HTML, CSS and JavaScript | The whole application, with no framework or build step |
+| HTML, CSS and JavaScript | The whole application, with no framework |
 | SVG and Canvas | Diagrams, animation and snapshot images |
+| Electron | The Windows app |
 | Firebase Authentication | Optional accounts |
 | Cloud Firestore | Syncing accounts, and anonymous usage totals |
-| GitHub Pages | Hosting |
+| GitHub Pages | Hosting the website |
+| GitHub Actions | Building the Windows installer and phone icons |
 
 ## Files
 
@@ -142,10 +166,16 @@ Found a wrong result? Please [open an issue](https://github.com/henrywambua254/m
 | `topics.js` | Number tools, memory calculator, models, pinouts and logic playground |
 | `course.js` | Programming and theory courses |
 | `account.js` | Optional accounts |
-| `layout.js` | Screen layout |
+| `layout.js` | Screen layout for computers |
+| `mobile.js` | Screen layout for phones and tablets |
+| `windows.js` | Windows app sign-in and download popup |
 | `usage.js` | Anonymous usage totals |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and Home Screen icons |
+| `signin.html` | Browser sign-in for the Windows app |
 | `admin.html` | Usage figures for the project owner |
-| `docs/` | Architecture and logo |
+| `desktop/`, `package.json` | The Windows app |
+| `.github/workflows/` | Automatic builds |
+| `docs/` | Architecture, logo and screenshot |
 
 ## Contributing
 
@@ -153,14 +183,14 @@ Corrections, lessons, examples and translations are welcome.
 
 1. Make your change.
 2. If you edited a `.js` file, raise the version number in the script links at the end of `index.html`.
-3. Run **Help > Run self-test** and check that everything passes.
+3. Run **Help > Run self-test** on a computer and a phone, and check that everything passes.
 4. Send a pull request that explains what you changed.
 
 Please contribute only work you wrote yourself or have permission to share.
 
 ## Author
 
-Created by **Henry Wambua** ([@henrywambua254](https://github.com/henrywambua254)).
+Created by **Henry Wambua** ([@Henrywambua254](https://github.com/Henrywambua254)).
 
 ## Licence
 
