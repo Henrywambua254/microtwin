@@ -35,7 +35,7 @@ css.textContent=`
 document.head.append(css);
 
 /* Short program format: lines split by |, comments after ; */
-const S=t=>t.split('|').map(l=>{const[b,c]=cutComment(l),m=b.match(/^([A-Za-z]\w*):(.*)$/),lab=m?m[1]+':':'',ins=(m?m[2]:b).trim();return(lab.padEnd(8)+(c?ins.padEnd(16)+'; '+c:ins)).trimEnd()}).join('\n');
+const S=t=>t.split('|').map(l=>{const[b,c]=cutComment(l),m=b.match(/^([A-Za-z]\w*):(.*)$/),lab=m?m[1]+':':'',ins=(m?m[2]:b).trim();if(c&&!lab&&!ins)return' '.repeat(8)+'; '+c;return(lab.padEnd(8)+(c?ins.padEnd(16)+'; '+c:ins)).trimEnd()}).join('\n');
 function to8085(z){
   let t=translate(z,'z80');
   for(const m of z.matchAll(/^([A-Za-z]\w*):/gm))t=t.replace(new RegExp('\\b'+m[1].toUpperCase()+'\\b','g'),m[1]);
