@@ -42,6 +42,7 @@ ipcMain.handle('save-pdf',async(e,title)=>{
 
 /* ===== Sign in with the normal browser ===== */
 const http=require('http'),crypto=require('crypto');
+require('./update');
 const SIGNIN='https://henrywambua254.github.io/microtwin/signin.html';
 const DONE=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MicroTwin</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#d7e6cc;color:#1a1a1a;font:17px/1.5 "Segoe UI",Tahoma,sans-serif;text-align:center}h1{font-size:26px;font-weight:600;margin:0 0 6px}</style></head><body><main><h1>MicroTwin</h1><p id="m">Finishing...</p></main><script>
 const p=new URLSearchParams(location.hash.slice(1)),m=document.getElementById('m');history.replaceState(null,'','/callback');
