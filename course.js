@@ -307,6 +307,7 @@ const THEORY=[
 ];
 
 /* ===================== STATE ===================== */
+if(window.addLessons)window.addLessons(PROG,THEORY);
 const TRACK={prog:{n:'Programming',u:PROG},theory:{n:'Theory',u:THEORY}};
 const FLAT={};
 for(const t in TRACK){
