@@ -52,7 +52,11 @@ It is made for students, including complete beginners. It runs in your browser, 
 
 The Windows installer is not digitally signed, so Windows may show a warning. Download it only from this repository.
 
+### Updates
+
 New features reach the website first and the Windows app in its next version.
+
+The Windows app checks for a new version each time it opens. When there is one, choose **Update now** or **Remind me later**. Your programs are kept. Versions before 1.3.0 cannot update themselves, so install the latest version once by hand.
 
 ## Start here
 
@@ -61,7 +65,7 @@ New features reach the website first and the Windows app in its next version.
 **Know the basics?**
 
 1. Choose **Z80** or **8085**.
-2. Pick a program from **Examples**.
+2. Pick a program from **Examples**. A short guide tells you what to do and what to watch for.
 3. Press **Step** and read what changed.
 
 | Z80 | 8085 | Machine code |
@@ -78,9 +82,10 @@ The names differ, but the machine code is the same.
 | Area | What you can do |
 |---|---|
 | **Code** | Assemble as you type, step forwards and back, drag the timeline, set breakpoints, watch values, and find and replace text |
+| **Predict mode** | Work out A, carry and zero before each result appears, then see why you were right or wrong |
 | **Disassembly** | See memory as instructions, with the meaning of every byte |
 | **Inside CPU** | Follow bytes along the buses, see carries bit by bit, and view flowcharts and signals |
-| **Lab** | Connect devices, set up an 8255, send interrupts and change the memory map |
+| **Lab** | Connect devices, set up an 8255 or an 8253, send interrupts and change the memory map |
 | **Learn** | Follow the course, use the tools, practise, and solve challenges that are marked for you |
 | **Compare** | Run both CPUs side by side, translate between them, and see BASIC become machine code |
 
@@ -97,11 +102,18 @@ Programming lessons have a short explanation, questions, and usually a program t
 
 The tutorial has seven short chapters, from running your first program to making a lab report. You can do them in any order.
 
-There are 21 example programs for each CPU. They cover loops, arithmetic, the stack, tables, ports, delays and sorting.
+There are 30 example programs for each CPU. They cover loops, arithmetic, the stack, tables, ports, delays, sorting, interrupts and real devices. Examples that use Lab devices set them up for you.
 
 ### Lab devices
 
-LEDs, switches, 7-segment display, keypad, LCD, traffic lights, stepper motor, and a terminal with its own keyboard and screen.
+| Kind | Devices |
+|---|---|
+| **Input** | Switches, keypad, input terminal, one-shot input, and an ADC with a voltage slider |
+| **Output** | LEDs, 7-segment display, 4-digit display, LCD, traffic lights, stepper motor, and a DAC with a scope |
+| **Both** | I/O terminal with its own keyboard and screen |
+| **Support chips** | 8255 for input and output, and an 8253 timer with three counters |
+
+The ADC and the 8253 can also send interrupts. MicroTwin warns you when two devices share a port.
 
 On a computer, you can drag and resize the devices and panels. The layout returns to normal the next time you open MicroTwin.
 
@@ -115,14 +127,18 @@ Create a clean PDF for one student or a group. A report can hold several program
 
 ### Machine code files
 
-Open HEX and BIN files of up to 16 KB as programs you can run, step through and edit. You can also export a program as Intel HEX. Machine code does not keep label names or comments, so MicroTwin creates new labels.
+Open HEX and BIN files of up to 16 KB as programs you can run, step through and edit. Machine code does not keep label names or comments, so MicroTwin creates new labels.
+
+You can export a program as Intel HEX, as a binary file, or as a listing that shows every address and byte.
 
 ### Also included
 
 - Explanations of each instruction in plain English
+- Error messages that take you to the line, with a fix for many common mistakes
 - Fixes for code written for the other CPU
 - Clean-up of code pasted from a PDF
 - Warnings for common mistakes, such as a `PUSH` without a `POP`
+- Undo when a program is replaced or a device is removed
 - Share links and saved programs
 - Optional accounts that keep your progress on every device
 - 200 fun facts about the Z80, the 8085 and the machines that used them
@@ -135,6 +151,7 @@ Open HEX and BIN files of up to 16 KB as programs you can run, step through and 
 | F8 | Run or pause |
 | F10 | Step |
 | F9 | Step back |
+| F6 | Step over a subroutine |
 | F4 | Run to cursor |
 | F7 | Add or remove a breakpoint |
 | Ctrl+F | Find and replace |
@@ -144,7 +161,7 @@ Open HEX and BIN files of up to 16 KB as programs you can run, step through and 
 
 ## Use it offline
 
-MicroTwin works without internet after your first visit or installation. You need internet only to sign in, sync or make a share link. Share links can only be made on the website.
+MicroTwin works without internet after your first visit or installation. You need internet only to sign in, sync, update or make a share link. Share links can only be made on the website.
 
 ## Accuracy
 
@@ -158,17 +175,19 @@ It is tested with well-known instruction exercisers. They run each group of inst
 | **ZEXALL** | Z80, including undocumented flags | 66 of 67, last one still running | 5,438,008,147 |
 | **8085EXM** | 8085, compared with real Intel chips | **25 of 25** | 2,919,051,329 |
 
-No finished group has given a wrong answer. The last ZEXALL group ran out of time and is being completed. See the public results for the [Z80](https://github.com/Henrywambua254/microtwin/actions/runs/51429391548) and the [8085](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml).
+No finished group has given a wrong answer. The last ZEXALL group ran out of time and is [being completed now](https://github.com/Henrywambua254/microtwin/actions/runs/51525494155). See the public results for the [Z80](https://github.com/Henrywambua254/microtwin/actions/runs/51429391548) and the [8085](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml).
 
 These tests check instruction results. They do not check timing, interrupts or devices.
 
-You can also choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values.
+You can also choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, Lab devices, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values. All six modes of the 8253 are compared with a second model that counts one clock at a time.
 
 Known limits:
 
 - The Z80 includes `IXH`, `IXL`, `IYH`, `IYL` and `SLL`, but not every undocumented instruction.
 - The 8085's undocumented instructions and flags are not included.
 - The 8255 supports simple input and output (mode 0).
+- The 8253 does not include the read-back command, which only the 8254 has.
+- The ADC is a simple teaching version. Every conversion takes 400 T-states.
 - WAIT, bus request and hold signals are not simulated.
 - Z80 interrupt mode 0 and 8085 INTR always use address 0038H.
 - Signal diagrams are simplified for teaching.
@@ -180,6 +199,7 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 - **Guests:** your work stays on your device. On a shared computer, clear your report details and remove saved programs when you finish.
 - **Accounts:** your email, course progress, saved programs, lab report details and which fun facts you have seen are stored in Firebase, where the project owner can access them. Report details may include the names and registration numbers of group members. You can delete your account at any time.
 - **Usage totals:** the website and Windows app count anonymous daily totals, such as visits, app opens, first installs and which tabs were used. They do not record who you are. You can turn this off under **Options**.
+- **Updates:** the Windows app contacts GitHub to look for a new version. It does not send your programs or account details.
 
 Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privacy.html).
 
@@ -188,11 +208,12 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | Technology | Used for |
 |---|---|
 | HTML, CSS and JavaScript | The whole application, with no framework |
-| SVG and Canvas | Diagrams, animation and snapshot images |
+| SVG and Canvas | Diagrams, animation, the scope and snapshot images |
 | Progressive web app | Offline use and installing on phones |
 | Firebase Authentication | Optional accounts |
 | Cloud Firestore | Syncing accounts, and anonymous usage totals |
 | Electron and electron-builder | The Windows app and its installer |
+| electron-updater | Automatic updates for the Windows app |
 | Node.js | Running the accuracy tests and building the apps |
 | sharp | Making the app icons |
 | GitHub Actions | Automatic builds and accuracy tests |
@@ -205,7 +226,7 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | `index.html` | The simulator |
 | `undocumented.js` | Undocumented Z80 instructions and flags |
 | `extras.js` | Timeline, watch list, logic analyser, saved programs and share links |
-| `opening.js` | Opening animation and the first fun facts |
+| `opening.js` | The first fun facts and the animation setting |
 | `facts.js` | More fun facts, shown once each before any repeat |
 | `accuracy.js` | Accuracy checks used by the self-test |
 | `report.js` | Lab reports and extra slow speed |
@@ -221,11 +242,17 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | `editor-tools.js` | Find and replace, HEX and BIN files, and disassembly |
 | `arrange.js` | Moving and resizing panels |
 | `guide.js` | Tutorial chapters and more examples |
+| `polish.js` | Exports, undo, error links and port warnings |
+| `practice.js` | Predict mode, Lab examples and a guide for every example |
+| `peripherals.js` | DAC and scope, ADC, 4-digit display and 8253 timer |
+| `start.js` | The opening screen |
+| `update.js` | Update messages |
+| `store.json` | The version now in Microsoft Store, once it is approved |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and Home Screen icons |
 | `signin.html` | Browser sign-in for the Windows app |
 | `privacy.html` | Privacy policy |
 | `admin.html` | Usage figures for the project owner |
-| `desktop/`, `package.json` | The Windows app |
+| `desktop/`, `package.json` | The Windows app and its updater |
 | `tests/` | Runner for ZEXDOC, ZEXALL and the 8085 exerciser |
 | `.github/workflows/` | Automatic builds and accuracy tests |
 | `docs/` | Architecture, logo and screenshot |
