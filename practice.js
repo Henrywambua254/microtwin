@@ -471,7 +471,7 @@ function ownDevices(){
   if(app.ws==='lab'){buildLab();drawLab()}
   render();status('Your own Lab devices are back.');
 }
-
+window.GUIDES={INFO,G,known,sign};
 /* ===== The popup ===== */
 function box(html){const d=$('#dlg');d.innerHTML=html;if(!d.open)d.showModal();return d}
 function guide(i){
