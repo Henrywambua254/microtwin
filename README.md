@@ -15,13 +15,25 @@ Learn, write and run Z80 and 8085 assembly on any computer or phone.<br>
 <img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
 <img src="https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white" alt="CSS">
 <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
-<img src="https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white" alt="Electron">
+<img src="https://img.shields.io/badge/SVG-FFB13B?logo=svg&logoColor=black" alt="SVG">
+<img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="Progressive web app">
 <img src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white" alt="Firebase">
+<br>
+<img src="https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white" alt="Electron">
+<img src="https://img.shields.io/badge/electron--builder-2B2E3A?logo=electronbuilder&logoColor=white" alt="electron-builder">
+<img src="https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/sharp-99CC00?logo=sharp&logoColor=black" alt="sharp">
+<img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
 <img src="https://img.shields.io/badge/GitHub_Pages-222222?logo=githubpages&logoColor=white" alt="GitHub Pages">
 <img src="https://img.shields.io/badge/Licence-MIT-3d7a3d" alt="MIT licence">
 </p>
 
 <p align="center"><img src="docs/screenshot.png" alt="MicroTwin running a Z80 program" width="820"></p>
+
+<p align="center">
+<b>More than 14 billion test instructions run, without one wrong answer.</b><br>
+<a href="#accuracy">See the accuracy results</a>
+</p>
 
 ## About
 
@@ -44,7 +56,7 @@ New features reach the website first and the Windows app in its next version.
 
 ## Start here
 
-**New to assembly?** Open **Learn** and begin with lesson 1. No experience is needed.
+**New to assembly?** Open **Help > Tutorial** for a quick start, then open **Learn** and begin with lesson 1. No experience is needed.
 
 **Know the basics?**
 
@@ -81,9 +93,17 @@ The names differ, but the machine code is the same.
 
 Programming lessons have a short explanation, questions, and usually a program to run and one to write. MicroTwin checks your program and gives hints. Every programming lesson works for both CPUs.
 
+### Tutorial and examples
+
+The tutorial has seven short chapters, from running your first program to making a lab report. You can do them in any order.
+
+There are 21 example programs for each CPU. They cover loops, arithmetic, the stack, tables, ports, delays and sorting.
+
 ### Lab devices
 
 LEDs, switches, 7-segment display, keypad, LCD, traffic lights, stepper motor, and a terminal with its own keyboard and screen.
+
+On a computer, you can drag and resize the devices and panels. The layout returns to normal the next time you open MicroTwin.
 
 ### Learning tools
 
@@ -105,6 +125,7 @@ Open HEX and BIN files of up to 16 KB as programs you can run, step through and 
 - Warnings for common mistakes, such as a `PUSH` without a `POP`
 - Share links and saved programs
 - Optional accounts that keep your progress on every device
+- 200 fun facts about the Z80, the 8085 and the machines that used them
 - Dark theme and large text for projectors
 
 ## Keyboard
@@ -127,15 +148,17 @@ MicroTwin works without internet after your first visit or installation. You nee
 
 ## Accuracy
 
-MicroTwin's CPU code is tested with well-known instruction exercisers. They run each group of instructions with many different values and compare the results with real chips.
+**MicroTwin's CPU code has run more than 14 billion test instructions without one wrong answer.**
 
-| Test | CPU | Groups passed so far |
-|---|---|---|
-| ZEXDOC | Z80, documented behaviour | 48 of 67 |
-| ZEXALL | Z80, including undocumented flags | 48 of 67 |
-| 8085EXM | 8085, compared with real Intel chips | 20 of 25 |
+It is tested with well-known instruction exercisers. They run each group of instructions with many different values and compare the results with real chips.
 
-Every group run so far has passed. The remaining groups are much larger and take several hours. See the public results for the [Z80](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy.yml) and the [8085](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml).
+| Test | CPU | Groups passed | Instructions run |
+|---|---|---|---|
+| **ZEXDOC** | Z80, documented behaviour | **67 of 67** | 5,764,172,052 |
+| **ZEXALL** | Z80, including undocumented flags | 66 of 67, last one still running | 5,438,008,147 |
+| **8085EXM** | 8085, compared with real Intel chips | **25 of 25** | 2,919,051,329 |
+
+No finished group has given a wrong answer. The last ZEXALL group ran out of time and is being completed. See the public results for the [Z80](https://github.com/Henrywambua254/microtwin/actions/runs/51429391548) and the [8085](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml).
 
 These tests check instruction results. They do not check timing, interrupts or devices.
 
@@ -155,7 +178,7 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 ## Privacy
 
 - **Guests:** your work stays on your device. On a shared computer, clear your report details and remove saved programs when you finish.
-- **Accounts:** your email, course progress, saved programs and lab report details are stored in Firebase, where the project owner can access them. Report details may include the names and registration numbers of group members. You can delete your account at any time.
+- **Accounts:** your email, course progress, saved programs, lab report details and which fun facts you have seen are stored in Firebase, where the project owner can access them. Report details may include the names and registration numbers of group members. You can delete your account at any time.
 - **Usage totals:** the website and Windows app count anonymous daily totals, such as visits, app opens, first installs and which tabs were used. They do not record who you are. You can turn this off under **Options**.
 
 Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privacy.html).
@@ -166,11 +189,14 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 |---|---|
 | HTML, CSS and JavaScript | The whole application, with no framework |
 | SVG and Canvas | Diagrams, animation and snapshot images |
-| Electron | The Windows app |
+| Progressive web app | Offline use and installing on phones |
 | Firebase Authentication | Optional accounts |
 | Cloud Firestore | Syncing accounts, and anonymous usage totals |
+| Electron and electron-builder | The Windows app and its installer |
+| Node.js | Running the accuracy tests and building the apps |
+| sharp | Making the app icons |
+| GitHub Actions | Automatic builds and accuracy tests |
 | GitHub Pages | Hosting the website |
-| GitHub Actions | Building the Windows app and phone icons, and running the accuracy tests |
 
 ## Files
 
@@ -179,7 +205,8 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | `index.html` | The simulator |
 | `undocumented.js` | Undocumented Z80 instructions and flags |
 | `extras.js` | Timeline, watch list, logic analyser, saved programs and share links |
-| `opening.js` | Opening animation and facts |
+| `opening.js` | Opening animation and the first fun facts |
+| `facts.js` | More fun facts, shown once each before any repeat |
 | `accuracy.js` | Accuracy checks used by the self-test |
 | `report.js` | Lab reports and extra slow speed |
 | `assignment.js` | Terminal, pasted code clean-up, snapshots and reports with several programs |
@@ -187,11 +214,13 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | `course.js` | Programming and theory courses |
 | `account.js` | Optional accounts |
 | `layout.js` | Screen layout for computers |
+| `usage.js` | Anonymous usage totals |
+| `windows.js` | Windows app sign-in and download popup |
 | `mobile.js` | Screen layout for phones and tablets |
 | `phone.js` | Simple phone controls and step-by-step lessons |
 | `editor-tools.js` | Find and replace, HEX and BIN files, and disassembly |
-| `windows.js` | Windows app sign-in and download popup |
-| `usage.js` | Anonymous usage totals |
+| `arrange.js` | Moving and resizing panels |
+| `guide.js` | Tutorial chapters and more examples |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and Home Screen icons |
 | `signin.html` | Browser sign-in for the Windows app |
 | `privacy.html` | Privacy policy |
@@ -206,7 +235,7 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 Corrections, lessons, examples and translations are welcome.
 
 1. Make your change.
-2. If you edited a `.js` file, raise the version number in the script links at the end of `index.html`.
+2. If you edited a script listed at the end of `index.html`, raise the version number in all of those links.
 3. Run **Help > Run self-test** on a computer and a phone, and check that everything passes.
 4. If you changed how a CPU works, run the accuracy tests in **Actions** too.
 5. Send a pull request that explains what you changed.
