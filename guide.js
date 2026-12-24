@@ -382,19 +382,25 @@ function target(T){
 }
 function place(){
   if(tour<0)return;
-  const e=$('.lit'),w=card.offsetWidth,h=card.offsetHeight,W=innerWidth,H=innerHeight;
-  const fit=(v,most)=>Math.max(8,Math.min(most,v));
+  const e=$('.lit'),w=card.offsetWidth,h=card.offsetHeight,W=innerWidth,H=innerHeight,gap=14;
+  const fit=(v,most)=>Math.max(8,Math.min(Math.max(8,most),v));
+  const box=q=>{const r=q.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom}};
+  const cover=(x,y,b)=>Math.max(0,Math.min(x+w,b.r)-Math.max(x,b.l))*Math.max(0,Math.min(y+h,b.b)-Math.max(y,b.t));
   let x=(W-w)/2,y=(H-h)/2;
-  if(e){
+  if(e&&phone()){
     const r=e.getBoundingClientRect();
-    if(phone())y=r.top+Math.min(r.height,H)/2<H/2?H-h-150:64;
-    else{
-      const side=fit(r.top,H-h-8),level=fit(r.left,W-w-8);
-      if(r.right+14+w<=W-8){x=r.right+14;y=side}
-      else if(r.left-14-w>=8){x=r.left-14-w;y=side}
-      else if(r.bottom+12+h<=H-8){x=level;y=r.bottom+12}
-      else if(r.top-12-h>=8){x=level;y=r.top-12-h}
-      else{x=r.right-w-20;y=r.bottom-h-20}
+    y=r.top+Math.min(r.height,H)/2<H/2?H-h-150:64;
+  }else if(e){
+    const t=box(e),keep=['#menubar','#tools','#tabs','#ptabs'].map(q=>$(q)).filter(k=>k&&k!==e&&k.getClientRects().length).map(box);
+    const under=Math.max(t.b,...keep.filter(k=>k.b<H/2).map(k=>k.b))+gap;
+    const spots=[[t.r+gap,t.t],[t.l-gap-w,t.t],[t.l,t.b+gap],[t.l,t.t-gap-h],[t.l,under],[W-w-12,under],[W-w-12,H-h-44],[12,H-h-44],[t.r-w-20,t.b-h-20]];
+    let best=Infinity;
+    /* Choose the nearest place that hides neither the target nor the menus and tabs */
+    for(const[p,q]of spots){
+      const a=fit(p,W-w-8),b=fit(q,H-h-8);
+      const far=Math.hypot(a+w/2-(t.l+t.r)/2,b+h/2-(t.t+t.b)/2);
+      const score=cover(a,b,t)*10+keep.reduce((n,k)=>n+cover(a,b,k)*4,0)+far;
+      if(score<best){best=score;x=a;y=b}
     }
   }
   Object.assign(card.style,{left:fit(x,W-w-8)+'px',top:fit(y,H-h-8)+'px',right:'auto',bottom:'auto'});
