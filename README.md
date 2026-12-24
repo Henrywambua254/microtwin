@@ -12,27 +12,17 @@ Learn, write and run Z80 and 8085 assembly on any computer or phone.<br>
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
-<img src="https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white" alt="CSS">
-<img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
-<img src="https://img.shields.io/badge/SVG-FFB13B?logo=svg&logoColor=black" alt="SVG">
-<img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="Progressive web app">
-<img src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white" alt="Firebase">
-<br>
-<img src="https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white" alt="Electron">
-<img src="https://img.shields.io/badge/electron--builder-2B2E3A?logo=electronbuilder&logoColor=white" alt="electron-builder">
-<img src="https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js">
-<img src="https://img.shields.io/badge/sharp-99CC00?logo=sharp&logoColor=black" alt="sharp">
-<img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
-<img src="https://img.shields.io/badge/GitHub_Pages-222222?logo=githubpages&logoColor=white" alt="GitHub Pages">
-<img src="https://img.shields.io/badge/Licence-MIT-3d7a3d" alt="MIT licence">
+<a href="#accuracy"><img src="https://img.shields.io/badge/ZEXDOC-67%2F67_passed-2f6b3c" alt="ZEXDOC: 67 of 67 passed"></a>
+<a href="#accuracy"><img src="https://img.shields.io/badge/ZEXALL-67%2F67_passed-2f6b3c" alt="ZEXALL: 67 of 67 passed"></a>
+<a href="#accuracy"><img src="https://img.shields.io/badge/8085EXM-25%2F25_passed-2f6b3c" alt="8085EXM: 25 of 25 passed"></a>
 </p>
 
 <p align="center"><img src="docs/screenshot.png" alt="MicroTwin running a Z80 program" width="820"></p>
 
 <p align="center">
-<b>More than 14 billion test instructions run, without one wrong answer.</b><br>
-<a href="#accuracy">See the accuracy results</a>
+<b>159 of 159 accuracy test groups passed.</b><br>
+More than 14 billion instructions, on both processors, without one wrong answer.<br>
+<a href="#accuracy">See the results</a>
 </p>
 
 ## About
@@ -56,7 +46,7 @@ The Windows installer is not digitally signed, so Windows may show a warning. Do
 
 New features reach the website first and the Windows app in its next version.
 
-The Windows app checks for a new version each time it opens. When there is one, choose **Update now** or **Remind me later**. Your programs are kept. Versions before 1.3.0 cannot update themselves, so install the latest version once by hand.
+The Windows app checks for a new version each time it opens. When there is one, choose **Update now** or **Remind me later**. Your programs are kept. Version 1.2.4 and earlier cannot update themselves, so install the latest version once by hand.
 
 ## Start here
 
@@ -76,6 +66,44 @@ The Windows app checks for a new version each time it opens. When there is one, 
 | `HALT` | `HLT` | `76` |
 
 The names differ, but the machine code is the same.
+
+## Accuracy
+
+**MicroTwin passes every group of ZEXDOC, ZEXALL and 8085EXM.**
+
+A simulator is only useful if its answers are right. These instruction exercisers are the hard way to find out. They run each group of instructions with a huge number of different values, then compare the outcome with results from real chips. One wrong bit anywhere in a group makes that group fail.
+
+| Test | What it checks | Groups passed | Instructions run |
+|---|---|---|---|
+| **ZEXDOC** | Z80, documented behaviour | **67 of 67** | 5,764,172,052 |
+| **ZEXALL** | Z80, including undocumented flags | **67 of 67** | More than 5.4 billion |
+| **8085EXM** | 8085, compared with real Intel chips | **25 of 25** | 2,919,051,329 |
+| **Total** | Both processors | **159 of 159** | **More than 14 billion** |
+
+ZEXALL is the strictest of the three, because it also checks the flag bits that Zilog never documented. Its largest group ran 2,461,064,641 instructions by itself and took almost five hours. It passed.
+
+**Check it yourself.** The tests run in public on GitHub:
+
+- [Z80: ZEXDOC and ZEXALL](https://github.com/Henrywambua254/microtwin/actions/runs/51429391548)
+- [Z80: the largest ZEXALL group](https://github.com/Henrywambua254/microtwin/actions/runs/51525494155), which needed more time than the first run allowed
+- [8085: 8085EXM](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml)
+
+These tests check instruction results. They do not check timing, interrupts or devices.
+
+For those, choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, Lab devices, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values. All six modes of the 8253 are compared with a second model that counts one clock at a time.
+
+### Known limits
+
+- The Z80 includes `IXH`, `IXL`, `IYH`, `IYL` and `SLL`, but not every undocumented instruction.
+- The 8085's undocumented instructions and flags are not included.
+- The 8255 supports simple input and output (mode 0).
+- The 8253 does not include the read-back command, which only the 8254 has.
+- The ADC is a simple teaching version. Every conversion takes 400 T-states.
+- WAIT, bus request and hold signals are not simulated.
+- Z80 interrupt mode 0 and 8085 INTR always use address 0038H.
+- Signal diagrams are simplified for teaching.
+
+Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/microtwin/issues) with your program, the result you got and the result you expected.
 
 ## Features
 
@@ -163,37 +191,6 @@ You can export a program as Intel HEX, as a binary file, or as a listing that sh
 
 MicroTwin works without internet after your first visit or installation. You need internet only to sign in, sync, update or make a share link. Share links can only be made on the website.
 
-## Accuracy
-
-**MicroTwin's CPU code has run more than 14 billion test instructions without one wrong answer.**
-
-It is tested with well-known instruction exercisers. They run each group of instructions with many different values and compare the results with real chips.
-
-| Test | CPU | Groups passed | Instructions run |
-|---|---|---|---|
-| **ZEXDOC** | Z80, documented behaviour | **67 of 67** | 5,764,172,052 |
-| **ZEXALL** | Z80, including undocumented flags | 66 of 67, last one still running | 5,438,008,147 |
-| **8085EXM** | 8085, compared with real Intel chips | **25 of 25** | 2,919,051,329 |
-
-No finished group has given a wrong answer. The last ZEXALL group ran out of time and is [being completed now](https://github.com/Henrywambua254/microtwin/actions/runs/51525494155). See the public results for the [Z80](https://github.com/Henrywambua254/microtwin/actions/runs/51429391548) and the [8085](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml).
-
-These tests check instruction results. They do not check timing, interrupts or devices.
-
-You can also choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, Lab devices, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values. All six modes of the 8253 are compared with a second model that counts one clock at a time.
-
-Known limits:
-
-- The Z80 includes `IXH`, `IXL`, `IYH`, `IYL` and `SLL`, but not every undocumented instruction.
-- The 8085's undocumented instructions and flags are not included.
-- The 8255 supports simple input and output (mode 0).
-- The 8253 does not include the read-back command, which only the 8254 has.
-- The ADC is a simple teaching version. Every conversion takes 400 T-states.
-- WAIT, bus request and hold signals are not simulated.
-- Z80 interrupt mode 0 and 8085 INTR always use address 0038H.
-- Signal diagrams are simplified for teaching.
-
-Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/microtwin/issues) with your program, the result you got and the result you expected.
-
 ## Privacy
 
 - **Guests:** your work stays on your device. On a shared computer, clear your report details and remove saved programs when you finish.
@@ -204,6 +201,22 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privacy.html).
 
 ## Built with
+
+<p>
+<img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
+<img src="https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white" alt="CSS">
+<img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/SVG-FFB13B?logo=svg&logoColor=black" alt="SVG">
+<img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="Progressive web app">
+<img src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white" alt="Firebase">
+<img src="https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white" alt="Electron">
+<img src="https://img.shields.io/badge/electron--builder-2B2E3A?logo=electronbuilder&logoColor=white" alt="electron-builder">
+<img src="https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/sharp-99CC00?logo=sharp&logoColor=black" alt="sharp">
+<img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
+<img src="https://img.shields.io/badge/GitHub_Pages-222222?logo=githubpages&logoColor=white" alt="GitHub Pages">
+<img src="https://img.shields.io/badge/Licence-MIT-3d7a3d" alt="MIT licence">
+</p>
 
 | Technology | Used for |
 |---|---|
