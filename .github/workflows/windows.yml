@@ -3,9 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version number, such as 1.0.0
+        description: Version number, such as 1.3.0
         required: true
-        default: 1.0.0
 permissions:
   contents: write
 jobs:
@@ -23,9 +22,20 @@ jobs:
         with:
           node-version: 24
       - name: Check the version number
-        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Use a number such as 1.0.0"; exit 1; }'
+        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Use a number such as 1.3.0"; exit 1; }'
       - run: npm install
       - run: npm pkg set version="$VERSION"
       - run: npm run dist
+      - name: Check the update files
+        run: |
+          test -f "dist/MicroTwin-Setup-$VERSION.exe"
+          test -f "dist/MicroTwin-Setup-$VERSION.exe.blockmap"
+          grep -q "version: $VERSION" dist/latest.yml
+          grep -q "MicroTwin-Setup-$VERSION.exe" dist/latest.yml
       - name: Publish
-        run: gh release create "v$VERSION" dist/MicroTwin-Setup-*.exe --title "MicroTwin $VERSION" --generate-notes --target "$GITHUB_SHA"
+        run: |
+          gh release create "v$VERSION" \
+            "dist/MicroTwin-Setup-$VERSION.exe" \
+            "dist/MicroTwin-Setup-$VERSION.exe.blockmap" \
+            dist/latest.yml \
+            --title "MicroTwin $VERSION" --generate-notes --target "$GITHUB_SHA"
