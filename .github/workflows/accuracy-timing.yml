@@ -1,0 +1,28 @@
+name: Timing and interrupt test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: timing
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FUSE: https://raw.githubusercontent.com/MoleskiCoder/EightBitNet/master/Z80/Z80.FuseTest/fuse-tests
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Download the FUSE tests
+        run: |
+          curl -fsSL --retry 3 -o tests.in "$FUSE/tests.in"
+          curl -fsSL --retry 3 -o tests.expected "$FUSE/tests.expected"
+      - name: Run the tests
+        run: node tests/timing.js tests.in tests.expected
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: timing-report
+          path: timing.md
