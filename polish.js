@@ -4,11 +4,16 @@
 const NL=String.fromCharCode(10),count=n=>Number(n).toLocaleString('en-GB');
 const phone=()=>document.body.classList.contains('ph');
 
+/* ===== A line with an error shows no machine code ===== */
+const clearBad=a=>{for(const L of a.lines)if(L.err)L.bytes=[];return a};
+const assembleP=assemble;
+assemble=function(...a){return clearBad(assembleP(...a))};
+
 /* ===== Warn only when a program writes over its instructions, not its data ===== */
 const codeBytes=a=>new Set(a.lines.flatMap(L=>L.ins&&L.bytes?L.bytes.map((b,k)=>L.addr+k):[]));
 const loadP=load;
 load=function(...a){const r=loadP(...a);if(app.asm)app.asm.used=codeBytes(app.asm);return r};
-if(app.asm)app.asm.used=codeBytes(app.asm);
+if(app.asm){clearBad(app.asm);app.asm.used=codeBytes(app.asm)}
 
 /* ===== Undo bar ===== */
 document.body.insertAdjacentHTML('beforeend','<div id="undobar" role="status" hidden><span></span><button type="button" data-act="undodo">Undo</button><button type="button" data-act="undohide" aria-label="Close">&times;</button></div>');
@@ -181,6 +186,9 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='F6'||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||$('#dlg').open)return;
   e.preventDefault();if(!e.repeat)ACT.over();
 });
+const runP=MENU.Run;
+MENU.Run=()=>{const a=runP(),x=a.find(r=>r&&r[0]==='Step over');if(x)x[1]='F6';return a};
+for(const b of $$('[data-act="over"]'))b.title='Run a subroutine as one step (F6)';
 
 const css=document.createElement('style');
 css.textContent=`
@@ -198,18 +206,24 @@ body.ph #undobar{bottom:calc(150px + env(safe-area-inset-bottom))}
 `;
 document.head.append(css);
 
-/* Draw again, so tabs added by other files show at once */
+/* Draw again, so changes made by this file show at once */
 if(app.ws==='lab'){buildLab();drawLab()}
-drawPane(true);render();
+drawGutter();drawPane(true);render();
 
 /* ===== Self-tests ===== */
 const selfTestP=selfTest;
 selfTest=function(){
   const out=selfTestP(),ok=(name,f)=>{let r=false;try{r=!!f()}catch(e){r=false}out.push([name,r])};
   const src=['        ORG 2000H','start:  NOP','list:   DB 01H,02H,03H,04H,05H'].join(NL);
-  for(const id of['z80','i8085'])ok(`${CHIPS[id].name}: data can be changed without a warning, instructions cannot`,()=>{
-    const s=codeBytes(assemble(src,id));return s.has(0x2000)&&!s.has(0x2001)&&s.size===1;
-  });
+  for(const id of['z80','i8085']){
+    ok(`${CHIPS[id].name}: data can be changed without a warning, instructions cannot`,()=>{
+      const s=codeBytes(assemble(src,id));return s.has(0x2000)&&!s.has(0x2001)&&s.size===1;
+    });
+    ok(`${CHIPS[id].name}: a line with an error shows no machine code`,()=>{
+      const op=id==='z80'?'LD A,':'MVI A,';
+      return['ZZZ','1FFH'].every(v=>{const a=assemble('        '+op+v,id);return a.errs.length===1&&a.lines.every(L=>!L.bytes.length)});
+    });
+  }
   ok('Export: listing and binary match the program',()=>{
     const a=assemble(src,'z80'),b=binary(a),t=listing(a,'z80');
     return b.lo===0x2000&&[...b.data].join()==='0,1,2,3,4,5'&&/2001\s+01 02 03 04/.test(t)&&/2005\s+05/.test(t)&&t.includes('6 bytes, 0 errors');
@@ -220,10 +234,11 @@ selfTest=function(){
     return t.slice(r[0],r[1])==='BAD LINE'&&lineRange(t,3)===null;
   });
   ok('Lab: devices that share a port are found',()=>{
-    const lcd=Object.keys(DEV).find(k=>DEV[k].n.startsWith('LCD')),d=[{t:lcd,p:0x20},{t:'led',p:0x21},{t:'led',p:0},{t:'console',p:0x10,q:0x11}];
+    const d=[{t:'lcd',p:0x20},{t:'leds',p:0x21},{t:'leds',p:0},{t:'console',p:0x10,q:0x11}];
     return sharing(d,0).length===1&&sharing(d,1).length===1&&sharing(d,2).length===0&&sharing(d,3).length===0;
   });
   ok('Disassembly tab is shown',()=>!!$('#ptabs [data-act="tab:dis"]'));
+  ok('Run menu shows F6 for Step over',()=>MENU.Run().some(r=>r&&r[0]==='Step over'&&r[1]==='F6'));
   return out;
 };
 }
