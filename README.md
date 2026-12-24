@@ -137,8 +137,8 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 
 | Track | Contents |
 |---|---|
-| **Programming** | 36 lessons in 9 units, from your first instruction to a final project |
-| **Theory** | 27 lessons in 6 units, from bits and logic gates to microcontrollers |
+| **Programming** | 43 lessons in 9 units, from your first instruction to a final project |
+| **Theory** | 35 lessons in 6 units, from bits and logic gates to microcontrollers |
 
 Programming lessons have a short explanation, questions, and usually a program to run and one to write. MicroTwin checks your program and gives hints. Every programming lesson works for both CPUs.
 
