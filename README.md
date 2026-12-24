@@ -82,19 +82,35 @@ A simulator is only useful if its answers are right. These instruction exerciser
 
 ZEXALL is the strictest of the three, because it also checks the flag bits that Zilog never documented. Its largest group ran 2,461,064,641 instructions by itself and took almost five hours. It passed.
 
-**Check it yourself.** The tests run in public on GitHub:
+### Timing and interrupts
+
+T-states matter when you work out a delay loop, so they are tested too.
+
+| Test | What it checks | Passed |
+|---|---|---|
+| **Z80 timing** | T-states in the FUSE emulator's test suite | **886 of 886** |
+| **8085 timing** | T-states of all 246 documented opcodes, with conditions true and false | **270 of 270** |
+| **Z80 interrupts** | NMI, INT modes 0 to 2, `EI`, `HALT` and `RETN` | **7 of 7** |
+| **8085 interrupts** | All five interrupts, priority, `SIM`, `RIM`, `EI` and `HLT` | **8 of 8** |
+
+FUSE has 1,356 tests. The 886 above are the ones that use instructions MicroTwin includes. The other 470 need undocumented instruction codes, so they were not run.
+
+### Check it yourself
+
+The tests run in public on GitHub:
 
 - [Z80: ZEXDOC and ZEXALL](https://github.com/Henrywambua254/microtwin/actions/runs/51429391548)
 - [Z80: the largest ZEXALL group](https://github.com/Henrywambua254/microtwin/actions/runs/51525494155), which needed more time than the first run allowed
 - [8085: 8085EXM](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml)
+- [Timing and interrupts, both processors](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-timing.yml)
 
-These tests check instruction results. They do not check timing, interrupts or devices.
-
-For those, choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, Lab devices, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values. All six modes of the 8253 are compared with a second model that counts one clock at a time.
+You can also choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, Lab devices, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values. All six modes of the 8253 are compared with a second model that counts one clock at a time.
 
 ### Known limits
 
 - The Z80 includes `IXH`, `IXL`, `IYH`, `IYL` and `SLL`, but not every undocumented instruction.
+- After `INI`, `IND`, `OUTI`, `OUTD` and their repeating forms, the flags follow Zilog's manual. Real chips also change some flags that the manual calls unknown or unaffected. This accounts for 31 differences in the FUSE results.
+- After `SCF` and `CCF`, the unused bits 5 and 3 of F can differ from a real chip. This accounts for 2 more.
 - The 8085's undocumented instructions and flags are not included.
 - The 8255 supports simple input and output (mode 0).
 - The 8253 does not include the read-back command, which only the 8254 has.
