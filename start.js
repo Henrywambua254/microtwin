@@ -32,7 +32,7 @@ const page=()=>`<div class="os">
     <p class="os-by">by <a href="https://github.com/Henrywambua254" target="_blank" rel="noopener">Henry Wambua</a></p>
     <button type="button" class="os-start">Start</button>
   </div>
-  <p class="os-foot"><b>Did you know?</b> <span></span></p>
+  <div class="os-foot"><p><b>Did you know?</b> <span></span></p></div>
 </div>`;
 
 const shown=()=>{try{return localStorage.getItem(KEY)!=='off'}catch(e){return true}};
@@ -135,29 +135,39 @@ MENU.Options=()=>{
   return a;
 };
 
+/* ===== Layout =====
+   Henry's design. The top space keeps the main group at the height he chose:
+   its middle is 49.5% down a desktop screen and 45.3% down a phone screen. */
 const css=document.createElement('style');
 css.textContent=`
 #intro{padding:0;gap:0;overflow:auto}#intro:focus,#intro:focus-visible{outline:0}
 .os{--o-ink:#1a1a1a;--o-text:#46523f;--o-green:#2f6b3c;--o-button:#2f6b3c;--o-hover:#25562f;--o-press:#1c4324;--o-chip:#e9ebdc;
 flex:1 0 auto;width:100%;display:flex;flex-direction:column;text-align:center;color:var(--o-ink)}
 [data-theme="dark"] .os{--o-ink:#eef3ea;--o-text:#b9c6b4;--o-green:#93cf9d;--o-button:#37804a;--o-hover:#2b6539;--o-press:#22512e;--o-chip:#2c3a30}
-.os .os-main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px 12px}
-.os svg{display:block;width:min(540px,100%);height:auto}
+.os .os-main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding-bottom:16px;padding-top:max(16px,calc(49.5vh - 193.5px));padding-top:max(16px,calc(49.5dvh - 193.5px))}
+.os svg{display:block;width:min(490px,calc(100% - 40px));height:auto}
 .os svg path,.os svg .os-line{fill:none;stroke:var(--o-ink);stroke-width:2.5}
 .os svg .os-body{fill:var(--o-chip)}.os svg circle{fill:var(--o-ink)}
 .os svg text{font:600 27px Consolas,Menlo,monospace;fill:var(--o-ink);text-anchor:middle}
 .os #osByte rect{fill:var(--o-button)}.os #osByte text{font-size:16px;fill:#fff}
-.os h1{margin:24px 0 0;overflow:hidden;font-size:clamp(44px,6vw,68px);font-weight:600;line-height:1.2;letter-spacing:-1.5px}.os h1 span{display:block}
-.os p{margin:0}.os .os-what{margin-top:4px;font-size:19px;line-height:1.4}
-.os .os-by{margin-top:6px;font-size:15px;color:var(--o-text)}.os a{color:inherit;text-underline-offset:3px}
-#intro .os-start{visibility:hidden;width:156px;height:46px;margin-top:30px;padding:0;border:0;border-radius:4px;background:var(--o-button);color:#fff;font-size:17px;font-weight:600;cursor:pointer;transition:background-color .15s}
+.os h1{margin:21px 0 0;overflow:hidden;font-size:64px;font-weight:600;line-height:1.2;letter-spacing:-1.5px}.os h1 span{display:block}
+.os p{margin:0;line-height:1.4}.os .os-what{margin-top:2px;font-size:19px}
+.os .os-by{margin-top:11px;font-size:15px;color:var(--o-text)}.os a{color:inherit;text-underline-offset:3px}
+#intro .os-start{visibility:hidden;width:156px;height:46px;margin-top:26px;padding:0;border:0;border-radius:4px;background:var(--o-button);color:#fff;font-size:17px;font-weight:600;cursor:pointer;transition:background-color .15s}
 #intro .os-start:hover{background:var(--o-hover);color:#fff}#intro .os-start:active{background:var(--o-press)}
 #intro .os-start:focus-visible{outline:3px solid var(--o-ink);outline-offset:3px}
-.os .os-foot{width:100%;max-width:680px;min-height:3em;box-sizing:content-box;align-self:center;padding:14px 0 calc(24px + env(safe-area-inset-bottom));font-size:14px;line-height:1.5;color:var(--o-text)}
-.os .os-foot b{font-weight:600;color:var(--o-green)}
-@media(max-width:740px){.os .os-foot{box-sizing:border-box;padding-left:24px;padding-right:24px}}
-@media(max-width:600px){.os .os-what{font-size:17px}.os .os-foot{min-height:4.5em}}
-@media(max-height:560px){.os svg{width:min(300px,100%)}.os h1{margin-top:10px;font-size:40px}#intro .os-start{margin-top:16px}.os .os-main{padding-top:14px}}
+.os .os-foot{box-sizing:content-box;width:100%;min-height:2.8em;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--o-text);padding-bottom:max(12px,calc(7.4vh - 24px),calc(8px + env(safe-area-inset-bottom)))}
+.os .os-foot p{width:min(1030px,calc(100% - 48px))}.os .os-foot b{font-weight:600;color:var(--o-green)}
+@media(max-width:600px){
+.os .os-main{padding-top:max(16px,calc(45.3vh - 162px));padding-top:max(16px,calc(45.3dvh - 162px))}
+.os svg{width:min(350px,calc(100% - 40px))}.os h1{font-size:44px}
+.os .os-what{margin-top:10px;font-size:17px}.os .os-by{margin-top:10px}#intro .os-start{margin-top:27px}
+.os .os-foot{min-height:5.6em;font-size:14px;padding-bottom:max(12px,calc(8vh - 39px),calc(8px + env(safe-area-inset-bottom)))}
+.os .os-foot p{width:min(340px,calc(100% - 40px))}}
+@media(max-height:540px){
+.os .os-main{padding-top:10px;padding-bottom:8px}.os svg{width:min(300px,calc(100% - 40px))}.os h1{margin-top:10px;font-size:44px}
+.os .os-what{margin-top:2px}.os .os-by{margin-top:4px}#intro .os-start{margin-top:14px}
+.os .os-foot{min-height:2.8em;font-size:14px;padding-bottom:max(10px,env(safe-area-inset-bottom))}}
 `;
 document.head.append(css);
 
