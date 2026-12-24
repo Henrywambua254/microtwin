@@ -2,7 +2,8 @@
 /* Runs ZEXDOC, ZEXALL or the 8085 exerciser on MicroTwin's own CPU code.
    Copyright (c) 2026 Henry Wambua. MIT licence.
    Use: node tests/zex.js zexdoc.com quick|full
-        node tests/zex.js 8085exm.com quick|full */
+        node tests/zex.js 8085exm.com quick|full
+        node tests/zex.js zexall.com full 6      (one group, can continue later) */
 const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),crypto=require('crypto');
 const{Worker,isMainThread,parentPort,workerData}=require('worker_threads');
 const NL=String.fromCharCode(10);
@@ -31,7 +32,8 @@ function source(){
   if(end<0||start<0)throw new Error('The CPU code was not found in index.html');
   return [page.slice(start+8,end),extra].join(NL);
 }
-const engine=()=>new vm.Script([source(),';({CPU,CFG})'].join(NL),{filename:'microtwin-engine.js'}).runInThisContext();
+/* showIns only writes instruction names for the screen, so it is skipped to save time. */
+const engine=()=>new vm.Script([source(),"if(typeof showIns==='function')showIns=()=>'';",';({CPU,CFG})'].join(NL),{filename:'microtwin-engine.js'}).runInThisContext();
 
 function tableOf(com){
   for(let i=0;i<com.length-7;i++)
@@ -50,16 +52,21 @@ function listTests(com,table){
 }
 
 /* Runs one test group on a fresh CPU, with the CP/M print calls it needs. */
-function run(E,id,com,table,t,deadline,progress){
-  const c=new E.CPU(id,E.CFG());
+function run(E,w,t,progress){
+  const{id,com,table,deadline,stamp,keep}=w,c=new E.CPU(id,E.CFG());
   c.power('zero',0x100);
   c.hist={length:0,push(){return 0},pop(){},shift(){}}; /* no undo history needed */
-  const m=c.mem;
+  const m=c.mem,saved=`state-${t.i+1}.json`;
   m.set(com,0x100);
   m[5]=0xC9;m[6]=0x00;m[7]=0xF0;
   m[table]=t.address&255;m[table+1]=t.address>>8;m[table+2]=0;m[table+3]=0;
-  let out='',n=0;
-  const done=(state,note)=>({state,note,n});
+  let out='',n=0,first=0;
+  if(keep&&fs.existsSync(saved)){
+    const q=JSON.parse(fs.readFileSync(saved,'utf8'));
+    if(q.stamp!==stamp)throw new Error('The saved place belongs to different code');
+    c.s=q.s;m.set(Buffer.from(q.mem,'base64'));out=q.out;n=first=q.n;
+  }
+  const done=(state,note)=>({state,note,n,ran:n-first});
   for(;;){
     const s=c.s,pc=s.PC;
     if(pc===0)break;
@@ -73,7 +80,11 @@ function run(E,id,com,table,t,deadline,progress){
     }
     n++;
     if((n&0x3FFFFF)===0){
-      if(Date.now()>deadline)return done('TIME','Ran out of time');
+      if(Date.now()>deadline){
+        if(!keep)return done('TIME','Ran out of time');
+        fs.writeFileSync(saved,JSON.stringify({stamp,n,out,s:c.s,mem:Buffer.from(m).toString('base64')}));
+        return done('TIME','Saved its place, ready to continue');
+      }
       if((n&0xFFFFFFF)===0)progress(n);
     }
   }
@@ -92,30 +103,32 @@ function run(E,id,com,table,t,deadline,progress){
 }
 
 if(!isMainThread){
-  const E=engine(),{id,com,table,deadline}=workerData;
+  const E=engine();
   parentPort.on('message',t=>{
     let r;
-    try{r=run(E,id,com,table,t,deadline,n=>parentPort.postMessage({t,n}))}
-    catch(e){r={state:'STOPPED',note:String(e&&(e.m||e.message)||e),n:0}}
+    try{r=run(E,workerData,t,n=>parentPort.postMessage({t,n}))}
+    catch(e){r={state:'STOPPED',note:String(e&&(e.m||e.message)||e),n:0,ran:0}}
     parentPort.postMessage({t,r});
   });
 }else main();
 
 function main(){
-  const file=process.argv[2],mode=process.argv[3]==='full'?'full':'quick';
-  if(!file){console.error('Use: node tests/zex.js zexdoc.com quick|full');process.exit(1)}
+  const file=process.argv[2],mode=process.argv[3]==='full'?'full':'quick',only=Number(process.argv[4])||0;
+  if(!file){console.error('Use: node tests/zex.js zexdoc.com quick|full [group number]');process.exit(1)}
   const id=/8085/.test(path.basename(file))?'i8085':'z80';
   const com=new Uint8Array(fs.readFileSync(file)),table=tableOf(com),all=listTests(com,table);
-  const program=path.basename(file,path.extname(file)).toUpperCase();
+  const program=path.basename(file,path.extname(file)).toUpperCase(),codeHash=sha(source()),fileHash=sha(com);
   if(id==='i8085'&&all.length!==REAL_8085.length)throw new Error(`Expected ${REAL_8085.length} groups but found ${all.length}`);
-  const chosen=all.filter(t=>mode==='full'||t.cases<=4096),queue=[...chosen].sort((a,b)=>b.cases-a.cases);
+  const chosen=only?all.filter(t=>t.i+1===only):all.filter(t=>mode==='full'||t.cases<=4096);
+  const queue=[...chosen].sort((a,b)=>b.cases-a.cases),label=only?`group ${only}`:mode;
   const began=Date.now(),deadline=began+335*60000,results=[];
   const mins=()=>((Date.now()-began)/60000).toFixed(1);
   if(!chosen.length)throw new Error('No tests were found');
-  console.log(`${program}, ${mode}: running ${chosen.length} of ${all.length} test groups`);
+  console.log(`${program}, ${label}: running ${chosen.length} of ${all.length} test groups`);
+  const shared={id,com,table,deadline,stamp:codeHash+fileHash,keep:only>0};
   const workers=Math.min(os.cpus().length,queue.length);
   for(let k=0;k<workers;k++){
-    const w=new Worker(__filename,{workerData:{id,com,table,deadline}});
+    const w=new Worker(__filename,{workerData:shared});
     const next=()=>{const t=queue.shift();if(t)w.postMessage(t);else w.terminate()};
     w.on('error',e=>{console.error(e);process.exit(1)});
     w.on('message',({t,n,r})=>{
@@ -128,22 +141,25 @@ function main(){
   }
   function finish(){
     results.sort((a,b)=>a.t.i-b.t.i);
-    const pass=results.filter(x=>x.r.state==='PASS').length,steps=results.reduce((a,x)=>a+x.r.n,0);
-    const speed=Math.round(steps/((Date.now()-began)/1000));
+    const pass=results.filter(x=>x.r.state==='PASS').length,sum=k=>results.reduce((a,x)=>a+x.r[k],0);
+    const speed=Math.round(sum('ran')/((Date.now()-began)/1000));
+    const again=only>0&&results[0].r.state==='TIME';
+    const extra=only?` (group ${only} only, ${all.length} groups in total)`:mode==='quick'?` (quick run, ${all.length} groups in total)`:'';
     const report=[
-      `## ${program}: ${pass} of ${chosen.length} passed${mode==='quick'?` (quick run, ${all.length} groups in total)`:''}`,'',
-      `- Instructions run: ${steps.toLocaleString('en-GB')}`,
+      `## ${program}: ${pass} of ${chosen.length} passed${extra}`,'',
+      `- Instructions run: ${sum('n').toLocaleString('en-GB')}`,
       `- Speed: ${speed.toLocaleString('en-GB')} instructions a second`,
-      `- Time: ${mins()} minutes`,
+      `- Time for this run: ${mins()} minutes`,
       `- Commit: ${process.env.GITHUB_SHA||'local'}`,
-      `- CPU code SHA-256: \`${sha(source())}\``,
-      `- Test file SHA-256: \`${sha(com)}\``,'',
+      `- CPU code SHA-256: \`${codeHash}\``,
+      `- Test file SHA-256: \`${fileHash}\``,'',
       '| No. | Test group | Result | Detail |','|---|---|---|---|',
       ...results.map(({t,r})=>`| ${t.i+1} | \`${t.name}\` | ${r.state} | ${r.note} |`),''
     ].join(NL);
-    fs.writeFileSync(`${program.toLowerCase()}-${mode}.md`,report);
+    fs.writeFileSync(`${program.toLowerCase()}-${only?'group'+only:mode}.md`,report);
     if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report+NL);
+    if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,`again=${again}`+NL);
     console.log(`${program}: ${pass} of ${chosen.length} passed`);
-    process.exit(pass===chosen.length?0:1);
+    process.exit(pass===chosen.length||again?0:1);
   }
 }
