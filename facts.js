@@ -152,7 +152,7 @@ function join(a,b){
 }
 function choose(state,total,random){
   let{r,s,l}=tidy(state);
-  const all=Array.from({length:total},(_,i)=>i);let pool=all.filter(i=>!s.includes(i));
+  const all=Array.from({length:total},(_,i)=>i);const left=all.filter(i=>!s.includes(i));let pool=left.filter(i=>!l.includes(i));if(!pool.length)pool=left;
   if(!pool.length){r++;s=[];pool=all.filter(i=>!l.includes(i));if(!pool.length)pool=all}
   const i=pool[Math.floor(random()*pool.length)];
   return{i,state:{r,s:[...s,i],l:[...l.filter(x=>x!==i),i].slice(-REST)}};
