@@ -8,13 +8,36 @@ Learn, write and run Z80 and 8085 assembly on any computer or phone.<br>
 <p align="center">
 <a href="https://henrywambua254.github.io/microtwin/"><b>Open MicroTwin</b></a>
 &nbsp;|&nbsp;
-<a href="https://github.com/Henrywambua254/microtwin/releases/latest"><b>Download for Windows</b></a>
+<a href="https://apps.microsoft.com/detail/9P8P10MWD9F4"><b>Get it from Microsoft Store</b></a>
 </p>
 
 <p align="center">
 <a href="#accuracy"><img src="https://img.shields.io/badge/ZEXDOC-67%2F67_passed-2f6b3c" alt="ZEXDOC: 67 of 67 passed"></a>
 <a href="#accuracy"><img src="https://img.shields.io/badge/ZEXALL-67%2F67_passed-2f6b3c" alt="ZEXALL: 67 of 67 passed"></a>
 <a href="#accuracy"><img src="https://img.shields.io/badge/8085EXM-25%2F25_passed-2f6b3c" alt="8085EXM: 25 of 25 passed"></a>
+</p>
+
+<p align="center">
+<img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
+<img src="https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white" alt="CSS">
+<img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/SVG-FFB13B?logo=svg&logoColor=black" alt="SVG">
+<img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="Progressive web app">
+<img src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white" alt="Firebase">
+<img src="https://img.shields.io/badge/Google_sign--in-4285F4?logo=google&logoColor=white" alt="Google sign-in">
+<br>
+<img src="https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white" alt="Electron">
+<img src="https://img.shields.io/badge/electron--builder-2B2E3A?logo=electronbuilder&logoColor=white" alt="electron-builder">
+<img src="https://img.shields.io/badge/electron--updater-2B2E3A?logo=electronbuilder&logoColor=white" alt="electron-updater">
+<img src="https://img.shields.io/badge/Microsoft_Store-0078D4" alt="Microsoft Store">
+<img src="https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/npm-CB3837?logo=npm&logoColor=white" alt="npm">
+<img src="https://img.shields.io/badge/sharp-99CC00?logo=sharp&logoColor=black" alt="sharp">
+<br>
+<img src="https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white" alt="GitHub">
+<img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
+<img src="https://img.shields.io/badge/GitHub_Pages-222222?logo=githubpages&logoColor=white" alt="GitHub Pages">
+<img src="https://img.shields.io/badge/Licence-MIT-3d7a3d?logo=opensourceinitiative&logoColor=white" alt="MIT licence">
 </p>
 
 <p align="center"><img src="docs/screenshot.png" alt="MicroTwin running a Z80 program" width="820"></p>
@@ -29,24 +52,26 @@ More than 14 billion instructions, on both processors, without one wrong answer.
 
 MicroTwin is a free simulator, assembler, debugger and course for two classic microprocessors: the Zilog Z80 and the Intel 8085. Write a program, run it one instruction at a time, and see what happens to the registers, flags, memory and buses.
 
-It is made for students, including complete beginners. It runs in your browser, and you do not need an account.
+It is made for students, including complete beginners. Use it in your browser, on your phone or as a Windows app. You do not need an account.
 
 ## Get MicroTwin
 
 | Where | How |
 |---|---|
 | **Any browser** | [Open the website](https://henrywambua254.github.io/microtwin/) |
-| **Windows 10 and 11, 64-bit** | [Download the installer](https://github.com/Henrywambua254/microtwin/releases/latest) |
+| **Windows 10 and 11** | [Get it from Microsoft Store](https://apps.microsoft.com/detail/9P8P10MWD9F4) |
+| **Windows, without the Store** | [Download the 64-bit installer](https://github.com/Henrywambua254/microtwin/releases/latest) |
 | **Android** | Open the website in Chrome, then choose **Add to Home Screen** |
 | **iPhone and iPad** | Open the website, tap **Share**, then **Add to Home Screen** |
 
-The Windows installer is not digitally signed, so Windows may show a warning. Download it only from this repository.
+On Windows, Microsoft Store is the easiest choice. The installer from GitHub is not digitally signed, so Windows may show a warning. Download it only from this repository.
 
 ### Updates
 
-New features reach the website first and the Windows app in its next version.
+New features reach the website first, and the Windows app in its next version.
 
-The Windows app checks for a new version each time it opens. When there is one, choose **Update now** or **Remind me later**. Your programs are kept. Version 1.2.4 and earlier cannot update themselves, so install the latest version once by hand.
+- **From Microsoft Store:** the Store keeps MicroTwin up to date.
+- **From GitHub:** the app checks for a new version each time it opens. When there is one, choose **Update now** or **Remind me later**. Your programs are kept. Version 1.2.4 and earlier cannot update themselves, so install the latest version once by hand.
 
 ## Start here
 
@@ -142,6 +167,8 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 
 Programming lessons have a short explanation, questions, and usually a program to run and one to write. MicroTwin checks your program and gives hints. Every programming lesson works for both CPUs.
 
+The course also teaches you to plan a program, with an algorithm, a flowchart and a program list.
+
 ### Tutorial and examples
 
 The tutorial has seven short chapters, from running your first program to making a lab report. You can do them in any order.
@@ -218,34 +245,19 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 
 ## Built with
 
-<p>
-<img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
-<img src="https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white" alt="CSS">
-<img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
-<img src="https://img.shields.io/badge/SVG-FFB13B?logo=svg&logoColor=black" alt="SVG">
-<img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="Progressive web app">
-<img src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white" alt="Firebase">
-<img src="https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white" alt="Electron">
-<img src="https://img.shields.io/badge/electron--builder-2B2E3A?logo=electronbuilder&logoColor=white" alt="electron-builder">
-<img src="https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js">
-<img src="https://img.shields.io/badge/sharp-99CC00?logo=sharp&logoColor=black" alt="sharp">
-<img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
-<img src="https://img.shields.io/badge/GitHub_Pages-222222?logo=githubpages&logoColor=white" alt="GitHub Pages">
-<img src="https://img.shields.io/badge/Licence-MIT-3d7a3d" alt="MIT licence">
-</p>
-
 | Technology | Used for |
 |---|---|
 | HTML, CSS and JavaScript | The whole application, with no framework |
 | SVG and Canvas | Diagrams, animation, the scope and snapshot images |
 | Progressive web app | Offline use and installing on phones |
-| Firebase Authentication | Optional accounts |
+| Firebase Authentication | Optional accounts, with Google or email |
 | Cloud Firestore | Syncing accounts, and anonymous usage totals |
-| Electron and electron-builder | The Windows app and its installer |
-| electron-updater | Automatic updates for the Windows app |
-| Node.js | Running the accuracy tests and building the apps |
+| Electron and electron-builder | The Windows app and its installers |
+| electron-updater | Updates for the Windows app from GitHub |
+| Microsoft Store | Installing and updating the Windows app |
+| Node.js and npm | Running the accuracy tests and building the apps |
 | sharp | Making the app icons |
-| GitHub Actions | Automatic builds and accuracy tests |
+| GitHub and GitHub Actions | Source code, automatic builds and accuracy tests |
 | GitHub Pages | Hosting the website |
 
 ## Files
@@ -261,6 +273,7 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | `report.js` | Lab reports and extra slow speed |
 | `assignment.js` | Terminal, pasted code clean-up, snapshots and reports with several programs |
 | `topics.js` | Number tools, memory calculator, models, pinouts and logic playground |
+| `lessons.js` | More lessons, placed inside the course units |
 | `course.js` | Programming and theory courses |
 | `account.js` | Optional accounts |
 | `layout.js` | Screen layout for computers |
@@ -275,14 +288,14 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | `practice.js` | Predict mode, Lab examples and a guide for every example |
 | `peripherals.js` | DAC and scope, ADC, 4-digit display and 8253 timer |
 | `start.js` | The opening screen |
-| `update.js` | Update messages |
-| `store.json` | The version now in Microsoft Store, once it is approved |
+| `update.js` | Update checks and messages |
+| `store.json` | The newest version in Microsoft Store, for the update message |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and Home Screen icons |
 | `signin.html` | Browser sign-in for the Windows app |
 | `privacy.html` | Privacy policy |
 | `admin.html` | Usage figures for the project owner |
 | `desktop/`, `package.json` | The Windows app and its updater |
-| `tests/` | Runner for ZEXDOC, ZEXALL and the 8085 exerciser |
+| `tests/` | Runners for ZEXDOC, ZEXALL, 8085EXM, and the timing and interrupt tests |
 | `.github/workflows/` | Automatic builds and accuracy tests |
 | `docs/` | Architecture, logo and screenshot |
 
@@ -303,6 +316,7 @@ Please contribute only work you wrote yourself or have permission to share.
 - Frank Cringle wrote the original Z80 instruction exerciser.
 - Ian Bartholomew adapted it for the 8080 and 8085.
 - The people who ran it on real Intel 8085 chips and published their results.
+- The FUSE emulator project wrote the Z80 timing tests.
 
 The test programs are downloaded when the tests run. They are not part of this repository.
 
@@ -314,4 +328,4 @@ Created by **Henry Wambua** ([@Henrywambua254](https://github.com/Henrywambua254
 
 Released under the [MIT Licence](LICENSE).
 
-MicroTwin is an independent project. It is not connected with Zilog, Intel or OshonSoft. Product names belong to their owners.
+MicroTwin is an independent project. It is not connected with Zilog, Intel, Microsoft or OshonSoft. Product names belong to their owners.
