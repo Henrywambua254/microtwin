@@ -6,16 +6,17 @@ const on=()=>B.classList.contains('ph'),INFO=(window.GUIDES&&window.GUIDES.INFO)
 const css=document.createElement('style');
 css.textContent=`
 :root{color-scheme:light;--acc:#2f6b3c}
-[data-theme=dark]{color-scheme:dark;--acc:#a5d391}
+[data-theme=dark]{color-scheme:dark;scrollbar-color:#66766b #1f2622;--acc:#a5d391}
 #tybar,#cmphead{display:none}
 #dlg:focus,#msheet:focus{outline:0}
-/* quiz answers */
+#spnote{margin:0 0 10px;padding:8px 10px;background:var(--peach);border-radius:4px;line-height:1.45}
+/* quiz answers: the tick is drawn, so it does not depend on the phone's fonts */
 #ws-learn .coq button.right{background:#d3edc8;color:#143018;border-color:#3f7d46;font-weight:600}
 #ws-learn .coq button.wrong{background:#f8d0d0;color:#4a0f0f;border-color:#a33a3a;font-weight:600}
 [data-theme=dark] #ws-learn .coq button.right{background:#24512c;color:#e3f5df;border-color:#6fb57c}
 [data-theme=dark] #ws-learn .coq button.wrong{background:#5e2626;color:#ffe3e3;border-color:#c97070}
-#ws-learn .coq button.right::before{content:"\\2713\\00a0\\00a0"}
-#ws-learn .coq button.wrong::before{content:"\\2715\\00a0\\00a0"}
+#ws-learn .coq button.right::before{content:"";display:inline-block;width:5px;height:11px;margin:0 11px 1px 4px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+#ws-learn .coq button.wrong::before{content:"\\00d7";display:inline-block;width:20px;font-size:19px;line-height:1;font-weight:700}
 /* Lab guide line */
 #gline{flex:none;display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--box);border:1px solid var(--edge);border-left:4px solid var(--acc);border-radius:4px}
 #gline p{flex:1;min-width:0;margin:0;line-height:1.45}
@@ -27,7 +28,7 @@ body.ph.ty #tybar{display:block;order:-1;flex:none;background:var(--menu);border
 #tybar .r{display:flex;align-items:center;gap:8px}
 #tyline{flex:1;min-width:0;font-size:15px;line-height:19px;font-weight:600;max-height:38px;overflow:hidden}
 #tyline.bad{color:var(--err)}
-body.ph #tybar .r button{min-height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:600}
+body.ph #tybar .r button{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:600}
 body.ph #tycheck{background:#3f7d46;border-color:#2f6236;color:#fff}
 body.ph #tytask{display:block;width:100%;min-height:0;margin-top:5px;padding:5px 0;border:0;border-radius:0;background:none;text-align:left;font-size:14px;line-height:19px;max-height:48px;overflow:hidden;white-space:normal}
 body.ph #tytask[aria-expanded=true]{max-height:30vh;overflow:auto;font-weight:400}
@@ -40,18 +41,21 @@ body.ph.ty #ws-code #editor{flex:1 1 0!important;min-height:0!important;border-w
 body.ph.tv #work{visibility:hidden}
 body.ph.tv textarea.tyf{visibility:visible;position:fixed!important;z-index:14;left:0!important;right:0!important;top:var(--tyt)!important;width:100%!important;height:var(--tyh)!important;min-height:0!important;max-height:none!important;margin:0!important;padding:8px 12px!important;border:0!important;border-radius:0!important;outline:0;box-sizing:border-box;resize:none!important;background:var(--field);color:var(--ink);font-size:16px!important;line-height:24px!important}
 body.ph.ty #mkeys [data-done]{display:none}
-body.ph #mkeys button{border-radius:8px;min-width:42px}
+body.ph #mkeys button{border-radius:8px;min-width:44px}
 /* buttons, header, tabs */
 body.ph button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body.ph button:active:not(:disabled){filter:brightness(.92)}
-body.ph #pcpu button,body.ph #mmenu,body.ph #mnow .links button{min-height:42px}
+body.ph #pcpu button,body.ph #mmenu,body.ph #mnow .links button{min-height:44px}
 body.ph:not(.nor) #pbar{grid-template-columns:1fr 1fr 1.15fr 1.25fr}
 body.ph #pbar button{min-width:0;padding:0 4px;font-size:16px}
 body.ph #preset{background:none}
 body.ph #tabs button[aria-selected=true]{color:var(--acc);border-top-color:var(--acc);font-weight:700}
-/* messages at the top */
-body.ph #ptoast{top:calc(var(--mbh,56px) + 8px);bottom:auto}
-body.ph #undobar{top:calc(var(--mbh,56px) + 8px);bottom:auto}
+/* short messages sit over the title bar, never over the work */
+body.ph #ptoast{top:calc(8px + env(safe-area-inset-top));bottom:auto}
+body.ph.ty #ptoast{top:calc(var(--mbh,56px) + 8px)}
+/* Undo has its own row, so it covers nothing */
+body.ph #undobar{position:static;order:1;flex:none;transform:none;max-width:none;margin:6px 10px 0}
+body.ph #undobar span{flex:1;min-width:0}
 body.ph #msgs .errgo{min-height:44px;padding:0 12px 0 0}
 /* live values */
 body.ph #mnow .live{display:grid;grid-template-columns:1fr 1fr 1.5fr repeat(4,.8fr);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--edge);text-align:center}
@@ -59,13 +63,25 @@ body.ph #mnow .live{display:grid;grid-template-columns:1fr 1fr 1.5fr repeat(4,.8
 #mnow .live small{font-size:12px;line-height:16px;color:var(--dim)}
 #mnow .live b{font:600 16px/20px Consolas,Menlo,monospace}
 #mnow .live .chg{background:var(--cur)}
-/* memory tabs: fade shows there is more */
-body.ph #ptabs.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+/* memory tabs: two rows, all of them in view */
+body.ph #ptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible;border-bottom:0;padding-bottom:6px;flex:none}
+body.ph #ptabs button{min-width:0;padding:0 2px;font-size:13px;border:1px solid var(--edge);border-radius:8px}
+body.ph #pane{border-top:1px solid var(--edge);border-radius:8px}
+body.ph #pane label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+body.ph #pane input[type=checkbox]{width:22px;height:22px;margin:0}
 /* Lab */
 body.ph #gline{border-radius:8px}
 body.ph #ws-lab .bits.touch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
 body.ph #ws-lab .bits.touch .bit{display:grid;justify-items:stretch;text-align:center;width:auto;margin:0}
 body.ph #ws-lab .bits.touch .tog{width:100%;min-width:44px;min-height:44px;height:auto;border-radius:8px;font-size:17px}
+/* lessons: the highlight fills the row */
+body.ph .colist tbody{display:table;width:100%}
+body.ph .colist td:last-child{width:100%}
+/* Lab report: every box has the same width */
+body.ph .rperson>:last-child:not(button){grid-column:1/-1}
+/* Tutorial: always fits, with its buttons in view */
+body.ph #tour.guide{max-height:62vh;overflow:auto;overscroll-behavior:contain;border-radius:12px}
+body.ph #tour.guide .gnav{position:sticky;bottom:0;background:var(--menu);padding:8px 0 2px}
 /* Compare */
 body.ph #cmphead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px}
 #cmphead b{font-size:17px}
@@ -77,16 +93,29 @@ body.ph #msheet{left:0;right:0;width:100%;max-width:640px;margin:auto auto 0;bor
 body.ph #pcpu button,body.ph #mmenu,body.ph #mnow .links button{min-height:36px}
 body.ph #tybar .r button{min-height:34px}
 }
+@media screen and (max-width:380px){
+body.ph #pcpu button{padding:0 10px}body.ph #mmenu{padding:0 12px}
+}
+@media screen and (max-width:350px){
+body.ph #brand svg{display:none}body.ph #ptabs button{font-size:12px}
+}
 @media (prefers-reduced-motion:no-preference){
 body.ph #msheet[open]{animation:tyup .18s ease-out}
 @keyframes tyup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 }`;
 document.head.append(css);
 
-/* On a touch screen the hover colour stays after a tap and hides the real state, so remove that rule there. */
-if(matchMedia('(hover:none)').matches)for(const s of document.styleSheets){
-  try{for(let i=s.cssRules.length-1;i>=0;i--)if(/^button:hover/.test(s.cssRules[i].selectorText||''))s.deleteRule(i)}catch(e){}
+/* Remove two older rules: hover colours that stay after a tap on a touch screen,
+   and a phone rule that stopped the Tutorial from placing its own box. */
+const touchOnly=matchMedia('(hover:none)').matches;
+function drop(list){
+  for(let i=list.cssRules.length-1;i>=0;i--){
+    const r=list.cssRules[i],s=r.selectorText;
+    if(s!==undefined){if(s==='body.ph #tour'||(touchOnly&&/^button:hover/.test(s)))list.deleteRule(i)}
+    else if(r.cssRules&&r.deleteRule)drop(r);
+  }
 }
+for(const s of document.styleSheets){try{drop(s)}catch(e){}}
 
 /* ===== Parts added to the page ===== */
 B.insertAdjacentHTML('afterbegin','<div id="tybar"><div class="r"><span id="tyline"></span><button type="button" id="tycheck" hidden>Check</button><button type="button" id="tydone">Done</button></div><button type="button" id="tytask" aria-expanded="false" hidden></button></div>');
@@ -200,13 +229,27 @@ checkBtn.onclick=()=>{
   },450);
 };
 
-/* ===== One message at a time ===== */
+/* ===== Messages: one at a time, in plain words ===== */
 const toast=$('#ptoast'),undo=$('#undobar');
+const statusT=status;
+status=function(t,isBad){statusT(t==='A value is missing.'?'Type a value first, for example 05H or 2000H.':t,isBad)};
 if(undo){
   const one=()=>{if(on()&&!undo.hidden&&toast.classList.contains('show')&&!toast.classList.contains('bad'))toast.classList.remove('show')};
   new MutationObserver(one).observe(undo,{attributes:true,attributeFilter:['hidden']});
   new MutationObserver(one).observe(toast,{attributes:true,attributeFilter:['class']});
 }
+/* The message names the whole word that was typed (BAD1, not BAD) and says "an 8085". */
+const assembleT=assemble;
+assemble=function(...a){
+  const A=assembleT(...a);
+  for(const e of(A&&A.errs)||[]){
+    const m=/^"([^"]+)" is not a (\S+) instruction\.$/.exec(e.m||'');if(!m)continue;
+    const text=String(e.text||'').replace(/;.*$/,'').replace(/^\s*[\w.$?@]+\s*:/,''),w=/^\s*([A-Za-z][\w.]*)/.exec(text);
+    const word=w&&w[1].toUpperCase().startsWith(m[1])?w[1].toUpperCase():m[1];
+    e.m=`"${word}" is not ${m[2][0]==='8'?'an':'a'} ${m[2]} instruction.`;
+  }
+  return A;
+};
 
 /* ===== A, B, PC and flags under the editor ===== */
 function live(){
@@ -260,30 +303,36 @@ function words(r){
     if(t!==n.nodeValue)n.nodeValue=t;
   }
 }
-for(const q of['#pane','#right','#dlg','#ws-learn','#ws-cmp','#tour']){
-  const e=$(q);if(e){words(e);new MutationObserver(()=>words(e)).observe(e,{childList:true,subtree:true})}
+for(const q of['#pane','#right','#dlg','#laread','#ws-learn','#ws-cmp','#tour']){
+  const e=$(q);if(!e)continue;
+  words(e);
+  new MutationObserver(()=>{words(e);if(q==='#tour'&&on())e.scrollTop=0}).observe(e,{childList:true,subtree:true});
 }
-const showTourT=showTour;
-showTour=function(...a){showTourT(...a);words($('#tour'))};
 
-/* ===== Memory tabs ===== */
-const tabs=$('#ptabs');
-const fade=()=>{if(on())tabs.classList.toggle('more',tabs.scrollWidth-tabs.clientWidth-tabs.scrollLeft>6)};
-tabs.addEventListener('scroll',fade,{passive:true});
-new MutationObserver(fade).observe(tabs,{childList:true});
+/* ===== Memory screen ===== */
 const mviewT=ACT.mview;
-ACT.mview=k=>{mviewT(k);fade();tops()};
-if(ACT.tab){
-  const tabT=ACT.tab;
-  ACT.tab=(...a)=>{
-    tabT(...a);if(!on())return;
-    const b=tabs.querySelector(`[data-act="tab:${app.tab}"]`);if(!b)return;
-    const r=b.getBoundingClientRect(),p=tabs.getBoundingClientRect();
-    tabs.scrollLeft+=r.left+r.width/2-p.left-p.width/2;fade();
-  };
+ACT.mview=k=>{mviewT(k);tops()};
+/* I/O ports: eight in a row on phones, the same as Memory */
+function ports8(){
+  const first=$('#pane td[data-p]'),t=first&&first.closest('table');if(!t||t.classList.contains('m8'))return;
+  const cells=[...t.querySelectorAll('td[data-p]')],q=document.createElement('table');
+  q.className='hex m8';
+  q.innerHTML='<tr><th></th>'+[0,1,2,3,4,5,6,7].map(i=>`<th>${i}</th>`).join('')+'</tr>';
+  const body=q.tBodies[0]||q;
+  for(let i=0;i<cells.length;i+=8){
+    const r=document.createElement('tr');r.innerHTML=`<th>${h2(+cells[i].dataset.p)}H</th>`;
+    r.append(...cells.slice(i,i+8));body.append(r);
+  }
+  t.replaceWith(q);
 }
-
-/* ===== Disassembly: show the program again once it has stopped ===== */
+function finish(){
+  if(app.tab==='stack'&&cpu.s.SP===0&&!$('#spnote'))
+    $('#pane').insertAdjacentHTML('afterbegin',`<p id="spnote">SP is 0000H. Set it before you use PUSH or CALL, for example ${app.id==='z80'?'LD':'LXI'} SP,2100H.</p>`);
+  if(!on())return;
+  if(app.tab==='ports')ports8();
+  const w=$('#wt');if(w)w.placeholder='A, HL or 2050H';
+}
+/* Disassembly: show the program again once it has stopped */
 let auto=false;
 const ended=()=>{const A=app.asm;return !!(app.last&&A&&A.at&&Number.isInteger(A.start)&&!app.run&&(cpu.s.halted||!A.at.has(cpu.s.PC)))};
 const drawPaneT=drawPane;
@@ -292,7 +341,7 @@ drawPane=function(force){
     if(!auto&&ended()){auto=true;drawPaneT(true);SET.disat(h4(app.asm.start));return}
     if(auto&&!ended()){auto=false;ACT.dispc();return}
   }
-  drawPaneT(force);
+  drawPaneT(force);finish();
 };
 
 /* ===== Compare: a way back ===== */
@@ -303,7 +352,13 @@ function cmpHead(){
 const buildCmpT=buildCmp;
 buildCmp=function(...a){buildCmpT(...a);cmpHead()};
 const wsT=ACT.ws;
-ACT.ws=(...a)=>{wsT(...a);if(app.ws==='cmp')cmpHead();if(app.ws==='lab')guideLine();tops()};
+ACT.ws=(...a)=>{
+  wsT(...a);
+  if(app.ws==='cmp')cmpHead();
+  if(app.ws==='lab')guideLine();
+  if(app.ws==='cpu')words($('#ws-cpu'));
+  tops();
+};
 
 /* ===== Lesson counts: lessons and review shown apart ===== */
 const drawLearnT=drawLearn;
@@ -364,11 +419,11 @@ render=function(){
   renderT();
   if(app.ws==='code')live();else if(app.ws==='lab'&&!app.run)guideLine();
 };
-matchMedia('(max-width:920px), (max-height:500px) and (pointer:coarse)').addEventListener('change',()=>setTimeout(()=>{sync();tint();tops();fade()},60));
+matchMedia('(max-width:920px), (max-height:500px) and (pointer:coarse)').addEventListener('change',()=>setTimeout(()=>{sync();tint();tops();drawPane(true)},60));
 if(app.ws==='lab'){buildLab();drawLab()}
 if(app.ws==='learn')drawLearn();
 if(app.ws==='cmp')cmpHead();
-render();tint();tops();fade();
+render();drawPane(true);tint();tops();
 
 const selfTestT=selfTest;
 selfTest=function(){
@@ -376,6 +431,7 @@ selfTest=function(){
   out.push(['Phone typing: the typed line stays in view',[[0,0],[0,200],[300,200],[180,200]].every(([t,y])=>{const n=seek(t,100,y,20,20);return y>=n&&y+20<=n+100})]);
   out.push(['Phone finish: typing bar and Reset exist',['#tybar','#tyline','#tycheck','#tydone','#preset'].every(q=>$(q))]);
   out.push(['Lab guide line: every Lab example says what to do',EX.every(e=>{const x=INFO[e.n];return !x||!x.devs||!x.devs.length||['z80','i8085'].every(k=>todo(x,k))})]);
+  out.push(['Unknown instruction: the message names the whole word',[['i8085','an 8085'],['z80','a Z80']].every(([id,n])=>assemble('BAD1',id).errs.some(e=>e.m===`"BAD1" is not ${n} instruction.`))]);
   return out;
 };
 }
