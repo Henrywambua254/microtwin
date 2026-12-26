@@ -1,0 +1,49 @@
+name: Website check
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: website-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Look for typing mistakes in every script
+        run: |
+          for f in *.js desktop/*.js tests/*.js tests/*.cjs; do
+            [ -f "$f" ] || continue
+            node --check "$f" || { echo "::error file=$f::This file has a mistake and cannot run."; exit 1; }
+          done
+      - name: Install the test browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" playwright
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Open MicroTwin as a phone and as a computer
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/check.cjs
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: check-pictures
+          path: check-*.png
+          if-no-files-found: ignore
