@@ -27,7 +27,7 @@ const TAKEN=new Set([
   ...set('A B C D E H L M I R F AF BC DE HL SP IX IY IXH IXL IYH IYL HX LX HY LY XH XL YH YL PSW NZ Z NC PO PE P')
 ]);
 /* Clear names for the words used most */
-const BETTER={CODES:'table',LIST:'nums',TEXT:'line',END:'done'};
+const BETTER={CODES:'table',LIST:'nums',TEXT:'msg',END:'done'};
 const HEXLIKE=/^[A-F][0-9A-F]*H$/i;
 const unsafe=n=>TAKEN.has(up(n))||HEXLIKE.test(n)||/[?@.]|^_/.test(n)||n.length>31;
 
