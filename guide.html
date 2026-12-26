@@ -7,6 +7,13 @@
 <title>MicroTwin guide</title>
 <meta name="description" content="Everything about MicroTwin, the free Z80 and 8085 simulator: how to install it on any device, use it without internet, write programs, use the Lab, make reports and fix problems.">
 <meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MicroTwin">
+<meta property="og:title" content="MicroTwin guide: learn the Z80 and 8085 on any device">
+<meta property="og:description" content="How to install MicroTwin on Android, iPhone or Windows, use it without internet, and run your first program.">
+<meta property="og:url" content="https://henrywambua254.github.io/microtwin/guide">
+<meta property="og:image" content="https://henrywambua254.github.io/microtwin/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -499,6 +506,7 @@ HLT         ; stop</pre></div>
 <details><summary>Can I use it on a Mac, Linux or Chromebook?</summary><p>Yes, in the <a href="#browser">browser</a>. It works offline there too.</p></details>
 
 <h2>Saving your work</h2>
+<details><summary>How do I back up everything?</summary><p>Phone: <b>Menu</b>, then <b>Back up my work</b>. Computer: <b>File</b>, then <b>Back up my work</b>. Choose <b>Save a backup file</b> and keep the file somewhere safe, such as Google Drive. To bring it back, choose <b>Restore from a backup file</b> in the same window.</p></details>
 <details><summary>Where are my programs kept?</summary><p>On your device, in the browser or app you used. If you sign in, programs saved in <b>My programs</b> are kept in your account too.</p></details>
 <details><summary>How do I move my work to another device?</summary><p>The easy way is to sign in with the same account on both. Without an account, use <b>Save program</b> and send yourself the file, or use <b>Share link</b>.</p></details>
 <details><summary>My programs disappeared.</summary><p>Check these in order:</p><ul><li>Are you using the same browser or icon as before? Each keeps its own work.</li><li>Were you signed in before? Sign in again.</li><li>Did someone clear the browser's data? That deletes work that was not in an account.</li></ul></details>
@@ -541,7 +549,9 @@ HLT         ; stop</pre></div>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 document.documentElement.classList.add('js');
-const SITE='https://henrywambua254.github.io/microtwin/',KEY='microtwin-guide';
+const SITE='https://henrywambua254.github.io/microtwin/',KEY='microtwin-guide-steps';
+/* An earlier version kept the ticks under a name the Tutorial also uses. Move them and give the name back. */
+try{const o=JSON.parse(localStorage.getItem('microtwin-guide'));if(o&&typeof o==='object'&&!Array.isArray(o)){localStorage.setItem(KEY,JSON.stringify(o));localStorage.removeItem('microtwin-guide')}}catch(e){}
 const INSIDE=self!==top,WINAPP=INSIDE&&new URLSearchParams(location.search).get('in')==='windows';
 
 /* ===== Tabs: each has its own address, such as #android ===== */
