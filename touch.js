@@ -9,7 +9,15 @@ css.textContent=`
 [data-theme=dark]{color-scheme:dark;scrollbar-color:#66766b #1f2622;--acc:#a5d391}
 #tybar,#cmphead{display:none}
 #dlg:focus,#msheet:focus{outline:0}
-#spnote{margin:0 0 10px;padding:8px 10px;background:var(--peach);border-radius:4px;line-height:1.45}
+/* long windows: title and Close stay at the top */
+#dlg .dtop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--box);border-bottom:1px solid var(--edge)}
+#dlg .dtop>:first-child{flex:1;min-width:0;margin:0}
+#dlg .dtop button{flex:none}
+#spnote,#pfnote{margin:0 0 10px;padding:8px 10px;border-radius:4px;line-height:1.45}
+#spnote{background:var(--peach)}#pfnote{margin:0;padding:4px 0}
+#pane .prof .tot td{border-top:1px solid var(--edge);padding-top:6px;font-weight:600}
+/* lesson table headings */
+#ws-learn .colist th{padding:4px 8px;font-size:12px;border-bottom:1px solid var(--edge);white-space:nowrap}
 /* quiz answers: the tick is drawn, so it does not depend on the phone's fonts */
 #ws-learn .coq button.right{background:#d3edc8;color:#143018;border-color:#3f7d46;font-weight:600}
 #ws-learn .coq button.wrong{background:#f8d0d0;color:#4a0f0f;border-color:#a33a3a;font-weight:600}
@@ -69,14 +77,30 @@ body.ph #ptabs button{min-width:0;padding:0 2px;font-size:13px;border:1px solid 
 body.ph #pane{border-top:1px solid var(--edge);border-radius:8px}
 body.ph #pane label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 body.ph #pane input[type=checkbox]{width:22px;height:22px;margin:0}
+body.ph #pane button{min-width:44px}
+body.ph #pane .m8 th:first-child{width:44px;padding:0 2px}
+body.ph #pane .prof{width:100%}
+body.ph #pane .prof .mono{overflow-wrap:anywhere}
 /* Lab */
 body.ph #gline{border-radius:8px}
 body.ph #ws-lab .bits.touch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
 body.ph #ws-lab .bits.touch .bit{display:grid;justify-items:stretch;text-align:center;width:auto;margin:0}
 body.ph #ws-lab .bits.touch .tog{width:100%;min-width:44px;min-height:44px;height:auto;border-radius:8px;font-size:17px}
-/* lessons: the highlight fills the row */
+/* Lab, Edit: the setup list and Done on one row, adding a device on the next */
+body.ph[data-ed="1"] #ws-lab .benchr>.row{align-items:flex-end;gap:8px 6px}
+body.ph[data-ed="1"] #ws-lab .benchr>.row>*{order:5}
+body.ph[data-ed="1"] #ws-lab .benchr>.row>.sect{display:none}
+body.ph[data-ed="1"] #ws-lab .benchr>.row>label{order:1;display:block;flex:1 1 calc(100% - 96px)}
+body.ph[data-ed="1"] #ws-lab .benchr>.row>label select{display:block;margin-top:2px}
+body.ph[data-ed="1"] #ws-lab .benchr>.row>#ped{order:2;flex:0 0 84px;padding:0 6px}
+body.ph[data-ed="1"] #ws-lab .benchr>.row>#newdev{order:3;flex:1 1 0;min-width:140px}
+body.ph[data-ed="1"] #ws-lab .benchr>.row>[data-act=devadd]{order:4;flex:none}
+/* lessons: the highlight fills the row, and the buttons line up */
 body.ph .colist tbody{display:table;width:100%}
-body.ph .colist td:last-child{width:100%}
+body.ph .colist td:last-child,body.ph .colist th:last-child{width:100%}
+body.ph #ws-learn .cobtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.ph #ws-learn .cobtns button{min-width:0;margin:0;padding:0 6px;border-radius:8px}
+body.ph #ws-learn .cobtns [data-act=cocheck]{grid-column:1/-1;min-height:48px;font-size:16px;font-weight:600}
 /* Lab report: every box has the same width */
 body.ph .rperson>:last-child:not(button){grid-column:1/-1}
 /* Tutorial: always fits, with its buttons in view */
@@ -95,6 +119,8 @@ body.ph #tybar .r button{min-height:34px}
 }
 @media screen and (max-width:380px){
 body.ph #pcpu button{padding:0 10px}body.ph #mmenu{padding:0 12px}
+body.ph #pane .m8{font-size:14px}
+body.ph #pane .prof td,body.ph #pane .prof th{padding-left:3px;padding-right:3px;font-size:13px}
 }
 @media screen and (max-width:350px){
 body.ph #brand svg{display:none}body.ph #ptabs button{font-size:12px}
@@ -325,9 +351,19 @@ function ports8(){
   }
   t.replaceWith(q);
 }
+/* Profile: a total row, or one clear sentence before anything has run */
+function profile(){
+  const t=$('#pane table');if(!t||t.classList.contains('prof'))return;
+  let runs=0,time=0;
+  for(const L of app.asm.lines)if(L.ins){runs+=cpu.cnt[L.addr]||0;time+=cpu.tm[L.addr]||0}
+  if(!runs){t.insertAdjacentHTML('beforebegin','<p id="pfnote">Run the program to see how often each line runs and how long it takes.</p>');t.remove();return}
+  t.classList.add('prof');
+  (t.tBodies[0]||t).insertAdjacentHTML('beforeend',`<tr class="tot"><td></td><td>Total</td><td>${runs}</td><td>${time}</td><td>100%</td></tr>`);
+}
 function finish(){
   if(app.tab==='stack'&&cpu.s.SP===0&&!$('#spnote'))
     $('#pane').insertAdjacentHTML('afterbegin',`<p id="spnote">SP is 0000H. Set it before you use PUSH or CALL, for example ${app.id==='z80'?'LD':'LXI'} SP,2100H.</p>`);
+  if(app.tab==='prof'&&app.asm&&app.asm.lines)profile();
   if(!on())return;
   if(app.tab==='ports')ports8();
   const w=$('#wt');if(w)w.placeholder='A, HL or 2050H';
@@ -360,7 +396,7 @@ ACT.ws=(...a)=>{
   tops();
 };
 
-/* ===== Lesson counts: lessons and review shown apart ===== */
+/* ===== Lessons: counts, table headings and button layout ===== */
 const drawLearnT=drawLearn;
 drawLearn=function(){
   drawLearnT();
@@ -370,9 +406,28 @@ drawLearn=function(){
     const r=b&&/review/i.test(b.textContent)?1:0,n=all-r;
     s.textContent=`${n} lesson${n===1?'':'s'}${r?' + review':''}${done?`, ${done} done`:''}`;
   });
+  $$('#ws-learn table.colist').forEach(t=>{
+    if(t.rows.length&&!t.querySelector('th'))t.rows[0].insertAdjacentHTML('beforebegin','<tr><th scope="col">Machine code</th><th scope="col">Instruction</th></tr>');
+  });
+  const c=$('#ws-learn [data-act=cocheck]');if(c)c.parentElement.classList.add('cobtns');
 };
 
-/* ===== Windows open at the top ===== */
+/* ===== Windows open at the top, and long ones keep Close in view ===== */
+function closeTop(){
+  const d=$('#dlg'),f=d.lastElementChild;
+  if(!d.open||d.querySelector('.dtop')||!f||f.tagName!=='FORM'||f.getAttribute('method')!=='dialog'||f.textContent.trim()!=='Close')return;
+  if(d.scrollHeight<=d.clientHeight+4)return;
+  const c=getComputedStyle(d),h=d.firstElementChild,t=document.createElement('div');
+  t.className='dtop';t.innerHTML='<span></span><button type="button">Close</button>';
+  t.style.margin=`-${c.paddingTop} -${c.paddingRight} 10px -${c.paddingLeft}`;
+  t.style.padding=`8px ${c.paddingRight} 8px ${c.paddingLeft}`;
+  t.lastElementChild.onclick=()=>d.close();
+  d.prepend(t);
+  if(/^H[1-4]$/.test(h.tagName))t.firstElementChild.replaceWith(h);
+  f.style.display='none';d.scrollTop=0;
+}
+const dialogT=dialog;
+dialog=function(...a){const r=dialogT(...a);queueMicrotask(closeTop);return r};
 function extra(){
   const h=$('#msheet .top b');if(!on()||!h||h.textContent!=='Menu'||!about())return;
   if(!EX.some(e=>e[app.id]===ta.value&&INFO[e.n]))return;
