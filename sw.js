@@ -1,20 +1,61 @@
+/* MicroTwin offline copy. Copyright (c) 2026 Henry Wambua. MIT licence. */
 'use strict';
-const STORE='microtwin-1';
-const FILES=['./','index.html','extras.js','opening.js','accuracy.js','report.js','assignment.js','topics.js','course.js','account.js','layout.js','usage.js','windows.js','mobile.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
-const plain=u=>{const x=new URL(u,self.registration.scope);return x.origin+x.pathname};
-self.addEventListener('install',e=>{
-  self.skipWaiting();
-  e.waitUntil(caches.open(STORE).then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?c.put(plain(f),r):null).catch(()=>null)))));
-});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('microtwin-')&&n!==STORE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+const CACHE='microtwin-2',SCOPE=self.registration.scope;
+const BASE=['./','index.html','privacy.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
+const key=u=>{const x=new URL(u,SCOPE);return x.origin+x.pathname};
+let slow=0;
+
+/* First visit: save the page and every script it lists. */
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const c=await caches.open(CACHE);
+  const save=async u=>{
+    const r=await fetch(new URL(u,SCOPE),{cache:'reload'});
+    if(r.ok)await c.put(key(u),r);
+    else if(r.status!==404)throw new Error('Not saved: '+u);
+  };
+  const page=await fetch(SCOPE,{cache:'reload'});
+  if(!page.ok)throw new Error('Page not available');
+  const html=await page.text();
+  const scripts=[...html.matchAll(/<script[^>]+src=["']([^"':]+\.js(?:\?[^"']*)?)["']/g)].map(m=>m[1]);
+  await Promise.all([...new Set([...BASE,...scripts])].map(save));
+  await c.put(key('offline-ready'),new Response('yes'));
+  await self.skipWaiting();
+})()));
+
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  for(const k of await caches.keys())if(k.startsWith('microtwin-')&&k!==CACHE)await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+/* Newest copy first. The saved copy is used when the internet is slow or missing. */
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope)||/\/(admin|signin)\.html$/.test(u.pathname))return;
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=='GET'||r.cache==='no-store'||!u.href.startsWith(SCOPE)||/\/(admin|signin)\.html$/.test(u.pathname))return;
+  const k=key(r.url),got=fetch(r);
+  const keep=got.then(async res=>{
+    if(!res.ok||res.redirected)return;
+    const copy=res.clone(),c=await caches.open(CACHE);
+    await c.put(k,copy);
+  });
+  e.waitUntil(keep.catch(()=>{}));
   e.respondWith((async()=>{
-    const c=await caches.open(STORE),key=plain(u.href),old=await c.match(key);
-    const live=fetch(u.href,{cache:'no-cache'}).then(async r=>{if(r.ok)await c.put(key,r.clone());return r});
-    if(!old)return live;
-    live.catch(()=>{});
-    return Promise.race([live.then(r=>r.ok?r:old).catch(()=>old),new Promise(f=>setTimeout(()=>f(old),5000))]);
+    const hit=await caches.match(k,{cacheName:CACHE});
+    if(!hit){
+      try{return await got}
+      catch(err){
+        const home=r.mode==='navigate'&&await caches.match(key('index.html'),{cacheName:CACHE});
+        if(home)return home;
+        throw err;
+      }
+    }
+    /* A script with a new version number must not be replaced by the old one. */
+    if(u.search.startsWith('?v=')&&hit.url&&new URL(hit.url).search!==u.search){
+      try{const n=await got;return n.ok?n:hit}catch(err){return hit}
+    }
+    if(Date.now()-slow<30000)return hit;
+    const n=await Promise.race([got.catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),5000))]);
+    if(n&&n.ok)return n;
+    slow=Date.now();
+    return hit;
   })());
 });
