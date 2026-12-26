@@ -1,11 +1,19 @@
 'use strict';
-/* MicroTwin assist: remembers the Lab's settings, and writes instructions in capitals. Copyright (c) 2026 Henry Wambua. MIT licence. */
+/* MicroTwin assist: remembers the Lab's settings, explains a slow Lab, and writes instructions in capitals. Copyright (c) 2026 Henry Wambua. MIT licence. */
 {
 const NL=String.fromCharCode(10),phone=()=>document.body.classList.contains('ph');
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const css=document.createElement('style');
+css.textContent=`
+#slowlab{flex:none;position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--peach);color:var(--ink);border:1px solid var(--edge);border-left:4px solid #c77700;border-radius:4px}
+#slowlab p{flex:1;min-width:0;margin:0;line-height:1.45}
+#slowlab button{flex:none;font-weight:600}
+body.ph #slowlab{border-radius:8px}
+`;
+document.head.append(css);
 
-/* ===== 1. Speed, clock, 8255, ROM and timer settings come back when the app is opened again ===== */
-const LAB='microtwin-lab',speed=$('#speed'),clock=$('#clock');
+/* ===== 1. The Lab comes back as it was: speed, clock, 8255, ROM, timer and every device ===== */
+const LAB='microtwin-lab',FAST=3,speed=$('#speed'),clock=$('#clock');
 const keep=()=>put(LAB,JSON.stringify({speed:speed.value,clock:clock.value,cfg:app.cfg}));
 /* Only values of the right kind are used */
 function clean(o){
@@ -13,21 +21,26 @@ function clean(o){
   for(const k in d)cfg[k]=typeof s[k]===typeof d[k]&&(typeof s[k]!=='number'||Number.isFinite(s[k]))?s[k]:d[k];
   return{speed:o&&SPEED[o.speed]?String(o.speed):'',clock:o&&+o.clock>0?String(o.clock):'',cfg};
 }
+const goodDevice=d=>!!d&&has(DEV,d.t)&&Number.isInteger(d.p)&&d.p>=0&&d.p<256;
+const example=()=>EX.find(q=>q[app.id]===ta.value),needs=e=>(e&&window.GUIDES&&window.GUIDES.INFO[e.n])||null;
 {
-  let saved=null;try{saved=JSON.parse(get(LAB))}catch(e){}
-  const before=JSON.stringify(app.cfg);
-  if(saved&&typeof saved==='object'){
-    const c=clean(saved);
+  let last=null;try{last=JSON.parse(get(LAB))}catch(e){}
+  const before=JSON.stringify([app.cfg,app.devs]),e=example(),x=needs(e);
+  if(last&&typeof last==='object'){
+    const c=clean(last);
     Object.assign(app.cfg,c.cfg);
     if(c.speed)speed.value=c.speed;
     if(c.clock)clock.value=c.clock;
-  }else{
-    /* Nothing saved yet: if the program is an example, use what that example needs */
-    const e=EX.find(q=>q[app.id]===ta.value),x=e&&window.GUIDES&&window.GUIDES.INFO[e.n];
-    if(e)app.cfg.ppi=!!e.ppi;
-    if(x&&x.speed!==undefined)speed.value=String(x.speed);
-  }
-  if(JSON.stringify(app.cfg)!==before)load();
+    if(e&&e.ppi)app.cfg.ppi=true;
+  }else if(e)app.cfg.ppi=!!e.ppi;
+  /* An example with a long delay looks stuck at a slow speed */
+  if(x&&x.speed>+speed.value)speed.value=String(x.speed);
+  /* The first script drops devices that later files add, so read the saved list again now that all are known */
+  const all=Array.isArray(saved.devs)?saved.devs.filter(goodDevice):[];
+  if(all.length>app.devs.length)app.devs=all.map(d=>({...d}));
+  /* Repair an example whose devices were lost by an earlier version */
+  if(x&&x.devs&&x.devs.some(d=>['dac','adc','mux','timer'].includes(d.t)&&!app.devs.some(q=>q.t===d.t&&q.p===d.p)))app.devs=x.devs.map(d=>({...d}));
+  if(JSON.stringify([app.cfg,app.devs])!==before){store();load()}
   if(app.ws==='lab'){buildLab();drawLab()}
   render();
 }
@@ -39,7 +52,29 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});
 addEventListener('pagehide',keep);
 keep();
 
-/* ===== 2. Instructions, registers and numbers in capitals =====
+/* ===== 2. Say so when the Lab only looks stuck =====
+   A delay loop can take a minute at a slow speed. After 3 seconds with no output, offer the Fast speed. */
+let outs=-1,chip=null,since=0;
+function slowLab(){
+  const box=$('#slowlab');
+  if(app.ws!=='lab'||!app.run||+speed.value>=FAST||!app.devs.length||cpu.s.halted){
+    outs=-1;if(box)box.remove();return;
+  }
+  const n=(cpu.outBase||0)+cpu.outs.length,now=Date.now();
+  if(n!==outs||chip!==cpu){outs=n;chip=cpu;since=now;return}
+  if(box||now-since<3000)return;
+  const name=speed.options[speed.selectedIndex].textContent;
+  $('#ws-lab').insertAdjacentHTML('afterbegin',`<div id="slowlab" role="status"><p><b>The program is running, but slowly.</b> At ${esc(name)} speed, a delay can take a minute, so the devices may look stuck.</p><button type="button" data-act="labfast">Run at Fast</button></div>`);
+}
+ACT.labfast=()=>{
+  speed.value=String(FAST);keep();outs=-1;
+  const box=$('#slowlab');if(box)box.remove();
+  status('Speed set to Fast.');
+};
+const renderA=render;
+render=function(...a){renderA(...a);slowLab()};
+
+/* ===== 3. Instructions, registers and numbers in capitals =====
    Never changed: labels, comments, text in quotes, and any word that is not known for the chosen CPU.
    The length of the text never changes, so the cursor stays where it is. */
 const set=s=>new Set(s.split(' '));
@@ -194,6 +229,7 @@ selfTest=function(){
   out.push(['Capitals: the word being typed is left alone',capitals('ld a','z80',4)==='LD a'&&capitals('ad','z80',2)==='ad']);
   const c=clean({speed:3,clock:4,cfg:{ppi:true,rom:'x'}}),d=clean(null);
   out.push(['Lab: speed and chip settings are kept safely',c.speed==='3'&&c.cfg.ppi===true&&c.cfg.rom===CFG().rom&&d.speed===''&&d.cfg.ppi===false]);
+  out.push(['Lab: the devices of every example can be brought back',EX.every(e=>{const x=needs(e);return !x||!x.devs||x.devs.every(goodDevice)})]);
   return out;
 };
 }
