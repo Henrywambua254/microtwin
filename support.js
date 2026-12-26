@@ -2,7 +2,8 @@
 /* MicroTwin support: report a problem, back up and restore your work, the real version in About,
    and Memory tabs that work while a program runs. Copyright (c) 2026 Henry Wambua. MIT licence. */
 {
-const B=document.body,NL=String.fromCharCode(10),CR=String.fromCharCode(13),WIN=!!window.microtwin,MAIL='henrywambuajnr@gmail.com';
+const B=document.body,NL=String.fromCharCode(10),CR=String.fromCharCode(13),WIN=!!window.microtwin;
+const MAIL='henrywambuajnr@gmail.com',WA='254715709676';
 const phone=()=>B.classList.contains('ph');
 const FILES=((document.currentScript&&/[?&]v=(\d+)/.exec(document.currentScript.src||''))||[])[1]||'';
 let winVersion='';
@@ -15,11 +16,15 @@ css.textContent=`
 #dlg .sup textarea{display:block;width:100%;min-height:96px;resize:vertical;font:inherit;padding:6px 8px;border:1px solid var(--edge);border-radius:2px;background:var(--field);color:var(--ink)}
 #dlg .sup pre{margin:8px 0;padding:8px 10px;max-height:150px;overflow:auto;background:var(--field);border:1px solid var(--edge);font:12px/1.5 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 #dlg .srow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-#dlg .sgo{display:inline-flex;align-items:center;justify-content:center;padding:5px 14px;border:1px solid #2f6236;border-radius:2px;background:#3f7d46;color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+#dlg .sgo,#dlg .slink{display:inline-flex;align-items:center;justify-content:center;padding:5px 14px;border-radius:2px;font:inherit;text-decoration:none;cursor:pointer}
+#dlg .sgo{border:1px solid #2f6236;background:#3f7d46;color:#fff;font-weight:600}
 #dlg .sgo:hover{background:#2f6236}
+#dlg .slink{border:1px solid var(--edge);background:var(--lab);color:var(--ink)}
+#dlg .slink:hover{background:var(--hover)}
 #dlg .shide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 body.ph #dlg .sup textarea{font-size:16px}
 body.ph #dlg .srow>*{flex:1 1 140px;min-height:44px;border-radius:8px}
+body.ph #dlg .srow>.swide{flex-basis:100%;min-height:48px;font-size:16px}
 `;
 document.head.append(css);
 
@@ -66,7 +71,7 @@ function facts(){
     ua
   };
 }
-/* The report as plain text. full adds the browser's own description, which is too long for an email link. */
+/* The report as plain text. full adds the browser's own description, which is too long for a link. */
 function report(text,f,code,full){
   const L=['What happened:',text.trim()||'(nothing written)','','Details','MicroTwin: '+f.app,'Device: '+f.device,'Browser: '+f.browser,'Screen: '+f.screen,'Opened from: '+f.from,'In use: '+f.use,'Internet: '+f.net,'Last error: '+f.error];
   if(full)L.push('Browser details: '+f.ua);
@@ -74,13 +79,14 @@ function report(text,f,code,full){
   return L.join(NL);
 }
 const enc=s=>{try{return encodeURIComponent(s)}catch(e){return encodeURIComponent(s.replace(/[\ud800-\udfff]/g,''))}};
-/* Email links must stay short, so a long program is cut. Copy the report sends all of it. */
-function link(text,f,code){
+/* WhatsApp and email links must stay short, so a long program is cut. Copy the report sends all of it. */
+function link(text,f,code,wa){
   const first=text.trim().split(NL)[0].slice(0,50),subject='MicroTwin problem'+(first?': '+first:'');
   let c=code,n=code===null?0:code.length;
   for(;;){
     const body=report(text.trim().slice(0,500),f,c,false);
-    const url=WIN?`https://mail.google.com/mail/?view=cm&fs=1&to=${enc(MAIL)}&su=${enc(subject)}&body=${enc(body)}`
+    const url=wa?`https://wa.me/${WA}?text=${enc('MicroTwin problem report'+NL+NL+body)}`
+      :WIN?`https://mail.google.com/mail/?view=cm&fs=1&to=${enc(MAIL)}&su=${enc(subject)}&body=${enc(body)}`
       :`mailto:${MAIL}?subject=${enc(subject)}&body=${enc(body.split(NL).join(CR+NL))}`;
     if(url.length<=1900||c===null||n<=0)return url;
     n=Math.max(0,n-300);
@@ -90,19 +96,21 @@ function link(text,f,code){
 const program=()=>{const l=$('#cosrc');return app.ws==='learn'&&l?l.value:ta.value};
 let shown=null;
 function fill(){
-  const t=$('#rp-text'),c=$('#rp-code'),a=$('#rp-mail'),p=$('#rp-info');if(!t||!c||!a||!p||!shown)return;
+  const t=$('#rp-text'),c=$('#rp-code'),w=$('#rp-wa'),a=$('#rp-mail'),p=$('#rp-info');if(!t||!c||!w||!a||!p||!shown)return;
+  const code=c.checked?program():null;
   p.textContent=report('',shown,null,false).split(NL).slice(4).join(NL);
-  a.href=link(t.value,shown,c.checked?program():null);
+  w.href=link(t.value,shown,code,true);
+  a.href=link(t.value,shown,code,false);
 }
 function problem(){
   shown=facts();
   dialog(`<div class="sup"><h3>Report a problem</h3>
-<p>Say what you did and what went wrong. The details below are added for you. Nothing is sent until you send the email yourself.</p>
+<p>Say what you did and what went wrong. The details below are added for you. Nothing is sent until you send the message yourself.</p>
 <label for="rp-text">What happened?</label><textarea id="rp-text" rows="4" maxlength="2000"></textarea>
 <label class="schk"><input type="checkbox" id="rp-code" checked> Include my program</label>
 <pre id="rp-info" aria-label="Details that are added"></pre>
-<div class="srow"><a id="rp-mail" class="sgo" href="#"${WIN?' target="_blank" rel="noopener"':''}>${WIN?'Open Gmail':'Open email'}</a><button type="button" id="rp-copy" data-act="rpcopy">Copy the report</button></div>
-<p class="dim">You can also paste the copied report into WhatsApp, or into an email to ${MAIL}. A screenshot helps a lot.</p></div>`);
+<div class="srow"><a id="rp-wa" class="sgo swide" href="#" target="_blank" rel="noopener">Open WhatsApp</a><a id="rp-mail" class="slink" href="#"${WIN?' target="_blank" rel="noopener"':''}>${WIN?'Open Gmail':'Open email'}</a><button type="button" id="rp-copy" data-act="rpcopy">Copy the report</button></div>
+<p class="dim">WhatsApp and email open with the report already written. Add a screenshot before you send it, because it helps a lot.</p></div>`);
   fill();
 }
 document.addEventListener('input',e=>{if(e.target.id==='rp-text'||e.target.id==='rp-code')fill()});
@@ -293,8 +301,8 @@ selfTest=function(){
   let refused=false;try{unpack('{"cfg":{}}')}catch(e){refused=true}
   out.push(['Backup: keeps your work and leaves out sign-in details',g.microtwin2==='a'&&g[MORE]==='guest'&&g['microtwin-course']==='c'&&Object.keys(g).length===3&&s[MORE]==='mine'&&Object.keys(s).length===3&&refused]);
   const f={app:'website, version 1',device:'Android phone',browser:'Chrome 1',screen:'360 x 740, phone layout',from:'a browser',use:'Z80, Code screen, speed Normal',net:'connected',error:'none',ua:'UA'};
-  const long=('LD A,05H'+NL).repeat(600),url=link('It stopped',f,long),full=report('It stopped',f,long,true);
-  out.push(['Report a problem: details are added and the email link stays short',url.length<=1900&&url.includes('Program%20shortened')&&full.includes(long)&&full.includes('MicroTwin: website, version 1')&&report('',f,null,false).includes('(nothing written)')]);
+  const long=('LD A,05H'+NL).repeat(600),mail=link('It stopped',f,long,false),wa=link('It stopped',f,long,true),full=report('It stopped',f,long,true);
+  out.push(['Report a problem: details are added and the WhatsApp and email links stay short',mail.length<=1900&&wa.length<=1900&&wa.startsWith('https://wa.me/'+WA+'?text=')&&mail.includes('Program%20shortened')&&wa.includes('Program%20shortened')&&full.includes(long)&&full.includes('MicroTwin: website, version 1')&&report('',f,null,false).includes('(nothing written)')]);
   const t=$('#ptabs');let same=false;
   if(t){drawPane(true);const b=t.firstElementChild;drawPane(true);same=!!b&&b===t.firstElementChild}
   out.push(['Memory tabs: they can be changed while a program runs',same]);
