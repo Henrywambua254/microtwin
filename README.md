@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/logo.svg" alt="MicroTwin" width="440"></p>
 
 <p align="center">
-Learn, write and run Z80 and 8085 assembly on any computer or phone.<br>
+Learn, write and run Z80 and 8085 assembly on any computer or phone, even without internet.<br>
 <b>See every step. Understand every byte.</b>
 </p>
 
@@ -9,12 +9,15 @@ Learn, write and run Z80 and 8085 assembly on any computer or phone.<br>
 <a href="https://henrywambua254.github.io/microtwin/"><b>Open MicroTwin</b></a>
 &nbsp;|&nbsp;
 <a href="https://apps.microsoft.com/detail/9P8P10MWD9F4"><b>Get it from Microsoft Store</b></a>
+&nbsp;|&nbsp;
+<a href="https://henrywambua254.github.io/microtwin/guide"><b>Read the guide</b></a>
 </p>
 
 <p align="center">
 <a href="#accuracy"><img src="https://img.shields.io/badge/ZEXDOC-67%2F67_passed-2f6b3c" alt="ZEXDOC: 67 of 67 passed"></a>
 <a href="#accuracy"><img src="https://img.shields.io/badge/ZEXALL-67%2F67_passed-2f6b3c" alt="ZEXALL: 67 of 67 passed"></a>
 <a href="#accuracy"><img src="https://img.shields.io/badge/8085EXM-25%2F25_passed-2f6b3c" alt="8085EXM: 25 of 25 passed"></a>
+<a href="#works-without-internet"><img src="https://img.shields.io/badge/Offline-works_without_internet-2f6b3c" alt="Works without internet"></a>
 </p>
 
 <p align="center">
@@ -52,17 +55,19 @@ More than 14 billion instructions, on both processors, without one wrong answer.
 
 MicroTwin is a free simulator, assembler, debugger and course for two classic microprocessors: the Zilog Z80 and the Intel 8085. Write a program, run it one instruction at a time, and see what happens to the registers, flags, memory and buses.
 
-It is made for students, including complete beginners. Use it in your browser, on your phone or as a Windows app. You do not need an account.
+It is made for students, including complete beginners. Use it in your browser, on your phone or as a Windows app. It works without internet, and you do not need an account.
 
 ## Get MicroTwin
 
-| Where | How |
-|---|---|
-| **Any browser** | [Open the website](https://henrywambua254.github.io/microtwin/) |
-| **Windows 10 and 11** | [Get it from Microsoft Store](https://apps.microsoft.com/detail/9P8P10MWD9F4) |
-| **Windows, without the Store** | [Download the 64-bit installer](https://github.com/Henrywambua254/microtwin/releases/latest) |
-| **Android** | Open the website in Chrome, then choose **Add to Home Screen** |
-| **iPhone and iPad** | Open the website, tap **Share**, then **Add to Home Screen** |
+| Where | How | Without internet |
+|---|---|---|
+| **Any computer browser** | [Open the website](https://henrywambua254.github.io/microtwin/) | After the first visit |
+| **Windows 10 and 11** | [Get it from Microsoft Store](https://apps.microsoft.com/detail/9P8P10MWD9F4) | Always |
+| **Windows, without the Store** | [Download the 64-bit installer](https://github.com/Henrywambua254/microtwin/releases/latest) | Always |
+| **Android** | Open the website in Chrome, then choose **Add to Home screen** and **Install** | After the first visit |
+| **iPhone and iPad** | Open the website in Safari, tap **Share**, then **Add to Home Screen** | After opening it once from the icon |
+
+Step-by-step instructions: [Android](https://henrywambua254.github.io/microtwin/guide#android), [iPhone and iPad](https://henrywambua254.github.io/microtwin/guide#iphone), [Windows](https://henrywambua254.github.io/microtwin/guide#windows) and [computer browsers](https://henrywambua254.github.io/microtwin/guide#browser).
 
 On Windows, Microsoft Store is the easiest choice. The installer from GitHub is not digitally signed, so Windows may show a warning. Download it only from this repository.
 
@@ -70,12 +75,34 @@ On Windows, Microsoft Store is the easiest choice. The installer from GitHub is 
 
 New features reach the website first, and the Windows app in its next version.
 
+- **Website and phones:** MicroTwin updates itself when you open it with internet.
 - **From Microsoft Store:** the Store keeps MicroTwin up to date.
 - **From GitHub:** the app checks for a new version each time it opens. When there is one, choose **Update now** or **Remind me later**. Your programs are kept. Version 1.2.4 and earlier cannot update themselves, so install the latest version once by hand.
 
+## Works without internet
+
+Open MicroTwin once with internet, then use it anywhere without data. The first visit saves the whole app on your device, and a message tells you when it is ready.
+
+| Works offline | Needs internet |
+|---|---|
+| Writing, running and debugging programs on both CPUs | Signing in and syncing between devices |
+| All 78 lessons, the tutorial and the examples | Getting updates |
+| The Lab and every device | Making a share link |
+| Lab reports, saved programs and files | Opening a share link on a device that has never opened MicroTwin |
+| The guide and the self-test | |
+
+- **To check:** close MicroTwin, turn on airplane mode with Wi-Fi off, and open it again.
+- **On an iPhone:** open it once from the new icon while you are online, because the icon can keep its files apart from Safari's.
+- It cannot be saved in a private or incognito window. Clearing the browser's data removes the offline copy.
+
 ## Start here
 
-**New to assembly?** Open **Help > Tutorial** for a quick start, then open **Learn** and begin with lesson 1. No experience is needed.
+**Completely new?** Read the [guide](https://henrywambua254.github.io/microtwin/guide). It takes you from installing MicroTwin to running your first program, explains the words you will meet, and answers common questions. It is also inside the app:
+
+- **Computer:** choose **Guide** in the top bar, or press **F1**.
+- **Phone:** open **Menu**, then **Guide**.
+
+**New to assembly?** Open the **Tutorial** for a quick start, then open **Learn** and begin with lesson 1. No experience is needed. The Tutorial is under **Help** on a computer and in **Menu** on a phone.
 
 **Know the basics?**
 
@@ -129,7 +156,7 @@ The tests run in public on GitHub:
 - [8085: 8085EXM](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-8085.yml)
 - [Timing and interrupts, both processors](https://github.com/Henrywambua254/microtwin/actions/workflows/accuracy-timing.yml)
 
-You can also choose **Help > Run self-test**. It checks instructions, flags, T-states, stepping back, Lab devices, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values. All six modes of the 8253 are compared with a second model that counts one clock at a time.
+You can also run the self-test inside the app, even without internet. Choose **Help > Run self-test** on a computer, or **Menu > Run self-test** on a phone. It checks instructions, flags, T-states, stepping back, Lab devices, the examples and the course programs. Addition, subtraction, logic and comparison are checked with every pair of 8-bit values. All six modes of the 8253 are compared with a second model that counts one clock at a time.
 
 ### Known limits
 
@@ -153,10 +180,24 @@ Found a wrong result? Please [open an issue](https://github.com/Henrywambua254/m
 | **Code** | Assemble as you type, step forwards and back, drag the timeline, set breakpoints, watch values, and find and replace text |
 | **Predict mode** | Work out A, carry and zero before each result appears, then see why you were right or wrong |
 | **Disassembly** | See memory as instructions, with the meaning of every byte |
+| **Profile** | See how often each line runs and how many T-states it takes, with a total |
 | **Inside CPU** | Follow bytes along the buses, see carries bit by bit, and view flowcharts and signals |
 | **Lab** | Connect devices, set up an 8255 or an 8253, send interrupts and change the memory map |
 | **Learn** | Follow the course, use the tools, practise, and solve challenges that are marked for you |
 | **Compare** | Run both CPUs side by side, translate between them, and see BASIC become machine code |
+| **Guide** | Learn how everything works, on every device, and search the answers to common questions |
+
+### Help while you type
+
+- **Automatic capitals:** `ld a, b` becomes `LD A, B` when you finish the word. Labels, comments and text in quotes are never changed. You can turn it off under **Options**.
+- **Clear errors:** each message names the word, takes you to the line, and offers a fix for many common mistakes.
+
+### Made for phones
+
+- The line you are typing stays in view, with the coding keys above the keyboard.
+- A, B, PC and the flags show under your program as you step.
+- Lessons keep the task on screen while you write your answer.
+- The dark theme and every main screen work on small phones.
 
 ### The course
 
@@ -173,7 +214,7 @@ The course also teaches you to plan a program, with an algorithm, a flowchart an
 
 The tutorial has seven short chapters, from running your first program to making a lab report. You can do them in any order.
 
-There are 30 example programs for each CPU. They cover loops, arithmetic, the stack, tables, ports, delays, sorting, interrupts and real devices. Examples that use Lab devices set them up for you.
+There are 30 example programs for each CPU. They cover loops, arithmetic, the stack, tables, ports, delays, sorting, interrupts and real devices. Examples that use Lab devices set them up for you, and a line at the top of the Lab says what to do.
 
 ### Lab devices
 
@@ -184,9 +225,9 @@ There are 30 example programs for each CPU. They cover loops, arithmetic, the st
 | **Both** | I/O terminal with its own keyboard and screen |
 | **Support chips** | 8255 for input and output, and an 8253 timer with three counters |
 
-The ADC and the 8253 can also send interrupts. MicroTwin warns you when two devices share a port.
+The ADC and the 8253 can also send interrupts. MicroTwin warns you when two devices share a port, and when a program only looks stuck because the speed is low.
 
-On a computer, you can drag and resize the devices and panels. The layout returns to normal the next time you open MicroTwin.
+The Lab keeps its devices, speed and chip settings for the next time you open MicroTwin. On a computer, you can also drag and resize the devices and panels. That layout returns to normal the next time you open it.
 
 ### Learning tools
 
@@ -205,7 +246,6 @@ You can export a program as Intel HEX, as a binary file, or as a listing that sh
 ### Also included
 
 - Explanations of each instruction in plain English
-- Error messages that take you to the line, with a fix for many common mistakes
 - Fixes for code written for the other CPU
 - Clean-up of code pasted from a PDF
 - Warnings for common mistakes, such as a `PUSH` without a `POP`
@@ -219,6 +259,7 @@ You can export a program as Intel HEX, as a binary file, or as a listing that sh
 
 | Key | Action |
 |---|---|
+| F1 | Open the guide |
 | F8 | Run or pause |
 | F10 | Step |
 | F9 | Step back |
@@ -230,15 +271,11 @@ You can export a program as Intel HEX, as a binary file, or as a listing that sh
 | Ctrl+O | Open a program |
 | Ctrl+P | Create a lab report |
 
-## Use it offline
-
-MicroTwin works without internet after your first visit or installation. You need internet only to sign in, sync, update or make a share link. Share links can only be made on the website.
-
 ## Privacy
 
 - **Guests:** your work stays on your device. On a shared computer, clear your report details and remove saved programs when you finish.
 - **Accounts:** your email, course progress, saved programs, lab report details and which fun facts you have seen are stored in Firebase, where the project owner can access them. Report details may include the names and registration numbers of group members. You can delete your account at any time.
-- **Usage totals:** the website and Windows app count anonymous daily totals, such as visits, app opens, first installs and which tabs were used. They do not record who you are. You can turn this off under **Options**.
+- **Usage totals:** the website and Windows app count anonymous daily totals, such as visits, which parts were used, roughly how long, the time of day, and whether it was on a computer, a phone or the Windows app. They do not record who you are. You can turn this off under **Options**.
 - **Updates:** the Windows app contacts GitHub to look for a new version. It does not send your programs or account details.
 
 Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privacy.html).
@@ -265,6 +302,7 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | File | Contents |
 |---|---|
 | `index.html` | The simulator |
+| `guide.html` | The guide for beginners, on the web and inside the app |
 | `undocumented.js` | Undocumented Z80 instructions and flags |
 | `extras.js` | Timeline, watch list, logic analyser, saved programs and share links |
 | `opening.js` | The first fun facts and the animation setting |
@@ -289,6 +327,10 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 | `peripherals.js` | DAC and scope, ADC, 4-digit display and 8253 timer |
 | `start.js` | The opening screen |
 | `update.js` | Update checks and messages |
+| `getapp.js` | Microsoft Store and direct download links on the website |
+| `touch.js` | Typing on phones, live values and touch controls |
+| `helplink.js` | Opens the guide inside the app |
+| `assist.js` | Automatic capitals, and Lab settings that are remembered |
 | `store.json` | The newest version in Microsoft Store, for the update message |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and Home Screen icons |
 | `signin.html` | Browser sign-in for the Windows app |
@@ -304,8 +346,8 @@ Read the full [privacy policy](https://henrywambua254.github.io/microtwin/privac
 Corrections, lessons, examples and translations are welcome.
 
 1. Make your change.
-2. If you edited a script listed at the end of `index.html`, raise the version number in all of those links.
-3. Run **Help > Run self-test** on a computer and a phone, and check that everything passes.
+2. If you edited a script listed at the end of `index.html`, raise the version number in all of those links. The offline copy reads the same list, so a new script is saved for offline use too.
+3. Run the self-test on a computer and a phone, and check that everything passes.
 4. If you changed how a CPU works, run the accuracy tests in **Actions** too.
 5. Send a pull request that explains what you changed.
 
