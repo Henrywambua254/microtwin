@@ -31,25 +31,31 @@ css.textContent=`
 #gline button{flex:none}
 @media print{#gline{display:none}}
 @media screen{
+/* the page itself keeps one column, whatever opens or closes */
+body.ph{display:flex!important;flex-direction:column;margin:0!important;gap:0!important}
 /* typing view */
-body.ph.ty #tybar{display:block;order:-1;flex:none;background:var(--menu);border-bottom:1px solid var(--edge);padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+body.ph.ty #tybar{display:block;order:-1;flex:none;width:100%;max-width:100vw;background:var(--menu);border-bottom:1px solid var(--edge);padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
 #tybar .r{display:flex;align-items:center;gap:8px}
 #tyline{flex:1;min-width:0;font-size:15px;line-height:19px;font-weight:600;max-height:38px;overflow:hidden}
 #tyline.bad{color:var(--err)}
-body.ph #tybar .r button{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:600}
+body.ph #tybar .r button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:600}
 body.ph #tycheck{background:#3f7d46;border-color:#2f6236;color:#fff}
-body.ph #tytask{display:block;width:100%;min-height:0;margin-top:5px;padding:5px 0;border:0;border-radius:0;background:none;text-align:left;font-size:14px;line-height:19px;max-height:48px;overflow:hidden;white-space:normal}
-body.ph #tytask[aria-expanded=true]{max-height:30vh;overflow:auto;font-weight:400}
+body.ph #tytask{display:block;position:relative;width:100%;min-height:0;margin-top:4px;padding:5px 0;border:0;border-radius:0;background:none;text-align:left;font-size:14px;font-weight:400;line-height:19px;max-height:67px;overflow:hidden;white-space:normal;overflow-wrap:break-word}
+#tytask.more::after{content:"Show all";position:absolute;right:0;bottom:5px;padding-left:30px;background:linear-gradient(90deg,transparent,var(--menu) 24px);color:var(--acc);font-weight:600;text-decoration:underline}
+body.ph #tytask[aria-expanded=true]{max-height:30vh;overflow:auto}
+#tytask.more[aria-expanded=true]::after{content:"Show less";position:static;margin-left:8px;padding:0;background:none}
 body.ph #tycheck[hidden],body.ph #tytask[hidden],body.ph.tylow #tytask{display:none}
 body.ph.ty #menubar,body.ph.ty #msgs,body.ph.ty #pbar,body.ph.ty #phead,body.ph.ty #addhome,body.ph.ty #undobar,body.ph.ty #findbar{display:none!important}
 body.ph.ty #work{padding:0!important;gap:0!important}
 body.ph.ty #ws-code{gap:0!important}
-body.ph.ty #ws-code.on{display:flex!important}
-body.ph.ty #ws-code #editor{flex:1 1 0!important;min-height:0!important;border-width:0;border-radius:0}
+body.ph.ty #ws-code.on{display:flex!important;flex-direction:column}
+body.ph.ty #ws-code #editor{flex:1 1 0!important;width:100%;min-height:0!important;border-width:0;border-radius:0}
 body.ph.tv #work{visibility:hidden}
 body.ph.tv textarea.tyf{visibility:visible;position:fixed!important;z-index:14;left:0!important;right:0!important;top:var(--tyt)!important;width:100%!important;height:var(--tyh)!important;min-height:0!important;max-height:none!important;margin:0!important;padding:8px 12px!important;border:0!important;border-radius:0!important;outline:0;box-sizing:border-box;resize:none!important;background:var(--field);color:var(--ink);font-size:16px!important;line-height:24px!important}
+/* coding keys: all of them in view, two rows of eight */
+body.ph.ty #mkeys{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;flex:none;padding:5px 6px;overflow:visible}
+body.ph.ty #mkeys button{width:100%;min-width:0;min-height:40px;height:40px;padding:0;border-radius:7px;font-size:14px}
 body.ph.ty #mkeys [data-done]{display:none}
-body.ph #mkeys button{border-radius:8px;min-width:44px}
 /* buttons, header, tabs */
 body.ph button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body.ph button:active:not(:disabled){filter:brightness(.92)}
@@ -115,7 +121,12 @@ body.ph #msheet{left:0;right:0;width:100%;max-width:640px;margin:auto auto 0;bor
 @media screen and (min-height:501px){body.ph button,body.ph select{min-height:44px}}
 @media screen and (max-height:500px){
 body.ph #pcpu button,body.ph #mmenu,body.ph #mnow .links button{min-height:36px}
-body.ph #tybar .r button{min-height:34px}
+}
+/* sideways phones: the coding keys fit in one row */
+@media screen and (min-width:560px){
+body.ph.ty #mkeys{grid-template-columns:repeat(16,minmax(0,1fr))}
+body.ph.ty #mkeys button{font-size:13px;min-height:36px;height:36px}
+body.ph #tybar .r button{min-height:38px}
 }
 @media screen and (max-width:380px){
 body.ph #pcpu button{padding:0 10px}body.ph #mmenu{padding:0 12px}
@@ -124,6 +135,7 @@ body.ph #pane .prof td,body.ph #pane .prof th{padding-left:3px;padding-right:3px
 }
 @media screen and (max-width:350px){
 body.ph #brand svg{display:none}body.ph #ptabs button{font-size:12px}
+body.ph.ty #mkeys button{font-size:13px}
 }
 @media (prefers-reduced-motion:no-preference){
 body.ph #msheet[open]{animation:tyup .18s ease-out}
@@ -131,13 +143,15 @@ body.ph #msheet[open]{animation:tyup .18s ease-out}
 }`;
 document.head.append(css);
 
-/* Remove two older rules: hover colours that stay after a tap on a touch screen,
-   and a phone rule that stopped the Tutorial from placing its own box. */
+/* Remove older rules that break phones:
+   .kb        an unused terminal style with the same name as the "keyboard is open" mark on the page
+   button:hover  colours that stay after a tap on a touch screen
+   #tour      a phone rule that stopped the Tutorial from placing its own box */
 const touchOnly=matchMedia('(hover:none)').matches;
 function drop(list){
   for(let i=list.cssRules.length-1;i>=0;i--){
     const r=list.cssRules[i],s=r.selectorText;
-    if(s!==undefined){if(s==='body.ph #tour'||(touchOnly&&/^button:hover/.test(s)))list.deleteRule(i)}
+    if(s!==undefined){if(/^\.kb(?![\w-])/.test(s)||s==='body.ph #tour'||(touchOnly&&/^button:hover/.test(s)))list.deleteRule(i)}
     else if(r.cssRules&&r.deleteRule)drop(r);
   }
 }
@@ -204,10 +218,17 @@ function lineText(){
     lineBox.className='bad';lineBox.textContent=`Line ${e.i+1}: ${e.m}`;
   },900);
 }
+/* A long task shows three lines and "Show all". */
+function longTask(){
+  if(taskBox.hidden||taskBox.getAttribute('aria-expanded')==='true')return;
+  const more=taskBox.scrollHeight>taskBox.clientHeight+2;
+  if(taskBox.classList.contains('more')!==more)taskBox.classList.toggle('more',more);
+}
 function place(){
   const t=field;if(!t)return;
   const low=!!view&&view.height<270;
   if(B.classList.contains('tylow')!==low)B.classList.toggle('tylow',low);
+  longTask();
   if(t!==ta){
     const y=bar.getBoundingClientRect().bottom,k=$('#mkeys').getBoundingClientRect(),end=k.height?k.top:B.getBoundingClientRect().bottom;
     t.style.setProperty('--tyt',y+'px');t.style.setProperty('--tyh',Math.max(60,end-y)+'px');
@@ -219,7 +240,7 @@ function enter(t){
   for(const a of['autocapitalize','autocorrect','autocomplete'])t.setAttribute(a,'off');
   const lesson=t.id==='cosrc',card=lesson&&t.closest('.cocard'),p=card&&card.querySelector('p');
   checkBtn.hidden=!lesson;
-  taskBox.hidden=!p;taskBox.textContent=p?p.textContent:'';taskBox.setAttribute('aria-expanded','false');
+  taskBox.hidden=!p;taskBox.textContent=p?p.textContent:'';taskBox.className='';taskBox.setAttribute('aria-expanded','false');
   if(t!==ta){box=t.closest('.ws');boxTop=box?box.scrollTop:0;t.classList.add('tyf');B.classList.add('tv')}
   B.classList.add('ty');
   lineText();place();tops();
@@ -245,7 +266,7 @@ if(view){view.addEventListener('resize',moved);view.addEventListener('scroll',mo
 addEventListener('resize',()=>setTimeout(tops,80));
 bar.addEventListener('mousedown',e=>e.preventDefault());
 $('#tydone').onclick=()=>{if(field){field.blur();sync()}};
-taskBox.onclick=()=>{taskBox.setAttribute('aria-expanded',taskBox.getAttribute('aria-expanded')!=='true');place()};
+taskBox.onclick=()=>{taskBox.setAttribute('aria-expanded',taskBox.getAttribute('aria-expanded')!=='true');taskBox.scrollTop=0;place()};
 checkBtn.onclick=()=>{
   if(!field)return;
   field.blur();sync();ACT.cocheck();
@@ -480,10 +501,19 @@ if(app.ws==='learn')drawLearn();
 if(app.ws==='cmp')cmpHead();
 render();drawPane(true);tint();tops();
 
+/* Marks the page as "keyboard open" for a moment and checks that no part changes its layout. */
+function keyboardIsQuiet(){
+  const parts=[$('#gut'),...$$('#left>.ws')],look=()=>parts.map(e=>getComputedStyle(e).display).join();
+  const had=B.classList.contains('kb');B.classList.remove('kb');
+  const before=look();B.classList.add('kb');
+  const after=look();if(!had)B.classList.remove('kb');
+  return before===after;
+}
 const selfTestT=selfTest;
 selfTest=function(){
   const out=selfTestT();
   out.push(['Phone typing: the typed line stays in view',[[0,0],[0,200],[300,200],[180,200]].every(([t,y])=>{const n=seek(t,100,y,20,20);return y>=n&&y+20<=n+100})]);
+  out.push(['Phone typing: opening the keyboard does not break the layout',keyboardIsQuiet()]);
   out.push(['Phone finish: typing bar and Reset exist',['#tybar','#tyline','#tycheck','#tydone','#preset'].every(q=>$(q))]);
   out.push(['Lab guide line: every Lab example says what to do',EX.every(e=>{const x=INFO[e.n];return !x||!x.devs||!x.devs.length||['z80','i8085'].every(k=>todo(x,k))})]);
   out.push(['Unknown instruction: the message names the whole word',[['i8085','an 8085'],['z80','a Z80']].every(([id,n])=>assemble('BAD1',id).errs.some(e=>e.m===`"BAD1" is not ${n} instruction.`))]);
