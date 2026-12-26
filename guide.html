@@ -1,0 +1,650 @@
+<!doctype html>
+<!-- MicroTwin guide. Copyright (c) 2026 Henry Wambua. MIT licence. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MicroTwin guide</title>
+<meta name="description" content="Everything about MicroTwin, the free Z80 and 8085 simulator: how to install it on any device, use it without internet, write programs, use the Lab, make reports and fix problems.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+/* Opened inside MicroTwin: use the app's theme and hide this page's own top bar. */
+{const q=new URLSearchParams(location.search),t=q.get('theme'),r=document.documentElement;
+if(t==='dark'||t==='light')r.dataset.theme=t;
+if(self!==top)r.classList.add('in')}
+</script>
+<style>
+:root{color-scheme:light;--bg:#d7e6cc;--box:#f3f4ea;--lab:#dcdcdc;--field:#fff;--ink:#1a1a1a;--dim:#4d5249;--edge:#aeb8a2;--menu:#fff;--acc:#2f6b3c;--go:#2f6b3c;--warn:#ffe9cc}
+:root[data-theme=dark]{color-scheme:dark;--bg:#232b26;--box:#2c362f;--lab:#3d4841;--field:#1a201c;--ink:#e6ebe3;--dim:#b3bdb1;--edge:#4f5d53;--menu:#2a332d;--acc:#a5d391;--warn:#584327}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#232b26;--box:#2c362f;--lab:#3d4841;--field:#1a201c;--ink:#e6ebe3;--dim:#b3bdb1;--edge:#4f5d53;--menu:#2a332d;--acc:#a5d391;--warn:#584327}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+html.in{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:var(--menu);border-bottom:1px solid var(--edge);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.in header{display:none}
+header div{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header b{font-size:18px;margin-right:auto}header b span{font-weight:400;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:4px;background:var(--lab);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.go{background:var(--go);border-color:#24512c;color:#fff}
+.btn[hidden]{display:none}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.tabs{display:flex;gap:3px;border-bottom:1px solid var(--edge)}
+.tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 13px;background:var(--lab);color:var(--ink);border:1px solid var(--edge);border-bottom:0;border-radius:4px 4px 0 0;text-decoration:none;font-size:15px;line-height:1.2}
+.tabs a[aria-selected=true]{background:var(--box);font-weight:700;box-shadow:inset 0 3px 0 var(--acc);margin-bottom:-1px;padding-bottom:5px}
+.panel{background:var(--box);border:1px solid var(--edge);border-top:0;padding:24px 28px 28px}
+.panel+.panel{border-top:1px solid var(--edge)}.js .panel+.panel{border-top:0}
+.js .panel[hidden]{display:none}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+h2{font-size:20px;line-height:1.3;margin:32px 0 8px}
+h3{font-size:16px;margin:20px 0 4px}
+p{margin:0 0 12px;max-width:70ch}ul,.plain{margin:0 0 14px;padding-left:22px}li{margin:4px 0;max-width:70ch}
+.lead{font-size:18px}.dim{color:var(--dim)}
+.b{display:inline-block;background:var(--lab);border:1px solid var(--edge);border-radius:3px;padding:0 7px;font-weight:600;line-height:1.5}
+kbd,code{font-family:Consolas,Menlo,monospace;font-size:.94em}
+kbd{background:var(--field);border:1px solid var(--edge);border-bottom-width:2px;border-radius:3px;padding:1px 6px}
+pre{background:var(--field);border:1px solid var(--edge);border-radius:4px;padding:12px 14px;margin:0;overflow:auto;font:15px/1.6 Consolas,Menlo,monospace}
+.ico{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.note,.warn{border-left:4px solid var(--acc);background:var(--field);padding:10px 14px;margin:14px 0;border-radius:0 4px 4px 0}
+.warn{border-left-color:#c77700;background:var(--warn)}
+.note p:last-child,.warn p:last-child{margin:0}
+/* topics on the first tab */
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 8px}
+.topics a{display:block;min-height:44px;padding:10px 13px;background:var(--field);border:1px solid var(--edge);border-radius:4px;color:var(--dim);text-decoration:none;font-size:14px;line-height:1.4}
+.topics b{display:block;color:var(--ink);font-size:16px}
+.topics a:hover{border-color:var(--acc)}
+/* steps that can be ticked off */
+.steps{list-style:none;counter-reset:s;margin:14px 0;padding:0}
+.steps>li{counter-increment:s;position:relative;max-width:none;margin:0;padding:14px 0 14px 56px;border-top:1px solid var(--edge);min-height:56px}
+.steps>li:last-child{border-bottom:1px solid var(--edge)}
+.steps>li>p{margin:4px 0 0}
+.steps>li::before,.steps .n{position:absolute;left:4px;top:9px;width:36px;height:36px;border:1px solid var(--acc);border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:600;line-height:1;color:var(--acc);background:var(--field)}
+.steps>li::before{content:counter(s)}.steps.on>li::before{content:none}
+.steps .n{padding:0;font-family:inherit;cursor:pointer}.steps .n::after{content:"";position:absolute;inset:-6px}
+.steps .done>.n{background:var(--go);border-color:var(--go);color:transparent}
+.steps .done>.n::before{content:"";position:absolute;left:13px;top:7px;width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.reset{background:none;border:0;padding:8px 0;min-height:44px;font:inherit;font-size:14px;color:var(--acc);text-decoration:underline;cursor:pointer}
+.reset[hidden]{display:none}
+/* this device */
+.device{border:1px solid var(--edge);background:var(--field);border-radius:4px;padding:14px 16px;margin:20px 0}
+.device h2{margin:0 0 6px;font-size:17px}.device dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0 0 12px}
+.device dt{color:var(--dim)}.device dd{margin:0;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--edge)}
+th{color:var(--dim);font-weight:600}tbody th{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.two h3{margin-top:0}
+/* labelled pictures of the app */
+.pic{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;margin:14px 0}
+.pic ol{margin:0;padding-left:24px}.pic li{margin:7px 0}
+.phone{width:248px;border:7px solid #3a403b;border-radius:24px;background:#d7e6cc;color:#1a1a1a;overflow:hidden;font-size:11px;line-height:1.35}
+.phone>div,.screen>div{position:relative}
+.phone .h{display:flex;gap:4px;align-items:center;background:#fff;padding:7px 27px 7px 8px}.phone .h b{margin-right:auto}
+.phone i,.screen i{font-style:normal;border:1px solid #aeb8a2;background:#fff;border-radius:3px;padding:2px 6px}
+.phone .c{margin:7px;background:#fff;border:1px solid #aeb8a2;padding:7px;font-family:Consolas,Menlo,monospace;white-space:pre;height:104px}
+.phone .v{margin:0 7px 7px;background:#e9ebdc;border:1px solid #aeb8a2;padding:6px 8px;line-height:1.9}
+.phone .g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 27px 6px 6px;background:#fff;text-align:center;border-top:1px solid #aeb8a2}
+.phone .g i{padding:5px 0}.phone .run{background:#3f7d46;color:#fff}
+.screen{width:100%;max-width:520px;border:1px solid #6d776a;background:#d7e6cc;color:#1a1a1a;font-size:12px;line-height:1.4}
+.screen .m{background:#fff;padding:5px 30px 5px 8px;border-bottom:1px solid #aeb8a2;white-space:nowrap;overflow:hidden}
+.screen .t{display:flex;flex-wrap:wrap;gap:4px;padding:6px 30px 6px 8px}
+.screen .w{display:grid;grid-template-columns:1.7fr 1fr;gap:6px;padding:0 8px 8px}
+.screen .w div{position:relative;background:#fff;border:1px solid #aeb8a2;padding:6px 8px;min-height:86px}.screen .w div:nth-child(n+2){background:#e9ebdc}.screen .w div:last-child{grid-column:1/-1;min-height:46px;padding-right:30px}
+.num{position:absolute;right:4px;top:4px;width:19px;height:19px;border-radius:50%;background:#a84f00;color:#fff;display:grid;place-items:center;font:700 11px/1 Arial,sans-serif}
+.pic.wide{grid-template-columns:minmax(0,520px) 1fr}
+/* questions */
+#q{width:100%;min-height:46px;border:1px solid var(--edge);border-radius:4px;background:var(--field);color:var(--ink);font:inherit;padding:8px 12px}
+details{border-bottom:1px solid var(--edge)}
+summary{cursor:pointer;padding:12px 4px;font-weight:600;min-height:44px}
+details>:not(summary){margin-left:4px}details>:last-child{margin-bottom:14px}
+.next{display:flex;justify-content:flex-end;margin-top:28px}
+footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:14px}
+:focus-visible{outline:3px solid #2b7bbf;outline-offset:2px}
+@media(max-width:760px){
+.wrap{padding:10px 10px 28px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:0;margin-bottom:8px}
+.tabs a{border:1px solid var(--edge);border-radius:6px;padding:4px 3px;font-size:13px}
+.tabs a[aria-selected=true]{margin:0;padding:4px 3px;box-shadow:inset 0 -3px 0 var(--acc)}
+.panel,.panel+.panel,.js .panel+.panel{border:1px solid var(--edge);border-radius:6px;padding:18px 14px 20px}
+h1{font-size:23px}h2{font-size:18px}.lead{font-size:17px}
+.topics{grid-template-columns:minmax(0,1fr)}
+.two,.pic,.pic.wide{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}
+header .btn{padding:0 13px}
+.stack thead{display:none}.stack,.stack tbody,.stack tr,.stack th,.stack td{display:block}
+.stack tr{border:1px solid var(--edge);background:var(--field);border-radius:4px;padding:10px 12px;margin-bottom:10px}
+.stack th,.stack td{border:0;padding:2px 0}.stack th{font-size:17px}.stack td::before{content:attr(data-l) ": ";color:var(--dim)}
+}
+@media print{header,.tabs,.next,.device,.reset,.topics,#find,.btn{display:none!important}body,.panel{background:#fff;color:#000}.panel,.js .panel[hidden]{display:block!important;border:0;padding:0 0 20px}.steps>li,details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><b>MicroTwin <span>guide</span></b><a class="btn go" href="./">Open MicroTwin</a></div></header>
+<div class="wrap">
+<nav class="tabs" aria-label="Guide sections">
+<a href="#start">Start here</a><a href="#android">Android</a><a href="#iphone">iPhone</a><a href="#windows">Windows</a><a href="#browser">Browser</a><a href="#first">First program</a><a href="#features">Features</a><a href="#questions">Questions</a>
+</nav>
+
+<section class="panel" id="start">
+<h1>Everything about MicroTwin</h1>
+<p class="lead">MicroTwin is a free app that behaves like a real Z80 or 8085 microprocessor. You type a program, run it one line at a time, and see exactly what changes inside the chip.</p>
+<p>It works on phones, tablets and computers, and it keeps working <b>without internet</b> after the first visit. You do not need an account.</p>
+<h2>What do you need?</h2>
+<div class="topics">
+<a href="#first"><b>Write my first program</b>From zero, in about ten minutes</a>
+<a href="#screens"><b>Understand the screens</b>What each part of the app is for</a>
+<a href="#words"><b>Learn the words</b>Register, flag, stack and more</a>
+<a href="#learn"><b>Follow the course</b>78 lessons on programming and theory</a>
+<a href="#lab"><b>Use lights, keypads and displays</b>The Lab and its devices</a>
+<a href="#tools"><b>Save, open or share a program</b>And where to find every tool</a>
+<a href="#pdf"><b>Make a lab report</b>As a PDF, alone or as a group</a>
+<a href="#syntax"><b>Write numbers and labels</b>What the assembler accepts</a>
+<a href="#keys"><b>Work faster on a computer</b>Keyboard shortcuts</a>
+<a href="#offline"><b>Use it without internet</b>How it works and how to check</a>
+<a href="#account"><b>Use an account</b>Keep work on all your devices</a>
+<a href="#questions"><b>Fix a problem</b>Search the answers</a>
+</div>
+<div class="device" id="device">
+<h2>This device</h2>
+<dl><dt>Device</dt><dd id="d-kind">Checking</dd><dt>Internet</dt><dd id="d-net">Checking</dd><dt>Offline copy</dt><dd id="d-off" role="status">Checking</dd><dt>Opened from</dt><dd id="d-from">Checking</dd></dl>
+<div class="row"><a class="btn go" id="d-go" href="#browser">Show me the steps</a><button class="btn" type="button" id="d-share">Send this guide to a friend</button></div>
+</div>
+<div class="warn" id="inapp" hidden><p><b>You opened this inside another app.</b> Installing and offline use may not work here. Open the menu in the corner of the screen and choose to open the page in Chrome or Safari, or copy the link and paste it there.</p><p><button class="btn" type="button" data-copy="https://henrywambua254.github.io/microtwin/">Copy the MicroTwin link</button></p></div>
+<h2>Four ways to use it</h2>
+<table class="stack">
+<thead><tr><th>Where</th><th>Best for</th><th>What you do</th><th>Without internet</th><th>Updates</th></tr></thead>
+<tbody>
+<tr><th><a href="#android">Android phone or tablet</a></th><td data-l="Best for">Learning anywhere</td><td data-l="What you do">Open it in Chrome and add it to your Home Screen</td><td data-l="Without internet">Yes, after the first visit</td><td data-l="Updates">By itself, when online</td></tr>
+<tr><th><a href="#iphone">iPhone or iPad</a></th><td data-l="Best for">Learning anywhere</td><td data-l="What you do">Open it in Safari and add it to your Home Screen</td><td data-l="Without internet">Yes, after opening it once from the icon</td><td data-l="Updates">By itself, when online</td></tr>
+<tr><th><a href="#windows">Windows app</a></th><td data-l="Best for">Your own laptop</td><td data-l="What you do">Install it from Microsoft Store</td><td data-l="Without internet">Yes, always</td><td data-l="Updates">Microsoft Store, or a message inside the app</td></tr>
+<tr><th><a href="#browser">Any computer browser</a></th><td data-l="Best for">School computers, Mac, Linux and Chromebook</td><td data-l="What you do">Open the link</td><td data-l="Without internet">Yes, after the first visit</td><td data-l="Updates">By itself, when online</td></tr>
+</tbody></table>
+<div class="next"><a class="btn" href="#first">Next: First program</a></div>
+</section>
+
+<section class="panel" id="android">
+<h1>MicroTwin on an Android phone or tablet</h1>
+<p class="lead">You do not need Google Play. Add MicroTwin from the browser and it gets its own icon, opens full screen and works without data.</p>
+<h2>Install it</h2>
+<p class="dim">Tap a number to tick off a step.</p>
+<ol class="steps">
+<li>Connect to the internet and open <b>Chrome</b>.</li>
+<li>Go to <b>henrywambua254.github.io/microtwin</b>
+<p><button class="btn" type="button" data-copy="https://henrywambua254.github.io/microtwin/">Copy the link</button></p></li>
+<li>Tap <span class="b">Start</span>.</li>
+<li>Wait for the message <b>"Ready. MicroTwin now works without internet."</b>
+<p class="dim">It appears once, at the top of the screen. If you miss it, look at Offline copy in the <a href="#device">Start here</a> tab.</p></li>
+<li>Add the icon. If a card says <b>Install MicroTwin</b>, tap <span class="b">Add to Home Screen</span>.
+<p>If there is no card, tap the three dots <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.4"/></svg> at the top right of Chrome, tap <span class="b">Add to Home screen</span>, then <span class="b">Install</span>.</p>
+<p><button class="btn go inst" type="button" hidden>Install MicroTwin now</button></p></li>
+<li>Go to your Home Screen or app list and open <b>MicroTwin</b> from its icon.</li>
+</ol>
+<h2>Check that it works offline</h2>
+<ol class="steps">
+<li>Close MicroTwin completely.</li>
+<li>Turn on <b>airplane mode</b>, and make sure Wi-Fi is off too.</li>
+<li>Open MicroTwin from its icon, then open a lesson. If it opens, you can use it anywhere without data.</li>
+</ol>
+<h2>If you use another browser</h2>
+<p>In Samsung Internet, Firefox, Edge or Opera, open the browser menu and look for <b>Install</b>, <b>Add page to</b> or <b>Add to Home screen</b>. If you cannot find it, use Chrome.</p>
+<h2>If the link opened inside WhatsApp or another app</h2>
+<p>Tap the three dots in the corner and choose <b>Open in Chrome</b> or <b>Open in browser</b>, then start again from step 3.</p>
+<h2 id="phone-screen">Find your way around</h2>
+<div class="pic">
+<div class="phone" role="img" aria-label="The Code screen on a phone. The parts are listed beside it.">
+<div class="h"><b>MicroTwin</b><i>Z80</i><i>8085</i><i>Menu</i><span class="num">1</span></div>
+<div class="c">1  LD A,08H
+2  LD B,05H
+3  ADD A,B
+4  HALT<span class="num">2</span></div>
+<div class="v">A 0D &nbsp; B 05 &nbsp; PC 0005<br>A: 08 to 0D<br><i>Registers</i> <i>Memory</i><span class="num">3</span></div>
+<div class="g"><i>Reset</i><i>Back</i><i>Step</i><i class="run">Run</i><span class="num">4</span></div>
+<div class="g"><span>Code</span><span>CPU</span><span>Lab</span><span>Learn</span><span class="num">5</span></div>
+</div>
+<ol>
+<li><b>Top bar.</b> Choose Z80 or 8085. <b>Menu</b> has this guide, examples, your programs, reports and settings.</li>
+<li><b>Your program.</b> Tap it to type. A row of common keys appears above the keyboard, and <b>Done</b> closes the keyboard.</li>
+<li><b>What just changed.</b> The last instruction, in plain words. <b>Registers</b> and <b>Memory</b> show more.</li>
+<li><b>Controls.</b> <b>Step</b> runs one instruction. <b>Run</b> runs everything. <b>Back</b> undoes one. <b>Reset</b> starts again.</li>
+<li><b>Screens.</b> Your program, the inside of the CPU, the Lab and the lessons.</li>
+</ol>
+</div>
+<h2>Remove it</h2>
+<p>Press and hold the icon, then choose <b>Uninstall</b>. Save anything you want to keep first, or sign in so it is kept in your account.</p>
+<div class="next"><a class="btn" href="#first">Next: First program</a></div>
+</section>
+
+<section class="panel" id="iphone">
+<h1>MicroTwin on an iPhone or iPad</h1>
+<p class="lead">You do not need the App Store. Add MicroTwin from Safari and it gets its own icon, opens full screen and works without data.</p>
+<h2>Install it</h2>
+<p class="dim">Tap a number to tick off a step.</p>
+<ol class="steps">
+<li>Connect to the internet and open <b>Safari</b>.</li>
+<li>Go to <b>henrywambua254.github.io/microtwin</b>
+<p><button class="btn" type="button" data-copy="https://henrywambua254.github.io/microtwin/">Copy the link</button></p></li>
+<li>Tap the <b>Share</b> button <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10H6v11h12V10h-2M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg>.
+<p class="dim">On newer iPhones, tap the three dots beside the address first, then Share.</p></li>
+<li>Scroll down and tap <span class="b">Add to Home Screen</span>. If you see <b>Open as Web App</b>, leave it on.</li>
+<li>Tap <span class="b">Add</span>.</li>
+<li><b>Stay online</b> and open MicroTwin from its new icon. Tap <span class="b">Start</span>, then wait for <b>"Ready. MicroTwin now works without internet."</b>
+<p>Do not skip this step. An iPhone can keep the icon's files apart from Safari's, so the icon needs one visit of its own.</p></li>
+</ol>
+<h2>Check that it works offline</h2>
+<ol class="steps">
+<li>Close MicroTwin completely.</li>
+<li>Turn on <b>airplane mode</b>, and make sure Wi-Fi is off too.</li>
+<li>Open it from the icon, then open a lesson. If it opens, you are done.</li>
+</ol>
+<div class="note"><p><b>Always use the icon, not Safari.</b> Safari can clear a website's saved data if you do not visit for a while. Work you did in Safari may also not appear in the icon. <a href="#account">Signing in</a> keeps your work in both.</p></div>
+<h2>Find your way around</h2>
+<p>The screens are the same as on Android: the top bar has <b>Z80</b>, <b>8085</b> and <b>Menu</b>, the controls are near the bottom, and the four screens are below them. See the <a href="#phone-screen">labelled picture</a>.</p>
+<h2>Remove it</h2>
+<p>Press and hold the icon, choose <b>Remove App</b>, then <b>Delete</b>. This also deletes work saved only on this phone.</p>
+<div class="next"><a class="btn" href="#first">Next: First program</a></div>
+</section>
+
+<section class="panel" id="windows">
+<h1>The Windows app</h1>
+<p class="lead">For Windows 10 and 11. It has its own window and works without internet from the first time you open it.</p>
+<h2>Easiest: Microsoft Store</h2>
+<ol class="steps">
+<li>Open the MicroTwin page in Microsoft Store.
+<p><a class="btn go" href="https://apps.microsoft.com/detail/9P8P10MWD9F4" target="_blank" rel="noopener">Open Microsoft Store</a></p></li>
+<li>Choose <span class="b">Get</span> or <span class="b">Install</span>. It is free.</li>
+<li>Choose <span class="b">Open</span>, or press the Windows key and type <b>MicroTwin</b>.</li>
+</ol>
+<h2>Without Microsoft Store</h2>
+<p>Use this if your computer has no Store. You need 64-bit Windows, which nearly every Windows 10 and 11 computer has.</p>
+<ol class="steps">
+<li>Open the download page.
+<p><a class="btn" href="https://github.com/Henrywambua254/microtwin/releases/latest" target="_blank" rel="noopener">Open the download page</a></p></li>
+<li>Under <b>Assets</b>, choose the file that ends in <b>.exe</b>.</li>
+<li>If the browser says the file is not commonly downloaded, choose <b>Keep</b>.</li>
+<li>Open the file when the download finishes.</li>
+<li>If Windows shows <b>"Windows protected your PC"</b>, choose <span class="b">More info</span>, then <span class="b">Run anyway</span>.</li>
+</ol>
+<div class="warn"><p><b>Why does Windows warn you?</b> The installer has no paid signing certificate, so Windows does not recognise it. Only continue if you downloaded it from the page above. The Microsoft Store version avoids this.</p></div>
+<h2>Updates</h2>
+<ul>
+<li><b>From Microsoft Store:</b> the Store updates it for you.</li>
+<li><b>From the download page:</b> MicroTwin tells you when a new version is ready. Choose <span class="b">Update now</span> or <span class="b">Remind me later</span>. Your programs are kept.</li>
+<li>To check yourself, choose <b>Help</b>, then <b>Check for updates</b>.</li>
+</ul>
+<h2 id="computer-screen">Find your way around</h2>
+<div class="pic wide">
+<div class="screen" role="img" aria-label="The Code screen on a computer. The parts are listed beside it.">
+<div class="m">File &nbsp; Run &nbsp; Examples &nbsp; Options &nbsp; Help &nbsp; Guide<span class="num">1</span></div>
+<div class="t"><i>Z80</i><i>8085</i><i>Run</i><i>Step</i><i>Back</i><i>Step over</i><i>Reset</i><span class="num">2</span></div>
+<div class="t"><i>Code</i><i>Inside CPU</i><i>Lab</i><i>Learn</i><i>Compare</i><span class="num">3</span></div>
+<div class="w"><div>1 &nbsp; LD A,08H<br>2 &nbsp; LD B,05H<br>3 &nbsp; ADD A,B<br>4 &nbsp; HALT<span class="num">4</span></div><div>Registers<br>A 0D<br>B 05<span class="num">5</span></div><div>Memory, I/O ports, Stack, Breakpoints<span class="num">6</span></div></div>
+</div>
+<ol>
+<li><b>Menus.</b> Files, examples, settings, help and this guide.</li>
+<li><b>Controls.</b> Choose the CPU, then step or run.</li>
+<li><b>Screens.</b> Five different views of the same program.</li>
+<li><b>Your program.</b> Click and type.</li>
+<li><b>Registers and flags.</b> They change as you step.</li>
+<li><b>Memory and more.</b> Choose a tab to see it.</li>
+</ol>
+</div>
+<div class="note"><p>The Windows app and the website keep their work separately. <a href="#account">Sign in</a> to the same account in both to have your saved programs and progress everywhere.</p></div>
+<h2>Remove it</h2>
+<p>Open Windows <b>Settings</b>, then <b>Apps</b>, <b>Installed apps</b> (or <b>Apps and features</b>), find MicroTwin and choose <b>Uninstall</b>.</p>
+<div class="next"><a class="btn" href="#first">Next: First program</a></div>
+</section>
+
+<section class="panel" id="browser">
+<h1>In a computer browser</h1>
+<p class="lead">Nothing to install, so it suits school and library computers. It works on Windows, Mac, Linux and Chromebook.</p>
+<h2>Open it</h2>
+<ol class="steps">
+<li>Open Chrome, Edge, Firefox or Safari.</li>
+<li>Go to <b>henrywambua254.github.io/microtwin</b>
+<p><button class="btn" type="button" data-copy="https://henrywambua254.github.io/microtwin/">Copy the link</button></p></li>
+<li>Choose <span class="b">Start</span>.</li>
+<li>Press <kbd>Ctrl</kbd> + <kbd>D</kbd> to bookmark it. On a Mac, press <kbd>Cmd</kbd> + <kbd>D</kbd>.</li>
+</ol>
+<p>The screen looks the same as the Windows app. See the <a href="#computer-screen">labelled picture</a>.</p>
+<h2>Use it without internet</h2>
+<p>Open it once with internet and wait for <b>"Ready. MicroTwin now works without internet."</b> After that, the same link opens offline in the same browser.</p>
+<h2>Give it its own window</h2>
+<ul>
+<li><b>Chrome or Edge:</b> choose the install icon at the right end of the address bar, or look for <b>Install MicroTwin</b> in the browser menu.</li>
+<li><b>Safari on a Mac:</b> choose <b>File</b>, then <b>Add to Dock</b>.</li>
+<li><b>Windows:</b> the <a href="#windows">Windows app</a> is the better choice.</li>
+</ul>
+<p><button class="btn go inst" type="button" hidden>Install MicroTwin now</button></p>
+<h2>On a shared or school computer</h2>
+<ul>
+<li>If you sign in, clear <b>Keep me signed in on this computer</b>.</li>
+<li>When it asks to copy the progress in this browser into your account, choose <b>Cancel</b>, because it may be someone else's.</li>
+<li>Before you leave, choose <b>Sign out</b>.</li>
+<li>Without an account, use <b>File</b>, then <b>Save program</b>, and take the file with you.</li>
+</ul>
+<div class="next"><a class="btn" href="#first">Next: First program</a></div>
+</section>
+
+<section class="panel" id="first">
+<h1>Your first program</h1>
+<p class="lead">You will make the processor add 8 and 5, and watch it happen one instruction at a time.</p>
+<h2>What you need to know first</h2>
+<p>A processor follows a list of very small instructions. It keeps the numbers it is working on in small boxes called <b>registers</b>. The most important one is <b>A</b>, where most answers end up.</p>
+<p>Numbers are usually written in <b>hexadecimal</b>, which counts 0 to 9 and then A to F. So A is 10, D is 13 and F is 15. The <b>H</b> at the end of <code>05H</code> means "this is hexadecimal".</p>
+<h2>The program</h2>
+<p>The two processors do the same work but use different words.</p>
+<div class="two">
+<div><h3>Z80</h3><pre>LD A,08H    ; put 8 in A
+LD B,05H    ; put 5 in B
+ADD A,B     ; A = A + B
+HALT        ; stop</pre></div>
+<div><h3>8085</h3><pre>MVI A,08H   ; put 8 in A
+MVI B,05H   ; put 5 in B
+ADD B       ; A = A + B
+HLT         ; stop</pre></div>
+</div>
+<p>Anything after <code>;</code> is a note for people. The processor ignores it.</p>
+<h2>Run it</h2>
+<ol class="steps">
+<li>Open MicroTwin and go to <span class="b">Code</span>.</li>
+<li>Choose <span class="b">Z80</span> or <span class="b">8085</span> at the top. Choose the one your course uses. If you do not know, start with Z80.</li>
+<li>Open the example <b>Add two numbers</b>.
+<p>Phone: <b>Menu</b>, then <b>Examples</b>. Computer: <b>Examples</b> at the top.</p></li>
+<li>Press <span class="b">Step</span> once. A becomes <b>08</b>.</li>
+<li>Press <span class="b">Step</span> again. B becomes <b>05</b>.</li>
+<li>Press <span class="b">Step</span> again. A becomes <b>0D</b>, which is 13. That is 8 + 5.</li>
+<li>Press <span class="b">Back</span>. The addition is undone. Press <span class="b">Step</span> to do it again.</li>
+</ol>
+<div class="note"><p><b>That is the whole idea.</b> Whenever a program confuses you, press Step and look at what changed. You cannot break anything, and Back always takes you to the instruction before.</p></div>
+<h2>Now change it</h2>
+<ol class="steps">
+<li>In the first instruction, change <code>08H</code> to <code>09H</code>.</li>
+<li>Press <span class="b">Reset</span>, then <span class="b">Run</span>.</li>
+<li>A should be <b>0E</b>, which is 14.</li>
+<li>Now make a mistake on purpose: change <code>ADD</code> to <code>ADDD</code>. MicroTwin tells you which line is wrong and why. Correct it and the message goes away.</li>
+</ol>
+<h2>Save it</h2>
+<p>Phone: <b>Menu</b>, then <b>My programs</b>. Computer: <b>File</b>, then <b>My programs</b>. Type a name and choose <b>Save current Z80 program</b> (or 8085).</p>
+<h2>What to do next</h2>
+<ol class="plain">
+<li><b>Take the Tutorial.</b> Seven short chapters that point at each part of the app. Phone: <b>Menu</b>, then <b>Tutorial</b>. Computer: <b>Help</b>, then <b>Tutorial</b>.</li>
+<li><b>Open Learn</b> and start with lesson 1.</li>
+<li><b>Try the Lab.</b> Open the example <b>Digital lock</b>, press <b>Run</b>, then press 2, 5, 8 and 0 on the keypad.</li>
+</ol>
+<h2 id="words">Words you will meet</h2>
+<table>
+<tr><th>Register</th><td>A small box inside the processor that holds a number.</td></tr>
+<tr><th>A, or accumulator</th><td>The register that receives most results.</td></tr>
+<tr><th>Flag</th><td>A yes or no mark about the last result. The Zero flag is 1 when the result was zero.</td></tr>
+<tr><th>Carry</th><td>The flag that is 1 when an answer was too big for 8 bits.</td></tr>
+<tr><th>Memory</th><td>A long row of numbered boxes outside the registers.</td></tr>
+<tr><th>Address</th><td>The number of one box in memory, such as 2050H.</td></tr>
+<tr><th>PC</th><td>Program counter: the address of the next instruction.</td></tr>
+<tr><th>SP</th><td>Stack pointer: the address of the top of the stack.</td></tr>
+<tr><th>Stack</th><td>Memory used like a pile of plates. The last value put on is the first taken off.</td></tr>
+<tr><th>Port</th><td>A numbered door between the processor and a device such as a light or keypad.</td></tr>
+<tr><th>Interrupt</th><td>A signal that makes the processor pause its work and deal with something else.</td></tr>
+<tr><th>Machine code</th><td>The numbers your instructions become. The processor only understands these.</td></tr>
+<tr><th>T-state</th><td>One tick of the processor's clock. It measures how long an instruction takes.</td></tr>
+<tr><th>Label</th><td>A name for a place in your program, such as <code>LOOP:</code>, so you can jump to it.</td></tr>
+</table>
+<div class="next"><a class="btn" href="#features">Next: Features</a></div>
+</section>
+
+<section class="panel" id="features">
+<h1>What everything does</h1>
+<h2 id="screens">The five screens</h2>
+<h3>Code</h3>
+<p>Write, run and check programs. It shows mistakes as you type, tells you what each instruction did, and can go backwards. The memory area also has I/O ports, the stack, breakpoints and more. On a phone, tap <b>Memory</b> to see it.</p>
+<h3>Inside CPU</h3>
+<p>See a value travel through the processor, every bit of an addition with its carries, a flowchart of your program, and the signals on the wires.</p>
+<h3 id="lab">Lab</h3>
+<p>Connect your program to devices on the screen: lights, switches, a keypad, a 7-segment and a 4-digit display, an LCD, traffic lights, a stepper motor, a terminal, and analogue input and output. The 8255 and 8253 support chips are there too.</p>
+<ul><li>Many examples set up the right devices for you, and a line at the top says what to do.</li><li>To add a device on a phone, tap <b>Edit</b>, choose one, then <b>Add device</b>. On a computer, use the list at the top of the Lab.</li><li>A device only responds if its <b>port number</b> matches the one in your program.</li></ul>
+<h3 id="learn">Learn</h3>
+<p>43 programming lessons and 35 theory lessons, from the first instruction to interrupts and interfacing. Most have a short read, a program to watch, questions, and a program to write that MicroTwin checks for you. There are also practice questions, challenges and an instruction reference.</p>
+<h3>Compare</h3>
+<p>Run a Z80 and an 8085 program side by side, or translate a program from one to the other. On a phone: <b>Menu</b>, then <b>Compare both CPUs</b>.</p>
+<h2 id="tools">Where to find every tool</h2>
+<table class="stack">
+<thead><tr><th>You want to</th><th>Phone</th><th>Computer</th></tr></thead>
+<tbody>
+<tr><th>Open this guide</th><td data-l="Phone">Menu, Guide</td><td data-l="Computer">Guide in the top bar, or F1</td></tr>
+<tr><th>Open an example</th><td data-l="Phone">Menu, Examples</td><td data-l="Computer">Examples</td></tr>
+<tr><th>See how an example works</th><td data-l="Phone">Menu, About this example</td><td data-l="Computer">Help, About this example</td></tr>
+<tr><th>Save a program in MicroTwin</th><td data-l="Phone">Menu, My programs</td><td data-l="Computer">File, My programs</td></tr>
+<tr><th>Save a program as a file</th><td data-l="Phone">Menu, Save program</td><td data-l="Computer">File, Save program</td></tr>
+<tr><th>Open a file</th><td data-l="Phone">Menu, Open</td><td data-l="Computer">File, Open</td></tr>
+<tr><th>Send a program to someone</th><td data-l="Phone">Menu, Share link</td><td data-l="Computer">File, Share link</td></tr>
+<tr><th>Make a lab report (PDF)</th><td data-l="Phone">Menu, Lab report</td><td data-l="Computer">File, Lab report</td></tr>
+<tr><th>Change how fast it runs</th><td data-l="Phone">Menu, Speed</td><td data-l="Computer">Speed, in the toolbar</td></tr>
+<tr><th>Get back a program you replaced</th><td data-l="Phone">Undo, right after; or Menu, All settings and tools, File</td><td data-l="Computer">Undo, right after; or File, Bring back replaced program</td></tr>
+<tr><th>Test yourself while stepping</th><td data-l="Phone">Menu, All settings and tools, Options, Predict mode</td><td data-l="Computer">Options, Predict mode</td></tr>
+<tr><th>Show less, or more</th><td data-l="Phone">Menu, All settings and tools, Options</td><td data-l="Computer">Options: Beginner, Student or Expert</td></tr>
+<tr><th>Use the dark theme</th><td data-l="Phone">Menu, Dark theme</td><td data-l="Computer">Options, Dark theme</td></tr>
+</tbody></table>
+<h2 id="pdf">Make a lab report</h2>
+<ol class="steps">
+<li>Run your program to the end.</li>
+<li>Open <b>Lab report</b> and fill in your details. Choose <b>Individual</b> or <b>Group</b>, up to 12 members.</li>
+<li>Add a title. The aim, discussion and conclusion are optional.</li>
+<li>Choose <span class="b">Create PDF</span>. In the print window, choose <b>Save as PDF</b>.
+<p>On an iPhone, use the Share button in the print window, then save it to Files. On a computer, turn off <b>Headers and footers</b>.</p></li>
+</ol>
+<h2 id="syntax">How to write numbers and names</h2>
+<table>
+<tr><th><code>25H</code></th><td>Hexadecimal. If it starts with a letter, put 0 in front: <code>0FFH</code>.</td></tr>
+<tr><th><code>25</code></th><td>Decimal.</td></tr>
+<tr><th><code>1010B</code></th><td>Binary.</td></tr>
+<tr><th><code>'A'</code></th><td>The code for a character.</td></tr>
+<tr><th><code>LOOP:</code></th><td>A label.</td></tr>
+<tr><th><code>; note</code></th><td>A comment.</td></tr>
+<tr><th><code>ORG 2000H</code></th><td>Put what follows at address 2000H. Without it, the program starts at 0000H.</td></tr>
+<tr><th><code>DB</code>, <code>DW</code>, <code>DS</code></th><td>Store bytes, store 16-bit words, or leave space.</td></tr>
+<tr><th><code>EQU</code></th><td>Give a number a name.</td></tr>
+</table>
+<h2 id="keys">Keyboard shortcuts on a computer</h2>
+<table>
+<tr><th><kbd>F1</kbd></th><td>This guide</td></tr><tr><th><kbd>F10</kbd></th><td>Step</td></tr><tr><th><kbd>F9</kbd></th><td>Step back</td></tr><tr><th><kbd>F8</kbd></th><td>Run or pause</td></tr><tr><th><kbd>F6</kbd></th><td>Step over a subroutine</td></tr><tr><th><kbd>F4</kbd></th><td>Run to the cursor</td></tr><tr><th><kbd>F7</kbd></th><td>Add or remove a breakpoint</td></tr><tr><th><kbd>Ctrl</kbd> + <kbd>S</kbd></th><td>Save the program as a file</td></tr><tr><th><kbd>Ctrl</kbd> + <kbd>O</kbd></th><td>Open a file</td></tr><tr><th><kbd>Ctrl</kbd> + <kbd>F</kbd></th><td>Find and replace</td></tr><tr><th><kbd>Ctrl</kbd> + <kbd>P</kbd></th><td>Lab report</td></tr>
+</table>
+<p class="dim">On some laptops, hold <kbd>Fn</kbd> as well as the F key.</p>
+<h2>Files it can open and save</h2>
+<table>
+<tr><th>Open</th><td>Programs: <code>.asm .txt .z80 .s</code>. MicroTwin projects: <code>.json</code>. Machine code: Intel HEX and binary files.</td></tr>
+<tr><th>Save</th><td>Program (<code>.asm</code>), project (<code>.json</code>), Intel HEX, binary (<code>.bin</code>) and a listing (<code>.lst</code>).</td></tr>
+</table>
+<h2>Teaching or presenting with it</h2>
+<ul>
+<li>Use <b>Options</b>, then <b>Large text for projectors</b>.</li>
+<li>Send a starting program to the whole class with <b>Share link</b>. Everyone gets their own copy.</li>
+<li>Send this guide with <b>henrywambua254.github.io/microtwin/guide</b>. Add <code>#android</code>, <code>#iphone</code> or <code>#windows</code> to open the right tab.</li>
+<li>To hand it out on paper, open that address in a browser and print it. Every tab is included.</li>
+</ul>
+<div class="next"><a class="btn" href="#questions">Next: Questions</a></div>
+</section>
+
+<section class="panel" id="questions">
+<h1>Questions and problems</h1>
+<div id="find"><label for="q">Search the questions</label><input id="q" type="search" autocomplete="off" placeholder="For example: offline, password, port"><p class="dim" id="qn" role="status"></p></div>
+
+<h2>The basics</h2>
+<details><summary>Is it really free?</summary><p>Yes. There are no adverts, no payments and no locked parts. It is open source under the MIT licence.</p></details>
+<details><summary>Do I need an account?</summary><p>No. You can use every screen as a guest. An account only helps if you use more than one device or want a backup of your work.</p></details>
+<details><summary>I know nothing about programming. Can I use it?</summary><p>Yes. Start with <a href="#first">First program</a>, then the Tutorial, then lesson 1 in Learn. Choose <b>Beginner</b> in Options to hide the advanced parts.</p></details>
+<details><summary>Where do I find this guide again?</summary><p>On a computer or in the Windows app, choose <b>Guide</b> in the top bar or press <kbd>F1</kbd>. On a phone, open <b>Menu</b>, then <b>Guide</b>.</p></details>
+<details><summary>Should I choose Z80 or 8085?</summary><p>Choose the one your course or lecturer uses. They are close relatives, so what you learn on one helps with the other. If you are free to choose, either is fine.</p></details>
+<details><summary>Can I trust its answers?</summary><p>The processors passed all 159 groups of three public test programs (ZEXDOC, ZEXALL and 8085EXM), more than 14 billion instructions. You can also choose <b>Run self-test</b> in the Help menu, or in Menu on a phone. A few rare parts are left out, and the project page lists them.</p></details>
+<details><summary>Does it replace a real trainer board?</summary><p>It lets you write, run and understand programs without a board. It does not teach wiring and soldering, and it does not simulate electrical faults.</p></details>
+<details><summary>How is it different from OshonSoft?</summary><p>MicroTwin is free, covers both processors, runs on phones, can step backwards and includes a course. It is a separate project and is not connected with OshonSoft, Zilog, Intel or Microsoft.</p></details>
+
+<h2 id="offline">Offline and data</h2>
+<details><summary>How can a website work without internet?</summary><p>On your first visit, the browser saves a copy of MicroTwin on your device. After that it opens the saved copy when there is no connection.</p></details>
+<details><summary>How do I check that it is ready?</summary><p>Close MicroTwin, turn on airplane mode with Wi-Fi off, and open it again. If it opens, it works offline. The Windows app always does.</p></details>
+<details><summary>How much data does it use?</summary><p>The first visit downloads the app. Later visits only check for newer files. If you turn off data and Wi-Fi, it uses none.</p></details>
+<details><summary>What still needs internet?</summary><p>Signing in, keeping devices in step, getting updates, creating a share link, and opening someone else's link for the first time.</p></details>
+<details><summary>It does not open offline. What do I do?</summary><ol class="plain"><li>Connect to the internet and open it again from the same icon or browser you use offline.</li><li>Choose Start and leave it open for a minute.</li><li>Close it completely, turn on airplane mode and try again.</li></ol><p>It cannot be saved in a private or incognito window, or if your browser deletes its data when it closes.</p></details>
+<details><summary>I never saw the "Ready" message.</summary><p>It shows once on each device, so you may have missed it. The airplane mode test is the sure way to know.</p></details>
+<details><summary>How do I get the newest version?</summary><p>Open it with internet. If a bar says a newer version is ready, choose <b>Refresh</b>. The Windows app tells you when it has an update.</p></details>
+
+<h2>Installing</h2>
+<details><summary>Is there an app on Google Play or the App Store?</summary><p>No. Add it from your browser instead, using the <a href="#android">Android</a> or <a href="#iphone">iPhone</a> steps. You get an icon, a full screen and offline use.</p></details>
+<details><summary>I cannot find "Add to Home screen".</summary><p>You are probably inside another app such as WhatsApp, or in a private window. Open the link in Chrome on Android, or Safari on iPhone. On an iPhone, scroll down the Share list, because it is often below the first items.</p></details>
+<details><summary>The icon opens a normal browser page with an address bar.</summary><p>A shortcut was added instead of the app. Remove it and add it again. On Android, choose <b>Install</b>. On an iPhone, leave <b>Open as Web App</b> on.</p></details>
+<details><summary>Windows says it protected my PC. Is it safe?</summary><p>Windows shows this for installers without a paid certificate. If you downloaded it from the MicroTwin release page, choose <b>More info</b>, then <b>Run anyway</b>. To avoid the message, use Microsoft Store.</p></details>
+<details><summary>Which phones and browsers work?</summary><p>Any recent version of Chrome, Edge, Safari or Firefox. If something looks wrong, update the browser first.</p></details>
+<details><summary>Can I use it on a Mac, Linux or Chromebook?</summary><p>Yes, in the <a href="#browser">browser</a>. It works offline there too.</p></details>
+
+<h2>Saving your work</h2>
+<details><summary>Where are my programs kept?</summary><p>On your device, in the browser or app you used. If you sign in, programs saved in <b>My programs</b> are kept in your account too.</p></details>
+<details><summary>How do I move my work to another device?</summary><p>The easy way is to sign in with the same account on both. Without an account, use <b>Save program</b> and send yourself the file, or use <b>Share link</b>.</p></details>
+<details><summary>My programs disappeared.</summary><p>Check these in order:</p><ul><li>Are you using the same browser or icon as before? Each keeps its own work.</li><li>Were you signed in before? Sign in again.</li><li>Did someone clear the browser's data? That deletes work that was not in an account.</li></ul></details>
+<details><summary>I replaced my program by accident.</summary><p>Choose <b>Undo</b> in the bar that appears. If it has gone, open the File menu and choose <b>Bring back replaced program</b>. On a phone, the File menu is under <b>Menu</b>, then <b>All settings and tools</b>.</p></details>
+<details><summary>If I share a link, can people change my program?</summary><p>No. They get a copy. Changes you make later are not in the link either, so send a new one.</p></details>
+
+<h2>Writing and running programs</h2>
+<details><summary>It says my word "is not a Z80 instruction" or "is not an 8085 instruction".</summary><p>Check the spelling, then check which CPU is chosen at the top. The two use different words: <code>LD A,05H</code> on a Z80 is <code>MVI A,05H</code> on an 8085.</p></details>
+<details><summary>I press Run and nothing seems to happen.</summary><p>It probably finished before you could see it. Press <b>Reset</b> and use <b>Step</b>, or set the speed to <b>Very slow</b>.</p></details>
+<details><summary>The program never stops.</summary><p>Press <b>Pause</b>. Some programs are meant to repeat for ever, such as traffic lights. If yours is not, look for a jump that always goes back, or a missing <code>HALT</code> (Z80) or <code>HLT</code> (8085).</p></details>
+<details><summary>Why is my answer 0D and not 13?</summary><p>They are the same number. MicroTwin shows hexadecimal, where D means 13.</p></details>
+<details><summary>Why did 200 + 100 give 44?</summary><p>One register holds 0 to 255. 300 does not fit, so 44 stays in A (shown as 2C) and the Carry flag becomes 1. Together they mean 256 + 44.</p></details>
+<details><summary>What is a breakpoint?</summary><p>A place where the program stops so you can look around. Tap or click a line number to add one, and again to remove it.</p></details>
+<details><summary>It warns that SP is 0000H.</summary><p>Your program should say where the stack is before it uses <code>PUSH</code> or <code>CALL</code>. Put <code>LD SP,2100H</code> (Z80) or <code>LXI SP,2100H</code> (8085) at the start.</p></details>
+<details><summary>I cannot see what I am typing on my phone.</summary><p>Open MicroTwin with internet once to get the latest version, then close it and open it again. If it still happens, please <a href="#report">report it</a> with your phone's model.</p></details>
+
+<h2>The Lab</h2>
+<details><summary>My lights or display do nothing.</summary><ul><li>Press <b>Run</b>.</li><li>Check that the port number on the device is the one your program sends to with <code>OUT</code>.</li><li>Try an example first, so you know what a working one looks like.</li></ul></details>
+<details><summary>An example changed my devices. How do I get mine back?</summary><p>Open the Examples menu and choose <b>Bring back my Lab devices</b>. On a phone, it is under <b>Menu</b>, then <b>All settings and tools</b>.</p></details>
+<details><summary>Where are the interrupt buttons on a phone?</summary><p>In the Lab, scroll down and open <b>System settings</b>.</p></details>
+
+<h2 id="account">Accounts and privacy</h2>
+<details><summary>How do I sign in?</summary><p>Phone: <b>Menu</b>, then <b>Sign in or create an account</b>. Computer: the <b>Guest</b> button at the top. Use Google, or an email address and password.</p></details>
+<details><summary>It asks to copy the progress in this browser. What should I choose?</summary><p>On your own device, choose <b>OK</b> to bring your work into the account. On a shared computer, choose <b>Cancel</b>.</p></details>
+<details><summary>I forgot my password.</summary><p>In the sign-in window, type your email and choose <b>Email me a password reset</b>. Check your spam folder too.</p></details>
+<details><summary>The Google window does not open.</summary><p>Allow pop-ups for the site, or open MicroTwin in your normal browser. You can also create an account with an email address and password instead.</p></details>
+<details><summary>What does an account store, and who can see it?</summary><p>Your email, progress, saved programs and any lab report details you save. They are kept in Google Firebase, and Henry Wambua, who runs MicroTwin, can access them. They are not sold. Read the <a href="https://henrywambua254.github.io/microtwin/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p></details>
+<details><summary>Does it track me?</summary><p>It counts daily totals, such as how many times it was opened and whether that was on a phone or a computer. They do not include your name, email or an ID. To turn them off, open Options and clear <b>Share anonymous usage totals</b>.</p></details>
+<details><summary>How do I delete my account?</summary><p>Open your account and choose <b>Delete account</b>. This deletes your progress and saved programs from it and cannot be undone.</p></details>
+
+<h2 id="report">Still stuck?</h2>
+<p>Send the name of your device, what you did, what happened, and a screenshot if you can. If a result is wrong, include the program and the answer you expected.</p>
+<p>Email <a href="mailto:henrywambuajnr@gmail.com?subject=MicroTwin%20help">henrywambuajnr@gmail.com</a></p>
+<div class="row"><button class="btn go" type="button" data-copy="henrywambuajnr@gmail.com">Copy the email address</button><a class="btn" href="https://github.com/Henrywambua254/microtwin/issues" target="_blank" rel="noopener">Report it on GitHub</a></div>
+</section>
+</div>
+<footer>MicroTwin is made by <a href="https://github.com/Henrywambua254" target="_blank" rel="noopener">Henry Wambua</a>. Free and open source. <a href="https://henrywambua254.github.io/microtwin/privacy.html" target="_blank" rel="noopener">Privacy policy</a></footer>
+<script>
+'use strict';
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+document.documentElement.classList.add('js');
+const SITE='https://henrywambua254.github.io/microtwin/',KEY='microtwin-guide';
+const INSIDE=self!==top,WINAPP=INSIDE&&new URLSearchParams(location.search).get('in')==='windows';
+
+/* ===== Tabs: each has its own address, such as #android ===== */
+const tabs=$$('.tabs a'),panels=$$('.panel');
+/* Inside the app, moving between tabs must not fill the Back button's history. */
+const go=h=>{if(INSIDE)location.replace(h);else location.hash=h};
+$('.tabs').setAttribute('role','tablist');
+tabs.forEach(t=>{const id=t.hash.slice(1),p=document.getElementById(id);t.id='tab-'+id;t.setAttribute('role','tab');t.setAttribute('aria-controls',id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id)});
+function show(scroll){
+  let el=null;try{el=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+  const p=el&&el.closest('.panel')||panels[0];
+  panels.forEach(x=>{x.hidden=x!==p});
+  tabs.forEach(t=>{const on=t.hash==='#'+p.id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on)document.title=(p.id==='start'?'':t.textContent+' - ')+'MicroTwin guide'});
+  if(scroll){if(el&&el!==p)el.scrollIntoView();else scrollTo(0,0)}
+}
+addEventListener('hashchange',()=>show(true));
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();if(a.hash===location.hash)show(true);else go(a.hash);
+});
+$('.tabs').addEventListener('keydown',e=>{
+  const i=tabs.indexOf(document.activeElement),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];
+  if(i<0||n===undefined)return;
+  e.preventDefault();const t=tabs[(n+tabs.length)%tabs.length];t.focus();go(t.hash);
+});
+if(INSIDE)addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage('microtwin-guide-close','*')});
+show(!!location.hash);
+
+/* ===== Steps that remember what you have done ===== */
+let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+$$('.steps').forEach((list,L)=>{
+  const items=[...list.children],id=k=>list.closest('.panel').id+L+'.'+k;
+  const again=document.createElement('button');again.type='button';again.className='reset';again.textContent='Clear the ticks';
+  const draw=()=>{items.forEach((li,k)=>{const d=!!done[id(k)];li.classList.toggle('done',d);li.firstElementChild.setAttribute('aria-pressed',d)});again.hidden=!items.some((li,k)=>done[id(k)])};
+  items.forEach((li,k)=>{
+    const b=document.createElement('button');b.type='button';b.className='n';b.textContent=k+1;b.setAttribute('aria-label','Step '+(k+1)+', done');
+    b.onclick=()=>{if(done[id(k)])delete done[id(k)];else done[id(k)]=1;keep();draw()};li.prepend(b);
+  });
+  again.onclick=()=>{items.forEach((li,k)=>delete done[id(k)]);keep();draw()};
+  list.classList.add('on');list.after(again);draw();
+});
+
+/* ===== Copy and share ===== */
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
+}
+function say(b,t){const old=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;clearTimeout(b.w);b.w=setTimeout(()=>{b.textContent=old},2500)}
+$$('[data-copy]').forEach(b=>{b.onclick=async()=>say(b,await copy(b.dataset.copy)?'Copied':'Not copied. Select the text instead.')});
+$('#d-share').onclick=async e=>{
+  const b=e.currentTarget,url=SITE+'guide';
+  if(navigator.share){try{await navigator.share({title:'MicroTwin guide',text:'MicroTwin is a free Z80 and 8085 simulator. It works on phones and computers, even without internet.',url});return}catch(x){if(x.name==='AbortError')return}}
+  say(b,await copy(url)?'Link copied':url);
+};
+
+/* ===== This device ===== */
+const ua=navigator.userAgent,ipad=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+const kind=WINAPP?['Windows app','windows']:/Android/i.test(ua)?['Android','android']:/iPhone|iPod/.test(ua)?['iPhone','iphone']:/iPad/.test(ua)||ipad?['iPad','iphone']:/Windows/.test(ua)?['Windows computer','windows']:/Macintosh/.test(ua)?['Mac','browser']:/CrOS/.test(ua)?['Chromebook','browser']:/Linux/.test(ua)?['Linux computer','browser']:['Not recognised','browser'];
+const icon=!WINAPP&&(matchMedia('(display-mode:standalone)').matches||navigator.standalone===true);
+$('#d-kind').textContent=kind[0];
+$('#d-go').hash=kind[1];
+$('#d-go').textContent=kind[1]==='browser'?'Show me the steps':'Show me the '+kind[0].replace(/ (computer|app)$/,'')+' steps';
+$('#d-from').textContent=WINAPP?'The Windows app':icon?'Its own icon':'A browser';
+const net=()=>{$('#d-net').textContent=navigator.onLine?'Connected':'Not connected'};
+net();addEventListener('online',net);addEventListener('offline',net);
+if(/FBAN|FBAV|Instagram|WhatsApp|TikTok|Snapchat|; wv\)/.test(ua))$('#inapp').hidden=false;
+
+/* Opening the guide on the web also saves MicroTwin for offline use. */
+const off=$('#d-off');
+if(WINAPP)off.textContent='Built in. It always works without internet.';
+else if('serviceWorker'in navigator&&'caches'in window&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let n=0;
+  const look=async()=>{
+    let ok=false;try{ok=!!(await caches.match(new URL('offline-ready',location.href).href))}catch(e){}
+    if(ok){off.textContent=/iPhone|iPad/.test(kind[0])&&!icon?'Saved in this browser. Open the icon once online too.':'Saved. It works without internet.';return}
+    if(++n>45){off.textContent='Not saved yet. Open MicroTwin with internet and wait a minute.';return}
+    off.textContent=navigator.onLine?'Saving':'Not saved yet. Connect to the internet.';
+    setTimeout(look,2000);
+  };
+  look();
+}else off.textContent='Not available in this browser or window';
+
+/* The browser's own install window, where there is one */
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$$('.inst').forEach(b=>{b.hidden=false})});
+$$('.inst').forEach(b=>{b.onclick=async()=>{if(!ask)return;const a=ask;ask=null;a.prompt();try{await a.userChoice}catch(e){}$$('.inst').forEach(x=>{x.hidden=true})}});
+
+/* ===== Question search ===== */
+const Q=$$('#questions details'),heads=$$('#questions h2').filter(h=>h.id!=='report');
+$('#q').addEventListener('input',e=>{
+  const w=e.target.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
+  Q.forEach(d=>{const t=d.textContent.toLowerCase(),ok=w.every(x=>t.includes(x));d.hidden=!ok;if(ok)n++});
+  heads.forEach(h=>{let x=h.nextElementSibling,any=false;while(x&&x.tagName==='DETAILS'){if(!x.hidden)any=true;x=x.nextElementSibling}h.hidden=!any});
+  $('#qn').textContent=!w.length?'':n?n+(n===1?' answer':' answers'):'No answer found. Try another word, or ask below.';
+});
+/* Print every tab with every answer open */
+let shut=[];
+addEventListener('beforeprint',()=>{shut=$$('details:not([open])');shut.forEach(d=>{d.open=true})});
+addEventListener('afterprint',()=>{shut.forEach(d=>{d.open=false});shut=[]});
+})();
+</script>
+</body>
+</html>
