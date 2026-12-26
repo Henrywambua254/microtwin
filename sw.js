@@ -1,11 +1,11 @@
 /* MicroTwin offline copy. Copyright (c) 2026 Henry Wambua. MIT licence. */
 'use strict';
 const CACHE='microtwin-2',SCOPE=self.registration.scope;
-const BASE=['./','index.html','privacy.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
+const BASE=['./','index.html','guide','guide.html','privacy.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 const key=u=>{const x=new URL(u,SCOPE);return x.origin+x.pathname};
 let slow=0;
 
-/* First visit: save the page and every script it lists. */
+/* First visit: save the page, the guide and every script the page lists. */
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   const save=async u=>{
