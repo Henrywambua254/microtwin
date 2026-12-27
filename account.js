@@ -27,7 +27,7 @@ async function connect(){
 }
 const REASON={
   'auth/invalid-credential':'The email or password is not correct.',
-  'auth/email-already-in-use':'That email already has an account. Sign in instead.',
+  'auth/email-already-in-use':'This email cannot be used to create an account. Try signing in, or reset your password.',
   'auth/weak-password':'Use a password of at least 6 characters.',
   'auth/invalid-email':'Enter a valid email address.',
   'auth/missing-password':'Enter your password.',
@@ -62,7 +62,7 @@ async function sync(){
   try{
     await c.runTransaction(db,async t=>{
       const d=await t.get(ref);let cloud=null;
-      if(d.exists())try{cloud=normMore(JSON.parse(d.data().data))}catch(e){}
+      if(d.exists())try{cloud=normMore(JSON.parse(d.data().data))}catch(e){bad('The copy in your account could not be read, so it was left alone.')}
       got=cloud?mergeMore(more,cloud):more;
       const s=JSON.stringify(got);
       if(s.length>480000)bad('Your account is full. Delete some saved programs.');
