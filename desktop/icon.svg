@@ -1,9 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="72" fill="#d7e6cc"/>
-  <g fill="#f6f7ef" stroke="#1a1a1a" stroke-width="22" stroke-linejoin="round">
-    <path d="M206 256h100" fill="none"/>
-    <rect x="84" y="150" width="122" height="212" rx="8"/>
-    <rect x="306" y="150" width="122" height="212" rx="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>MicroTwin</title>
+  <defs>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#37a877"/><stop offset=".5" stop-color="#1d7450"/><stop offset="1" stop-color="#0d3f2a"/></linearGradient>
+    <linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".5" stop-color="#c4cad0"/><stop offset="1" stop-color="#858d95"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565d66"/><stop offset=".4" stop-color="#23272c"/><stop offset="1" stop-color="#0a0c0e"/></linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#31363c"/><stop offset="1" stop-color="#15181b"/></linearGradient>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="180" y1="150" x2="330" y2="330"><stop offset="0" stop-color="#ffe89a"/><stop offset=".45" stop-color="#f7b933"/><stop offset="1" stop-color="#d98a12"/></linearGradient>
+    <radialGradient id="s"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff4c4" stop-opacity=".9"/><stop offset="1" stop-color="#ffd668" stop-opacity="0"/></radialGradient>
+    <filter id="f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+    <g id="pin">
+      <rect x="-3" y="7" width="42" height="34" rx="6" fill="#04140c" fill-opacity=".38"/>
+      <rect width="44" height="32" rx="6" fill="url(#p)"/>
+      <rect x="4" y="4" width="36" height="6" rx="3" fill="#ffffff" fill-opacity=".85"/>
+      <rect x="30" width="8" height="32" fill="#6f777f" fill-opacity=".45"/>
+    </g>
+    <g id="chip">
+      <rect x="8" y="128" width="88" height="280" rx="16" fill="#03120b" fill-opacity=".45" filter="url(#f)"/>
+      <rect y="116" width="88" height="280" rx="14" fill="url(#c)"/>
+      <rect x="2" y="118" width="84" height="276" rx="12" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="3"/>
+      <rect x="12" y="130" width="64" height="252" rx="7" fill="url(#d)"/>
+      <path d="M26 116a18 18 0 0 0 36 0z" fill="#07090b"/>
+      <path d="M28 121a17 17 0 0 0 32 0" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2.5"/>
+      <circle cx="27" cy="160" r="6.5" fill="#07090b"/>
+      <path d="M12 137a7 7 0 0 1 7-7h50L12 214z" fill="#ffffff" fill-opacity=".07"/>
+    </g>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="url(#b)"/>
+    <path d="M-10 52H150L196 98M-10 82H128M522 460H362L316 414M522 430H384M236 -10V56M276 -10V56M236 522V456M276 522V456" fill="none" stroke="#8fd3b0" stroke-opacity=".34" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#8fd3b0" fill-opacity=".55"><circle cx="196" cy="98" r="9"/><circle cx="128" cy="82" r="9"/><circle cx="316" cy="414" r="9"/><circle cx="384" cy="430" r="9"/><circle cx="236" cy="56" r="9"/><circle cx="276" cy="56" r="9"/><circle cx="236" cy="456" r="9"/><circle cx="276" cy="456" r="9"/></g>
+    <g transform="translate(0 0) scale(1)">
+      <use xlink:href="#pin" transform="translate(64 146)"/><use xlink:href="#pin" transform="translate(64 204)"/>
+      <use xlink:href="#pin" transform="translate(64 262)"/><use xlink:href="#pin" transform="translate(64 320)"/>
+      <use xlink:href="#pin" transform="translate(452 146) scale(-1 1)"/><use xlink:href="#pin" transform="translate(452 204) scale(-1 1)"/>
+      <use xlink:href="#pin" transform="translate(452 262) scale(-1 1)"/><use xlink:href="#pin" transform="translate(452 320) scale(-1 1)"/>
+      <path d="M198 170L262 328L326 170" fill="none" stroke="#03120b" stroke-opacity=".5" stroke-width="50" stroke-linejoin="round" stroke-linecap="round" filter="url(#f)"/>
+      <use xlink:href="#chip" transform="translate(104 0)"/><use xlink:href="#chip" transform="translate(320 0)"/>
+      <path d="M192 158L256 316L320 158" fill="none" stroke="#7c4e08" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M192 158L256 316L320 158" fill="none" stroke="url(#g)" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M184 152L250 312M328 152L268 300" fill="none" stroke="#fffbe0" stroke-opacity=".75" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="256" cy="312" r="62" fill="url(#s)"/><circle cx="256" cy="312" r="13" fill="#ffffff"/>
+    </g>
   </g>
-  <path d="M52 200h32M52 256h32M52 312h32M428 200h32M428 256h32M428 312h32" stroke="#1a1a1a" stroke-width="18"/>
 </svg>
