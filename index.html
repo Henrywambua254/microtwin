@@ -19,7 +19,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple.png">
-<meta name="theme-color" content="#d7e6cc">
+<meta name="theme-color" content="#0d3524">
+<style>#intro:has(>#ititle){background:#0d3524}#intro:has(>#ititle) *{color:#fff}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MicroTwin">
 <meta name="author" content="Henry Wambua">
@@ -2008,6 +2009,23 @@ addEventListener('error',function(e){
 <script src="live.js?v=55"></script>
 <script src="board.js?v=55"></script>
 <script src="splash.js?v=55"></script>
-<script>window.microtwinReady=true</script>
+<script>
+window.microtwinReady=true;
+/* Match the phone's top strip to the opening, then to the theme */
+(()=>{
+  const strip=document.querySelector('meta[name="theme-color"]');
+  const root=document.documentElement,box=document.getElementById('intro');
+  if(!strip)return;
+  const paint=()=>{
+    const opening=box&&box.style.display!=='none'&&box.querySelector('.sp,#ititle');
+    const theme=getComputedStyle(root).getPropertyValue('--bg').trim();
+    const colour=opening?'#0d3524':theme||'#d7e6cc';
+    if(strip.content!==colour)strip.content=colour;
+  };
+  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  if(box)new MutationObserver(paint).observe(box,{childList:true,attributes:true,attributeFilter:['style']});
+  paint();
+})();
+</script>
 </body>
 </html>
