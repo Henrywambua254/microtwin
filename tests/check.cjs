@@ -6,8 +6,8 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const{chromium}=require('playwright');
 
 /* Raise these when self-tests are added. A lower count means a file was lost. */
-const EXPECT={Phone:294,Computer:289};
-const SCRIPTS=34;
+const EXPECT={Phone:299,Computer:294};
+const SCRIPTS=35;
 
 const ROOT=path.resolve(__dirname,'..'),BASE='/microtwin/';
 const NET=/Failed to fetch|NetworkError|Load failed|dynamically imported module|ERR_/i;
@@ -188,6 +188,25 @@ const student=async(page,id)=>{
     return !!e.querySelector('svg.mv')&&e.textContent.includes('Fetch opcode')&&!/undefined|NaN/.test(e.textContent);
   });
   say(moved,`${n}: Data movement shows the step`);
+   
+  /* The circuit board and Bit view */
+  await type(page,id,z?lines('LD A,05H','INC A','OUT (01H),A','HALT'):lines('MVI A,05H','INR A','OUT 01H','HLT'));
+  await page.evaluate(()=>{ACT.ws('cpu');ACT.mvtab('board');ACT.step()});
+  await sleep(500);
+  await page.evaluate(()=>{ACT.step()});
+  await sleep(300);
+  const bits=await page.evaluate(()=>document.getElementById('bitv').textContent);
+  say(bits.includes('05H + 1 = 06H'),`${n}: Bit view shows an increment`);
+  await page.evaluate(()=>{ACT.step();ACT.mvgo(2)});
+  await sleep(500);
+  const board=await page.evaluate(()=>{
+    const c=document.getElementById('bdc'),t=document.getElementById('board').textContent;
+    return c.width>100&&c.height>100&&t.includes('to port 01H')&&t.includes('Address goes out')&&!/undefined|NaN/.test(t);
+  });
+  say(board,`${n}: the board shows a byte going to a port`);
+  await page.evaluate(()=>{ACT.bdf();ACT.bdx();ACT.bdbig()});
+  await sleep(300);
+  await page.evaluate(()=>{ACT.bdbig();ACT.bdx();ACT.bdf();ACT.mvtab('simple')});
   await page.evaluate(()=>{pause();ACT.ws('code')});
 };
 
