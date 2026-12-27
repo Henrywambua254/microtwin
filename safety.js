@@ -387,7 +387,7 @@ function watchLoop(){
 function paint(){
   const tl=$('#tl'),r=$('#tlr'),t=$('#tlt'),bar=$('#pbar');
   if(est.state==='idle'&&!app.stale&&(cpu.s.N>0||app.run))guess();
-  const w=app.stale?{N:0,run:0,T:0}:where(),max=w.T||w.run+Math.max(1,Math.ceil(w.run/4));
+  const w=app.stale?{N:0,run:0,T:0}:where(),max=w.T||20*4**Math.max(0,Math.ceil(Math.log((w.run+1)/20)/Math.log(4)));
   if(bar)bar.style.setProperty('--p',app.stale?0:w.T?w.N/w.T:0);
   watchLoop();
   if(!tl||!r||!t)return;
