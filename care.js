@@ -1,0 +1,134 @@
+/* MicroTwin: care.js
+   Shared computers, storage, privacy link and Lab notes.
+   Copyright (c) 2026 Henry Wambua. MIT License. */
+'use strict';
+{
+const PRIVACY='https://henrywambua254.github.io/microtwin/privacy.html';
+
+/* ---------- Signing out on a shared computer ---------- */
+const KEEP=new Set(['microtwin-acc','microtwin-update','microtwin-added','microtwin-installed',
+  'microtwin-admin','microtwin-day','microtwin-known','microtwin-split','microtwin-test','microtwin-offline']);
+const isWork=(k,uid)=>k.startsWith('microtwin')&&!KEEP.has(k)&&(!k.includes(':')||!!uid&&k.includes(uid));
+
+const signOut0=ACT.accout;
+const signedOut=()=>new Promise(done=>{
+  let n=0;
+  const t=setInterval(()=>{if(!user||++n>50){clearInterval(t);done(!user)}},100);
+});
+
+const clearWork=uid=>{
+  pause();
+  app.dirty=false;
+  /* Stop the open page from saving the old work again */
+  const P=Storage.prototype,put=P.setItem;
+  P.setItem=function(k,v){if(!String(k).startsWith('microtwin'))put.call(this,k,v)};
+  try{
+    for(const k of Object.keys(localStorage))if(isWork(k,uid))localStorage.removeItem(k);
+  }catch(e){
+    P.setItem=put;
+    status('Your work could not be cleared from this computer.',true);
+    return;
+  }
+  if(!window.microtwin){location.reload();return}
+  dialog(`<h2>Your work was cleared</h2>
+    <p>Close MicroTwin to finish. Anything you type before closing will not be saved.</p>
+    <div class="row"><button class="ab" data-act="outclose">Close MicroTwin</button></div>`);
+};
+
+ACT.accout=()=>{
+  if(!user)return;
+  dialog(`<h2>Sign out</h2>
+    <p>Is this a shared computer? Your open program, snapshots and lesson answers stay here unless you clear them.</p>
+    <p class="dim">Clearing also removes programs saved on this computer without an account, and your settings.
+      It cannot be undone. To keep a copy, cancel and back up your work first.</p>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="ab" data-act="outkeep">Sign out and keep</button>
+      <button class="ab" data-act="outclear">Sign out and clear</button>
+      <button class="ab" data-act="outcancel">Cancel</button>
+    </div>
+    <p id="amsg" role="status"></p>`);
+};
+ACT.outkeep=()=>signOut0();
+ACT.outcancel=()=>$('#dlg').close();
+ACT.outclose=()=>window.close();
+ACT.outclear=async()=>{
+  const uid=user&&user.uid;
+  if(!uid)return;
+  await signOut0();
+  if(await signedOut())clearWork(uid);
+};
+
+/* ---------- Ask the browser to keep saved work ---------- */
+document.addEventListener('input',()=>{
+  const s=navigator.storage;
+  if(window.microtwin||!s||!s.persist||!s.persisted)return;
+  s.persisted().then(yes=>yes||s.persist()).catch(()=>{});
+},{once:true,capture:true});
+
+/* ---------- Privacy link in the account window ---------- */
+const addLink=()=>{
+  const form=$('#dlg #af');
+  if(!form||$('#dlg .privacy-link'))return;
+  const link=`<a class="privacy-link" href="${PRIVACY}" target="_blank" rel="noopener">Read the privacy page</a>`;
+  const note=[...document.querySelectorAll('#dlg p.dim')].find(p=>p.textContent.includes('stored in Firebase'));
+  if(note)note.insertAdjacentHTML('beforeend',' '+link);
+  else form.insertAdjacentHTML('afterend',`<p class="dim">${link}</p>`);
+};
+const account0=ACT.account;
+ACT.account=(...a)=>{
+  const r=account0(...a);
+  addLink();
+  Promise.resolve(r).then(addLink,()=>{});
+  return r;
+};
+
+/* ---------- Lab: 32 devices always leave room for a free port ---------- */
+const MOST=32,isFull=n=>n>=MOST;
+const add0=ACT.devadd;
+ACT.devadd=(...a)=>{
+  if(isFull(app.devs.length)){
+    status('The Lab is full. Remove a device before adding another.',true);
+    return;
+  }
+  return add0(...a);
+};
+
+/* ---------- ADC: say when the program reads the result too early ---------- */
+const tooSoon=(T,x)=>!!x&&T<x.t+400;
+const early={};
+const input0=CPU.prototype.input;
+CPU.prototype.input=function(p,...a){
+  const r=input0.call(this,p,...a);
+  if(this===cpu)for(const d of app.devs){
+    if(d.t!=='adc'||d.p!==(p&255))continue;
+    const x=this.s['ad'+d.p];
+    if(tooSoon(this.s.T,x))early[d.p]={cpu:this,asm:app.asm,start:x.t,T:this.s.T};
+  }
+  return r;
+};
+const wasEarly=d=>{
+  const e=early[d.p],x=cpu.s['ad'+d.p];
+  return !!e&&!!x&&e.cpu===cpu&&e.asm===app.asm&&e.start===x.t&&cpu.s.T>=e.T;
+};
+const adc0=DEV.adc.u;
+DEV.adc.u=(d,e)=>{
+  adc0(d,e);
+  const line=e.querySelector('.pt');
+  if(line&&wasEarly(d))line.textContent+=' The program read this port too early and got the old value.'
+    +' Wait until the next port reads 01H.';
+};
+
+/* ---------- Self-test ---------- */
+const selfTest0=selfTest;
+selfTest=function(){
+  const r=selfTest0();
+  r.push(['Sign-out: only MicroTwin work is cleared',
+    isWork('microtwin2')&&isWork('microtwin-more')&&isWork('microtwin-more:me','me')
+    &&!isWork('microtwin-more:other','me')&&!isWork('microtwin-update')&&!isWork('firebase:x')]);
+  r.push(['Lab: stops at 32 devices',isFull(32)&&!isFull(31)]);
+  r.push(['ADC: an early read is noticed',
+    tooSoon(399,{t:0})&&!tooSoon(400,{t:0})&&!tooSoon(5,undefined)]);
+  return r;
+};
+}
+/* END OF CARE.JS */
