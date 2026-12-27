@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>MicroTwin</title>
+  <rect width="512" height="512" rx="112" fill="#1d7450"/>
+  <path d="M36 124h62v52H36zM36 230h62v52H36zM36 336h62v52H36zM414 124h62v52h-62zM414 230h62v52h-62zM414 336h62v52h-62z" fill="#f4f6f7"/>
+  <rect x="84" y="84" width="112" height="344" rx="18" fill="#101316"/>
+  <rect x="316" y="84" width="112" height="344" rx="18" fill="#101316"/>
+  <path d="M186 136L256 330L326 136" fill="none" stroke="#ffc83d" stroke-width="72" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
