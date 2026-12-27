@@ -1934,35 +1934,51 @@ ACT.chip(app.id);ACT.ws('code');
 $('#intro').style.display='flex';
 addEventListener('load',()=>intro(()=>{if(!app.seen)showTour(0)}));
 </script>
-<script src="undocumented.js?v=46"></script>
-<script src="extras.js?v=46"></script>
-<script src="opening.js?v=46"></script>
-<script src="facts.js?v=46"></script>
-<script src="accuracy.js?v=46"></script>
-<script src="report.js?v=46"></script>
-<script src="assignment.js?v=46"></script>
-<script src="topics.js?v=46"></script>
-<script src="lessons.js?v=46"></script>
-<script src="oshon.js?v=46"></script>
-<script src="course.js?v=46"></script>
-<script src="account.js?v=46"></script>
-<script src="layout.js?v=46"></script>
-<script src="usage.js?v=46"></script>
-<script src="windows.js?v=46"></script>
-<script src="mobile.js?v=46"></script>
-<script src="phone.js?v=46"></script>
-<script src="editor-tools.js?v=46"></script>
-<script src="arrange.js?v=46"></script>
-<script src="guide.js?v=46"></script>
-<script src="polish.js?v=46"></script>
-<script src="practice.js?v=46"></script>
-<script src="peripherals.js?v=46"></script>
-<script src="start.js?v=46"></script>
-<script src="update.js?v=46"></script>
-<script src="getapp.js?v=46"></script>
-<script src="touch.js?v=46"></script>
-<script src="helplink.js?v=46"></script>
-<script src="assist.js?v=46"></script>
-<script src="support.js?v=46"></script>
+<noscript><p style="position:fixed;inset:0;z-index:9999;margin:0;padding:15vh 24px;background:#d7e6cc;color:#1a1a1a;font:18px/1.5 Segoe UI,Arial,sans-serif;text-align:center">MicroTwin needs JavaScript. Turn it on in your browser's settings, then open this page again.</p></noscript>
+<script>
+/* If one of the files below does not arrive, say so instead of running with parts missing. */
+addEventListener('error',function(e){
+  var t=e.target;
+  if(!t||t.tagName!=='SCRIPT'||!t.getAttribute('src')||/^https?:/.test(t.getAttribute('src'))||document.getElementById('partload'))return;
+  window.store=function(){};
+  var d=document.createElement('div');d.id='partload';d.setAttribute('role','alertdialog');
+  d.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:12px;padding:24px;background:#d7e6cc;color:#1a1a1a;font:16px/1.5 Segoe UI,Arial,sans-serif;text-align:center';
+  d.innerHTML='<b style="font-size:21px">MicroTwin did not load completely</b><span>Check your internet connection, then load it again. Your saved work is not affected.</span><span><button type="button" style="min-height:44px;padding:0 22px;border:1px solid #2f6236;border-radius:4px;background:#3f7d46;color:#fff;font:inherit;font-weight:600">Load again</button> <button type="button" style="min-height:44px;padding:0 22px;border:1px solid #aeb8a2;border-radius:4px;background:#fff;color:#1a1a1a;font:inherit">Continue anyway</button></span>';
+  var b=d.getElementsByTagName('button');
+  b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};
+  document.body.appendChild(d);
+},true);
+</script>
+<script src="undocumented.js?v=47"></script>
+<script src="extras.js?v=47"></script>
+<script src="opening.js?v=47"></script>
+<script src="facts.js?v=47"></script>
+<script src="accuracy.js?v=47"></script>
+<script src="report.js?v=47"></script>
+<script src="assignment.js?v=47"></script>
+<script src="topics.js?v=47"></script>
+<script src="lessons.js?v=47"></script>
+<script src="oshon.js?v=47"></script>
+<script src="course.js?v=47"></script>
+<script src="account.js?v=47"></script>
+<script src="layout.js?v=47"></script>
+<script src="usage.js?v=47"></script>
+<script src="windows.js?v=47"></script>
+<script src="mobile.js?v=47"></script>
+<script src="phone.js?v=47"></script>
+<script src="editor-tools.js?v=47"></script>
+<script src="arrange.js?v=47"></script>
+<script src="guide.js?v=47"></script>
+<script src="polish.js?v=47"></script>
+<script src="practice.js?v=47"></script>
+<script src="peripherals.js?v=47"></script>
+<script src="start.js?v=47"></script>
+<script src="update.js?v=47"></script>
+<script src="getapp.js?v=47"></script>
+<script src="touch.js?v=47"></script>
+<script src="helplink.js?v=47"></script>
+<script src="assist.js?v=47"></script>
+<script src="support.js?v=47"></script>
+<script src="safety.js?v=47"></script>
 </body>
 </html>
