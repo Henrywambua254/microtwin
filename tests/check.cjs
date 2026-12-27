@@ -6,8 +6,8 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const{chromium}=require('playwright');
 
 /* Raise these when self-tests are added. A lower count means a file was lost. */
-const EXPECT={Phone:287,Computer:282};
-const SCRIPTS=33;
+const EXPECT={Phone:294,Computer:289};
+const SCRIPTS=34;
 
 const ROOT=path.resolve(__dirname,'..'),BASE='/microtwin/';
 const NET=/Failed to fetch|NetworkError|Load failed|dynamically imported module|ERR_/i;
@@ -134,6 +134,61 @@ const student=async(page,id)=>{
   await type(page,id,P.stack);
   ran=await press(page,'run');
   say(ran&&await until(page,()=>cpu.s.halted&&!app.run),`${n}: a harmless stack warning does not stop Run`);
+   
+  /* A program with no HALT */
+  const z=id==='z80',word=z?'HALT':'HLT';
+  await type(page,id,z?lines('LD A,05H','INC A'):lines('MVI A,05H','INR A'));
+  ran=await press(page,'run');
+  const warned=await until(page,()=>['note','dlg'].some(q=>{
+    const d=document.getElementById(q);
+    return !!d&&d.open&&d.textContent.includes('past its end');
+  }));
+  say(ran&&warned,`${n}: a program with no ${word} shows a clear warning`);
+  const added=await clickText(page,'Add '+word);
+  await sleep(1000);
+  await press(page,'run');
+  say(added&&await until(page,()=>cpu.s.halted&&!app.run),`${n}: the Add ${word} button fixes it`);
+
+  /* A program that needs the Lab */
+  await page.evaluate(()=>{
+    app.cfg.ppi=false;
+    app.devs.splice(0,app.devs.length,{t:'leds',p:0},{t:'switches',p:1});
+    buildLab();
+  });
+  await type(page,id,z?lines('LD A,90H','OUT (03H),A','J1: IN A,(00H)','OUT (01H),A','JP J1')
+    :lines('MVI A,90H','OUT 03H','J1: IN 00H','OUT 01H','JMP J1'));
+  await press(page,'run');
+  const hinted=await until(page,()=>{const h=document.getElementById('hint');return !!h&&!h.hidden&&h.textContent.includes('8255')});
+  say(hinted,`${n}: a program that needs the Lab gives a hint`);
+  await page.evaluate(()=>{ACT.labsetup()});
+  await sleep(500);
+  const ready=await page.evaluate(()=>{
+    const ok=app.cfg.ppi&&!app.run&&app.devs.some(d=>d.t==='switches'&&d.p===0)&&app.devs.some(d=>d.t==='leds'&&d.p===1);
+    SET.swnum('20',null,String(app.devs.findIndex(d=>d.t==='switches'&&d.p===0)));
+    ACT.ws('code');
+    return ok;
+  });
+  await press(page,'run');
+  const lit=await until(page,()=>cpu.ports[1]===20);
+  await page.evaluate(()=>{pause()});
+  say(ready&&lit,`${n}: Set it up connects the Lab, and the switches reach the LEDs`);
+
+  /* The picture inside the CPU */
+  await type(page,id,P.loop);
+  const drawn=await page.evaluate(()=>{
+    ACT.ws('cpu');
+    const e=document.getElementById('path');
+    return !!e.querySelector('svg.mv')&&e.textContent.includes('Press Step');
+  });
+  say(drawn,`${n}: Data movement is there before the first step`);
+  await page.evaluate(()=>{ACT.step()});
+  await sleep(600);
+  const moved=await page.evaluate(()=>{
+    const e=document.getElementById('path');
+    return !!e.querySelector('svg.mv')&&e.textContent.includes('Fetch opcode')&&!/undefined|NaN/.test(e.textContent);
+  });
+  say(moved,`${n}: Data movement shows the step`);
+  await page.evaluate(()=>{pause();ACT.ws('code')});
 };
 
 /* On a phone, Compare opens from the Menu */
