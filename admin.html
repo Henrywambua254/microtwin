@@ -187,7 +187,7 @@ async function show(){
     ${card(num(now.m.visits),'Phone website',change(now.m.visits||0,old.m.visits,N),'--m')}
     ${card(num(now.t.app),'Windows app',change(now.t.app||0,old.t.app,N),'--w')}
     ${card(num(newOnes),'New devices',`In the last ${N} days`)}
-    ${card(num(people.length)+(people.length===500?'+':''),'Accounts',`${num(active)} active this week`)}
+    ${card(num(people.length)+(people.length===5000?'+':''),'Accounts',`${num(active)} active this week`)}
     ${card(gh?'?':num(got),'Installer downloads','From GitHub, all time')}
     ${card(num(now.t.install),'New app installs',`In the last ${N} days`)}
     </div>`;
