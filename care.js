@@ -119,6 +119,35 @@ DEV.adc.u=(d,e)=>{
 };
 
 /* ---------- Self-test ---------- */
+/* ---------- Run: a harmless warning does not stop the program ---------- */
+const isSoft=t=>/before the program set it|SP was never set/.test(String(t||''));
+const withLine=(t,n)=>!n?t:t.startsWith('This ')?`Line ${n} ${t.slice(5)}`:`Line ${n}: ${t}`;
+let noted=null;
+
+const one0=one;
+one=function(...a){
+  const R=one0(...a);
+  if(R&&app.run&&isSoft(app.warn)){
+    const i=app.asm.at.get(R.pc);
+    const text=withLine(app.warn,i===undefined?0:i+1);
+    app.warn='';
+    noted={text,asm:app.asm,T:cpu.s.T};
+    status(text,true);
+  }
+  return R;
+};
+
+const report0=report;
+report=function(...a){
+  const n=noted;
+  if(n&&!app.warn&&cpu.s.halted){
+    noted=null;
+    if(n.asm===app.asm&&cpu.s.T>=n.T){status('Finished. '+n.text,true);return}
+  }
+  return report0(...a);
+};
+
+/* ---------- Self-test ---------- */
 const selfTest0=selfTest;
 selfTest=function(){
   const r=selfTest0();
@@ -128,6 +157,11 @@ selfTest=function(){
   r.push(['Lab: stops at 32 devices',isFull(32)&&!isFull(31)]);
   r.push(['ADC: an early read is noticed',
     tooSoon(399,{t:0})&&!tooSoon(400,{t:0})&&!tooSoon(5,undefined)]);
+  r.push(['Run: only harmless warnings let the program continue',
+    isSoft('This used the carry flag before the program set it.')
+    &&isSoft('The stack is in use but SP was never set.')
+    &&!isSoft('The program wrote over its own bytes at 0000.')&&!isSoft('')
+    &&withLine('This used the carry flag.',4)==='Line 4 used the carry flag.']);
   return r;
 };
 }
