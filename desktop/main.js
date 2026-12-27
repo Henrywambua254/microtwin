@@ -1,6 +1,7 @@
 'use strict';
 /* MicroTwin for Windows. Copyright (c) 2026 Henry Wambua. MIT licence. */
 const{app,BrowserWindow,Menu,dialog,ipcMain,shell}=require('electron');
+require('./guard');
 const path=require('path'),fs=require('fs/promises');
 let win=null;
 
