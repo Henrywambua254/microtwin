@@ -52,14 +52,17 @@ ACT.accout=()=>{
     </div>
     <p id="amsg" role="status"></p>`);
 };
-ACT.outkeep=()=>signOut0();
+/* The newest choice wins, so an earlier "clear" can never act later */
+let exitChoice=0;
+ACT.outkeep=()=>{exitChoice++;return signOut0()};
 ACT.outcancel=()=>$('#dlg').close();
 ACT.outclose=()=>window.close();
 ACT.outclear=async()=>{
   const uid=user&&user.uid;
   if(!uid)return;
+  const mine=++exitChoice;
   await signOut0();
-  if(await signedOut())clearWork(uid);
+  if(await signedOut()&&mine===exitChoice)clearWork(uid);
 };
 
 /* ---------- Ask the browser to keep saved work ---------- */
