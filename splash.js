@@ -171,7 +171,7 @@ const painter=cv=>{
       const pw=Math.max(1,Math.round(W*R)),ph=Math.max(1,Math.round(H*R));
       if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
       g.setTransform(R,0,0,R,0,0);
-      const m=moment(t),gap=Math.max(0,m.apart-29),e=soft(leave),z=m.push*(1+9*e),f=P(0,-SEP,19);
+      const m=moment(t),gap=Math.max(0,m.apart-29),e=gentle?0:soft(leave),z=gentle?1:m.push*(1+9*e),f=P(0,-SEP,19);
       g.save();
       g.translate(CX,CY);g.scale(z,z);g.translate(-(CX+(f[0]-CX)*e),-(CY+(f[1]-CY)*e));
       ground();
@@ -200,6 +200,16 @@ const painter=cv=>{
 const shown=()=>{try{return localStorage.getItem(KEY)!=='off'}catch(e){return true}};
 const visited=()=>{try{return localStorage.getItem(SEEN)==='1'}catch(e){return false}};
 const older=intro;
+/* A device with animations turned off still plays the opening, without the camera zoom */
+const gentle=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* The opening is new, so it is switched on once for everyone. Options can still turn it off. */
+try{
+  if(!localStorage.getItem('microtwin-opening-new')){
+    localStorage.removeItem('microtwin-opening');
+    localStorage.removeItem(KEY);
+    localStorage.setItem('microtwin-opening-new','1');
+  }
+}catch(e){}
 let started=false,open=false;
 intro=function(done){
   const E=$('#intro'),auto=!started,finish=typeof done==='function'?done:()=>{};
@@ -213,7 +223,7 @@ intro=function(done){
   E.style.display='flex';E.style.opacity='';E.style.cursor='';
   const hd=E.querySelector('.sp-hd'),ft=E.querySelector('.sp-ft'),go=E.querySelector('.sp-go'),fact=E.querySelector('.sp-fact'),by=E.querySelector('.sp a');
   fact.querySelector('span').textContent=nextFact();
-  const still=(typeof openingOn==='function'&&!openingOn())||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const still=typeof openingOn==='function'&&!openingOn();
   const plan=pace(auto&&visited());
   let t=still?LAST:plan.from,leave=0,last=0,raf=0,over=false,closed=false,slow=0,frames=0;
   const size=()=>art.size(E.clientWidth||innerWidth,E.clientHeight||innerHeight,hd.offsetHeight,ft.offsetHeight);
