@@ -39,6 +39,7 @@
       "desktop/main.js",
       "desktop/preload.js",
       "desktop/update.js",
+      "desktop/guard.js",
       "LICENSE",
       "package.json"
     ],
