@@ -31,7 +31,7 @@ const view=(R,c)=>{
   const C=cycles(R,c.z),last=C.length-1,text=R.text||'',A9=c.s.A;
   /* A changes when its byte arrives, or at the end if the CPU worked it out */
   let when=last;
-  if(!R.alu)for(let i=last;i>=0;i--)if(READS.includes(C[i].k)&&C[i].d===A9){when=i;break}
+  if(!R.alu)for(let i=last;i>=0;i--)if((C[i].k==='MR'||C[i].k==='IOR')&&C[i].d===A9){when=i;break}
   let pc=R.pc,A=R.before.A,ir=-1,dec='--',t=0;
   return C.map((q,i)=>{
     const s={k:q.k,a:q.a,d:q.d,t:q.t,code:!!q.code,t0:t+1,pc0:pc,A0:A,ir0:ir,dec0:dec};
@@ -145,10 +145,10 @@ const desk=(R,S,i,f)=>{
   const s=S?S[i]:null,io=!!s&&(s.k==='IOR'||s.k==='IOW'),W=!!s&&WRITES.includes(s.k),bus=!!s&&s.a!==null&&s.k!=='INT'&&s.k!=='INTA';
   const split=!!S&&S.some(q=>q.k==='IOR'||q.k==='IOW'),e=f.end;
   const pc=s?(e?s.pc1:s.pc0):cpu.s.PC,A=s?(e?s.A1:s.A0):cpu.s.A,ir=s?(e?s.ir1:s.ir0):-1,dec=s?(e?s.dec1:s.dec0):'--';
-  const alu=!!R&&!!R.alu&&e&&i===S.length-1,newA=!!s&&e&&s.A1!==s.A0,Y=split?[42,78,114]:[58,106,154];
+  const alu=R&&e&&i===S.length-1&&window.microtwinAlu?window.microtwinAlu(R):'',newA=!!s&&e&&s.A1!==s.A0,Y=split?[42,78,114]:[58,106,154];
   let o=`<rect class="n" x="10" y="4" width="270" height="228" rx="4"/>`+T(24,26,cpu.z?'Z80 CPU':'8085 CPU','','start')
     +box(24,42,74,'PC',h4(pc),s?!!s.code&&!e:true)+box(108,42,74,'A',h2(A),newA||(W&&io&&f.d&&!e))
-    +box(192,42,74,'ALU result',alu?h2(R.alu.q&255):'Not used',alu)
+    +box(192,42,74,'ALU result',alu||'Not used',!!alu)
     +box(24,142,74,'IR',ir<0?'--':h2(ir),!!s&&s.k==='M1'&&e)+box(128,142,138,'Decoder',short(dec,20),!!s&&s.code&&e)
     +`<path d="M98 167H118" fill="none" stroke="${s&&s.k==='M1'&&e?'var(--mvd)':'var(--dim)'}" stroke-width="2"/>`+tri(128,167,'r',s&&s.k==='M1'&&e?'var(--mvd)':'var(--dim)');
   /* Memory */
@@ -561,6 +561,7 @@ status=function(t,bad,...a){
   if(bad&&!testing&&/^Stopped\. There is no instruction/.test(String(t||'')))pastEnd();
   return r;
 };
+window.microtwinParts={view,note,owners,gives,shows,chipPort,chipText,isOut,nameOf,caption,idle};
 
 /* ---------- Self-test ---------- */
 /* Every cycle in the picture must match what the CPU recorded */
