@@ -5,8 +5,6 @@ const st=document.createElement('style');
 st.textContent=`
 .dev pre.con{min-height:96px;max-height:170px;cursor:text}
 .con:focus{outline:2px solid #2b6cb0}.con:focus::after{content:"_"}
-.kb{display:grid;gap:3px;margin-top:5px}.kb div{display:flex;gap:3px}
-.kb button{flex:1;min-width:0;padding:3px 0;font-size:12px}
 .ritems{display:grid;gap:6px;border:1px solid var(--edge);padding:8px 10px}
 .ritems table{width:100%}.ritems td{padding:3px 6px 3px 0}.ritems td:last-child{text-align:right;white-space:nowrap}
 .snaprow{display:grid;grid-template-columns:1fr auto auto;gap:5px;margin-top:4px}
