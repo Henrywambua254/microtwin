@@ -6,8 +6,8 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const{chromium}=require('playwright');
 
 /* Raise these when self-tests are added. A lower count means a file was lost. */
-const EXPECT={Phone:299,Computer:294};
-const SCRIPTS=35;
+const EXPECT={Phone:301,Computer:296};
+const SCRIPTS=36;
 
 const ROOT=path.resolve(__dirname,'..'),BASE='/microtwin/';
 const NET=/Failed to fetch|NetworkError|Load failed|dynamically imported module|ERR_/i;
@@ -248,6 +248,19 @@ const checkView=async(browser,origin,v)=>{
     const versions=[...new Set(tags)];
     say(tags.length>=SCRIPTS&&versions.length===1&&versions[0]!=='none',
       `${tags.length} scripts, version ${versions.join(' and ')}`);
+      const ready=await page.waitForFunction(()=>{
+      const b=document.querySelector('#intro .sp-go');
+      return !!b&&b.classList.contains('on');
+    },null,{timeout:20000}).then(()=>true,()=>false);
+    const fact=await page.evaluate(()=>{
+      const e=document.querySelector('#intro .sp-fact span');
+      return !!e&&e.textContent.length>10&&document.querySelector('#intro .sp').scrollWidth<=innerWidth;
+    });
+    say(ready&&fact,'The opening shows Start and a fun fact');
+    await page.screenshot({path:`check-opening-${v.name.toLowerCase()}.png`}).catch(()=>{});
+    if(ready)await page.evaluate(()=>{document.querySelector('#intro .sp-go').click()});
+    await sleep(2500);
+    say(ready&&!await introOpen(page),'Start opens the app');
     say(await closeIntro(page),'The opening screen closes');
 
     const phone=v.name==='Phone';
