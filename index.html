@@ -1238,8 +1238,8 @@ function flowOf(I){
   if(I.tab==='ed')return I.name==='RETI'||I.name==='RETN'?{k:'end',stop:1}:/^(IN|OUT|OT)/.test(I.name)?{k:'io'}:{k:'proc'};
   if(I.tab.endsWith('cb'))return{k:'proc'};
   if(I.name==='DJNZ')return{k:'dec',jump:1,q:'B not 0?'};
-  if(I.name==='JR')return o===0x18?{k:'go',jump:1,stop:1}:{k:'dec',jump:1,q:['Z = 0?','Z = 1?','C = 0?','C = 1?'][y-4]};
-  const Q=['Z = 0?','Z = 1?','C = 0?','C = 1?','P = 0?','P = 1?','S = 0?','S = 1?'][y];
+  if(I.name==='JR')return o===0x18?{k:'go',jump:1,stop:1}:{k:'dec',jump:1,q:['Flag Z = 0?','Flag Z = 1?','Flag C = 0?','Flag C = 1?'][y-4]};
+  const Q=['Flag Z = 0?','Flag Z = 1?','Flag C = 0?','Flag C = 1?','Flag P = 0?','Flag P = 1?','Flag S = 0?','Flag S = 1?'][y];
   if(o===0x76||o===0xC9)return{k:'end',stop:1};
   if(o===0xC3)return{k:'go',jump:1,stop:1};
   if(o===0xE9)return{k:'go',stop:1};
@@ -1936,50 +1936,72 @@ addEventListener('load',()=>intro(()=>{if(!app.seen)showTour(0)}));
 </script>
 <noscript><p style="position:fixed;inset:0;z-index:9999;margin:0;padding:15vh 24px;background:#d7e6cc;color:#1a1a1a;font:18px/1.5 Segoe UI,Arial,sans-serif;text-align:center">MicroTwin needs JavaScript. Turn it on in your browser's settings, then open this page again.</p></noscript>
 <script>
-/* If one of the files below does not arrive, say so instead of running with parts missing. */
+/* One notice for a script file that is missing or stops half-way */
 addEventListener('error',function(e){
-  var t=e.target;
-  if(!t||t.tagName!=='SCRIPT'||!t.getAttribute('src')||/^https?:/.test(t.getAttribute('src'))||document.getElementById('partload'))return;
+  if(window.microtwinReady||document.getElementById('partload'))return;
+  var t=e.target,hit=false,i,list;
+  if(t&&t.tagName==='SCRIPT'){
+    hit=!!t.getAttribute('src')&&!/^https?:/i.test(t.getAttribute('src'));
+  }else if(e.filename){
+    list=document.querySelectorAll('script[src]');
+    for(i=0;i<list.length;i++)if(list[i].src===e.filename)hit=true;
+  }
+  if(!hit)return;
+  /* A half-loaded page must not save over good work */
   window.store=function(){};
-  var d=document.createElement('div');d.id='partload';d.setAttribute('role','alertdialog');
-  d.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:12px;padding:24px;background:#d7e6cc;color:#1a1a1a;font:16px/1.5 Segoe UI,Arial,sans-serif;text-align:center';
-  d.innerHTML='<b style="font-size:21px">MicroTwin did not load completely</b><span>Check your internet connection, then load it again. Your saved work is not affected.</span><span><button type="button" style="min-height:44px;padding:0 22px;border:1px solid #2f6236;border-radius:4px;background:#3f7d46;color:#fff;font:inherit;font-weight:600">Load again</button> <button type="button" style="min-height:44px;padding:0 22px;border:1px solid #aeb8a2;border-radius:4px;background:#fff;color:#1a1a1a;font:inherit">Continue anyway</button></span>';
-  var b=d.getElementsByTagName('button');
-  b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};
-  document.body.appendChild(d);
+  var app=!!window.microtwin,box=document.createElement('div');
+  box.id='partload';
+  box.setAttribute('role','alertdialog');
+  box.setAttribute('aria-labelledby','partload-t');
+  box.style.cssText='position:fixed;inset:0;z-index:9999;overflow:auto;padding:15vh 24px;background:#d7e6cc;'
+    +'color:#1a1a1a;font:18px/1.5 Segoe UI,Arial,sans-serif;text-align:center';
+  box.innerHTML='<p id="partload-t" style="margin:0 0 8px"><b>MicroTwin did not load completely.</b></p>'
+    +'<p style="margin:0 auto 8px;max-width:480px">'
+    +(app?'Close MicroTwin and open it again.':'Check your internet connection, then load the page again.')
+    +' Your saved work is not affected.</p>'
+    +'<p style="margin:0 auto 16px;max-width:480px">If you continue, some parts may not work and new changes may not be saved.</p>'
+    +'<button type="button" style="font:inherit;padding:10px 18px;margin:4px">'
+    +(app?'Close MicroTwin':'Load again')+'</button>'
+    +'<button type="button" style="font:inherit;padding:10px 18px;margin:4px">Continue anyway</button>';
+  document.body.appendChild(box);
+  var b=box.querySelectorAll('button');
+  b[0].onclick=function(){if(app)window.close();else location.reload()};
+  b[1].onclick=function(){box.remove()};
+  b[0].focus();
 },true);
 </script>
-<script src="undocumented.js?v=49"></script>
-<script src="extras.js?v=49"></script>
-<script src="opening.js?v=49"></script>
-<script src="facts.js?v=49"></script>
-<script src="accuracy.js?v=49"></script>
-<script src="report.js?v=49"></script>
-<script src="assignment.js?v=49"></script>
-<script src="topics.js?v=49"></script>
-<script src="lessons.js?v=49"></script>
-<script src="oshon.js?v=49"></script>
-<script src="course.js?v=49"></script>
-<script src="account.js?v=49"></script>
-<script src="layout.js?v=49"></script>
-<script src="usage.js?v=49"></script>
-<script src="windows.js?v=49"></script>
-<script src="mobile.js?v=49"></script>
-<script src="phone.js?v=49"></script>
-<script src="editor-tools.js?v=49"></script>
-<script src="arrange.js?v=49"></script>
-<script src="guide.js?v=49"></script>
-<script src="polish.js?v=49"></script>
-<script src="practice.js?v=49"></script>
-<script src="peripherals.js?v=49"></script>
-<script src="start.js?v=49"></script>
-<script src="update.js?v=49"></script>
-<script src="getapp.js?v=49"></script>
-<script src="touch.js?v=49"></script>
-<script src="helplink.js?v=49"></script>
-<script src="assist.js?v=49"></script>
-<script src="support.js?v=49"></script>
-<script src="safety.js?v=49"></script>
-<script src="care.js?v=49"></script>
+<script src="undocumented.js?v=50"></script>
+<script src="extras.js?v=50"></script>
+<script src="opening.js?v=50"></script>
+<script src="facts.js?v=50"></script>
+<script src="accuracy.js?v=50"></script>
+<script src="report.js?v=50"></script>
+<script src="assignment.js?v=50"></script>
+<script src="topics.js?v=50"></script>
+<script src="lessons.js?v=50"></script>
+<script src="oshon.js?v=50"></script>
+<script src="course.js?v=50"></script>
+<script src="account.js?v=50"></script>
+<script src="layout.js?v=50"></script>
+<script src="usage.js?v=50"></script>
+<script src="windows.js?v=50"></script>
+<script src="mobile.js?v=50"></script>
+<script src="phone.js?v=50"></script>
+<script src="editor-tools.js?v=50"></script>
+<script src="arrange.js?v=50"></script>
+<script src="guide.js?v=50"></script>
+<script src="polish.js?v=50"></script>
+<script src="practice.js?v=50"></script>
+<script src="peripherals.js?v=50"></script>
+<script src="start.js?v=50"></script>
+<script src="update.js?v=50"></script>
+<script src="getapp.js?v=50"></script>
+<script src="touch.js?v=50"></script>
+<script src="helplink.js?v=50"></script>
+<script src="assist.js?v=50"></script>
+<script src="support.js?v=50"></script>
+<script src="safety.js?v=50"></script>
+<script src="care.js?v=50"></script>
+<script>window.microtwinReady=true</script>
 </body>
 </html>
