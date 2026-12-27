@@ -1,5 +1,5 @@
 /* MicroTwin: care.js
-   Shared computers, storage, privacy link and Lab notes.
+   Shared computers, storage, privacy link, Lab notes and Run warnings.
    Copyright (c) 2026 Henry Wambua. MIT License. */
 'use strict';
 {
@@ -7,8 +7,10 @@ const PRIVACY='https://henrywambua254.github.io/microtwin/privacy.html';
 
 /* ---------- Signing out on a shared computer ---------- */
 const KEEP=new Set(['microtwin-acc','microtwin-update','microtwin-added','microtwin-installed',
-  'microtwin-admin','microtwin-day','microtwin-known','microtwin-split','microtwin-test','microtwin-offline']);
-const isWork=(k,uid)=>k.startsWith('microtwin')&&!KEEP.has(k)&&(!k.includes(':')||!!uid&&k.includes(uid));
+  'microtwin-admin','microtwin-day','microtwin-known','microtwin-split','microtwin-test','microtwin-offline',
+  'microtwin-usage','microtwin-tried','microtwin-sent-day','microtwin-sent','microtwin-active']);
+const isWork=(k,uid)=>k.startsWith('microtwin')&&!KEEP.has(k)
+  &&(!k.includes(':')||k.startsWith('microtwin-old:')||!!uid&&k.includes(uid));
 
 const signOut0=ACT.accout;
 const signedOut=()=>new Promise(done=>{
@@ -23,7 +25,8 @@ const clearWork=uid=>{
   const P=Storage.prototype,put=P.setItem;
   P.setItem=function(k,v){if(!String(k).startsWith('microtwin'))put.call(this,k,v)};
   try{
-    for(const k of Object.keys(localStorage))if(isWork(k,uid))localStorage.removeItem(k);
+    for(const box of[localStorage,sessionStorage])
+      for(const k of Object.keys(box))if(isWork(k,uid))box.removeItem(k);
   }catch(e){
     P.setItem=put;
     status('Your work could not be cleared from this computer.',true);
@@ -38,7 +41,8 @@ const clearWork=uid=>{
 ACT.accout=()=>{
   if(!user)return;
   dialog(`<h2>Sign out</h2>
-    <p>Is this a shared computer? Your open program, snapshots and lesson answers stay here unless you clear them.</p>
+    <p>Is this a shared computer? Your open program, snapshots, lesson answers and report draft
+      stay here unless you clear them.</p>
     <p class="dim">Clearing also removes programs saved on this computer without an account, and your settings.
       It cannot be undone. To keep a copy, cancel and back up your work first.</p>
     <div class="row" style="display:flex;flex-wrap:wrap;gap:8px">
@@ -118,18 +122,19 @@ DEV.adc.u=(d,e)=>{
     +' Wait until the next port reads 01H.';
 };
 
-/* ---------- Self-test ---------- */
-/* ---------- Run: a harmless warning does not stop the program ---------- */
+/* ---------- Run: harmless warnings continue, serious ones say they paused ---------- */
 const isSoft=t=>/before the program set it|SP was never set/.test(String(t||''));
 const withLine=(t,n)=>!n?t:t.startsWith('This ')?`Line ${n} ${t.slice(5)}`:`Line ${n}: ${t}`;
-let noted=null;
+const pausedAt=(t,n)=>`Paused${n?' at line '+n:''}. ${t} Press Run to continue.`;
+const lineOf=pc=>{const i=app.asm.at.get(pc);return i===undefined?0:i+1};
+let noted=null,lastPc=-1;
 
 const one0=one;
 one=function(...a){
   const R=one0(...a);
+  if(R)lastPc=R.pc;
   if(R&&app.run&&isSoft(app.warn)){
-    const i=app.asm.at.get(R.pc);
-    const text=withLine(app.warn,i===undefined?0:i+1);
+    const text=withLine(app.warn,lineOf(R.pc));
     app.warn='';
     noted={text,asm:app.asm,T:cpu.s.T};
     status(text,true);
@@ -139,6 +144,12 @@ one=function(...a){
 
 const report0=report;
 report=function(...a){
+  if(app.warn&&app.run&&!cpu.s.halted){
+    const text=pausedAt(app.warn,lineOf(lastPc));
+    app.warn='';
+    status(text,true);
+    return;
+  }
   const n=noted;
   if(n&&!app.warn&&cpu.s.halted){
     noted=null;
@@ -148,20 +159,52 @@ report=function(...a){
 };
 
 /* ---------- Self-test ---------- */
+/* Names of the examples that raise any warning on this CPU */
+const noisy=id=>{
+  const step0=CPU.prototype.step,found=[];
+  let bad=false;
+  CPU.prototype.step=function(...a){
+    const R=step0.apply(this,a);
+    if((R&&R.note)||(!this.s.spSet&&this.s.SP!==0))bad=true;
+    return R;
+  };
+  try{
+    for(const e of EX){
+      if(!e[id])continue;
+      const p=assemble(e[id],id);
+      bad=p.errs.length>0;
+      if(!bad)runProgram(p,[],5000,e.ppi);
+      if(bad)found.push(e.n);
+    }
+  }finally{CPU.prototype.step=step0}
+  return found;
+};
+
 const selfTest0=selfTest;
 selfTest=function(){
   const r=selfTest0();
   r.push(['Sign-out: only MicroTwin work is cleared',
-    isWork('microtwin2')&&isWork('microtwin-more')&&isWork('microtwin-more:me','me')
+    isWork('microtwin2')&&isWork('microtwin-more')&&isWork('microtwin-report')
+    &&isWork('microtwin-old:microtwin2')&&isWork('microtwin-more:me','me')
     &&!isWork('microtwin-more:other','me')&&!isWork('microtwin-update')&&!isWork('firebase:x')]);
   r.push(['Lab: stops at 32 devices',isFull(32)&&!isFull(31)]);
   r.push(['ADC: an early read is noticed',
     tooSoon(399,{t:0})&&!tooSoon(400,{t:0})&&!tooSoon(5,undefined)]);
-  r.push(['Run: only harmless warnings let the program continue',
-    isSoft('This used the carry flag before the program set it.')
-    &&isSoft('The stack is in use but SP was never set.')
-    &&!isSoft('The program wrote over its own bytes at 0000.')&&!isSoft('')
-    &&withLine('This used the carry flag.',4)==='Line 4 used the carry flag.']);
+  r.push(['Run: harmless warnings continue and serious ones say they paused',
+    !isSoft('The program wrote over its own bytes at 0000.')&&!isSoft('')
+    &&withLine('This used the carry flag.',4)==='Line 4 used the carry flag.'
+    &&pausedAt('Reason.',2)==='Paused at line 2. Reason. Press Run to continue.']);
+  for(const id of['z80','i8085']){
+    const name=id==='z80'?'Z80':'8085';
+    /* 88H adds B and the carry on both CPUs, so this makes the real warning */
+    const c=new CPU(id,CFG());
+    c.power('zero',0);
+    c.mem[0]=0x88;
+    const R=c.step();
+    r.push([`${name}: the real carry warning is recognised`,!!R&&isSoft(R.note)]);
+    const list=noisy(id);
+    r.push([`${name}: every example runs without a warning${list.length?' ('+list.join(', ')+')':''}`,!list.length]);
+  }
   return r;
 };
 }
