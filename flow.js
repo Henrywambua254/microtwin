@@ -250,7 +250,7 @@ const analyse=a=>{
   /* Look back for the instruction that really set this flag */
   const ask=(k,c)=>{
     const f='zcps'[c>>1],changed=new Set();
-    const plain={t:{z:'Zero flag = 1?',c:'Carry = 1?',p:'Parity flag = 1?',s:'Sign flag = 1?'}[f],on:1};
+    const plain={t:{z:'Zero flag = 1?',c:'Carry = 1?',p:id==='z80'?'P/V flag = 1?':'Parity flag = 1?',s:'Sign flag = 1?'}[f],on:1};
     for(let i=k;i>0;i--){
       const L=code[i-1];
       if(joins.has(code[i].addr)||L.addr+L.bytes.length!==code[i].addr||!STRAIGHT.has(ctl[i-1].k))return plain;
