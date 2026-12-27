@@ -122,21 +122,46 @@ DEV.adc.u=(d,e)=>{
     +' Wait until the next port reads 01H.';
 };
 
-/* ---------- Run: harmless warnings continue, serious ones say they paused ---------- */
-const isSoft=t=>/before the program set it|SP was never set/.test(String(t||''));
+/* ---------- Run: tips never stop the program, serious warnings say they paused ---------- */
+const isCarry=t=>/before the program set it/.test(String(t||''));
+const isSoft=t=>isCarry(t)||/SP was never set/.test(String(t||''));
 const withLine=(t,n)=>!n?t:t.startsWith('This ')?`Line ${n} ${t.slice(5)}`:`Line ${n}: ${t}`;
 const pausedAt=(t,n)=>`Paused${n?' at line '+n:''}. ${t} Press Run to continue.`;
 const lineOf=pc=>{const i=app.asm.at.get(pc);return i===undefined?0:i+1};
-let noted=null,lastPc=-1;
+/* Everything starts at 0 unless the student chose other start values */
+const strict=()=>app.power!=='zero';
+const tipFor=(t,n,id)=>{
+  const at=n?'line '+n:'the program',z=id==='z80';
+  return isCarry(t)
+    ?`Tip: ${at} uses the carry. It starts at 0 here, but a real chip may differ. Clear it first with ${z?'OR A':'ORA A'}.`
+    :`Tip: ${at} uses the stack before SP is set. Set it first, for example with ${z?'LD':'LXI'} SP,2100H.`;
+};
+let noted=null,stepTip='',lastPc=-1;
+const remember=(text,red)=>{
+  if(!noted||noted.asm!==app.asm||cpu.s.T<noted.T)noted={asm:app.asm,T:cpu.s.T,list:[],red};
+  if(!noted.list.includes(text))noted.list.push(text);
+};
+/* A phone hides ordinary messages quickly, so a tip is shown twice as long */
+const calm=t=>{
+  status(t);
+  if(document.body.classList.contains('ph'))
+    setTimeout(()=>{if($('#stmsg').textContent===t)status(t)},2800);
+};
 
 const one0=one;
 one=function(...a){
   const R=one0(...a);
   if(R)lastPc=R.pc;
-  if(R&&app.run&&isSoft(app.warn)){
-    const text=withLine(app.warn,lineOf(R.pc));
+  if(!R||!isSoft(app.warn))return R;
+  const n=lineOf(R.pc);
+  if(!strict()){
+    const text=tipFor(app.warn,n,app.id);
     app.warn='';
-    noted={text,asm:app.asm,T:cpu.s.T};
+    if(app.run)remember(text,false);else stepTip=text;
+  }else if(app.run){
+    const text=withLine(app.warn,n);
+    app.warn='';
+    remember(text,true);
     status(text,true);
   }
   return R;
@@ -150,10 +175,16 @@ report=function(...a){
     status(text,true);
     return;
   }
-  const n=noted;
+  const tip=stepTip,n=noted;
+  stepTip='';
+  if(tip&&!app.warn){calm(tip);return}
   if(n&&!app.warn&&cpu.s.halted){
     noted=null;
-    if(n.asm===app.asm&&cpu.s.T>=n.T){status('Finished. '+n.text,true);return}
+    if(n.asm===app.asm&&cpu.s.T>=n.T){
+      const text='Finished. '+n.list.join(' ');
+      if(n.red)status(text,true);else calm(text);
+      return;
+    }
   }
   return report0(...a);
 };
@@ -190,9 +221,10 @@ selfTest=function(){
   r.push(['Lab: stops at 32 devices',isFull(32)&&!isFull(31)]);
   r.push(['ADC: an early read is noticed',
     tooSoon(399,{t:0})&&!tooSoon(400,{t:0})&&!tooSoon(5,undefined)]);
-  r.push(['Run: harmless warnings continue and serious ones say they paused',
+  r.push(['Run: tips continue and serious warnings say they paused',
     !isSoft('The program wrote over its own bytes at 0000.')&&!isSoft('')
-    &&withLine('This used the carry flag.',4)==='Line 4 used the carry flag.'
+    &&tipFor('SP was never set.',2,'z80').includes('LD SP,2100H')
+    &&tipFor('SP was never set.',2,'i8085').includes('LXI SP,2100H')
     &&pausedAt('Reason.',2)==='Paused at line 2. Reason. Press Run to continue.']);
   for(const id of['z80','i8085']){
     const name=id==='z80'?'Z80':'8085';
@@ -201,7 +233,8 @@ selfTest=function(){
     c.power('zero',0);
     c.mem[0]=0x88;
     const R=c.step();
-    r.push([`${name}: the real carry warning is recognised`,!!R&&isSoft(R.note)]);
+    r.push([`${name}: the real carry warning becomes a tip`,
+      !!R&&isCarry(R.note)&&tipFor(R.note,4,id).startsWith('Tip: line 4 uses the carry.')]);
     const list=noisy(id);
     r.push([`${name}: every example runs without a warning${list.length?' ('+list.join(', ')+')':''}`,!list.length]);
   }
