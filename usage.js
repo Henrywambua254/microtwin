@@ -52,7 +52,7 @@ function postUsage(keys){
   const base=`projects/${FIREBASE.projectId}/databases/(default)/documents`;
   fetch(`https://firestore.googleapis.com/v1/${base}:commit?key=${FIREBASE.apiKey}`,{
     method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},
-    body:JSON.stringify({writes:[{update:{name:`${base}/usage/${today()}`,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:keys.map(k=>({fieldPath:k,increment:{integerValue:'1'}}))}]})
+    body:JSON.stringify({writes:[{update:{name:`${base}/usage/${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}`,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:keys.map(k=>({fieldPath:k,increment:{integerValue:'1'}}))}]})
   }).then(r=>{
     if(!r.ok)throw r.status;
     if(!dotted)return;
