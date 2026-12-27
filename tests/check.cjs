@@ -348,6 +348,19 @@ const checkPages=async(browser,origin)=>{
     say(false,'The broken script test could not finish: '+String(e.message||e).split('\n')[0]);
   }
   await broken.close();
+   
+  const quiet=await newContext(browser,origin,{reducedMotion:'reduce'});
+  try{
+    const page=await quiet.newPage();
+    await page.goto(origin+BASE,{waitUntil:'load',timeout:60000});
+    const on=()=>{const b=document.querySelector('#intro .sp-go');return !!b&&b.classList.contains('on')};
+    const early=await page.evaluate(on);
+    const later=await page.waitForFunction(on,null,{timeout:20000}).then(()=>true,()=>false);
+    say(!early&&later,'The opening plays on a device with animations turned off');
+  }catch(e){
+    say(false,'The opening test could not finish: '+String(e.message||e).split('\n')[0]);
+  }
+  await quiet.close();
 };
 
 (async()=>{
