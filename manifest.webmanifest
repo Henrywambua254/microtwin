@@ -6,8 +6,8 @@
   "start_url": "/microtwin/",
   "scope": "/microtwin/",
   "display": "standalone",
-  "background_color": "#d7e6cc",
-  "theme_color": "#d7e6cc",
+  "background_color": "#0d3524",
+  "theme_color": "#0d3524",
   "lang": "en",
   "categories": ["education"],
   "icons": [
