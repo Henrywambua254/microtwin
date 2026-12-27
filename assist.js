@@ -40,7 +40,8 @@ const example=()=>EX.find(q=>q[app.id]===ta.value),needs=e=>(e&&window.GUIDES&&w
   const all=Array.isArray(saved.devs)?saved.devs.filter(goodDevice):[];
   if(all.length>app.devs.length)app.devs=all.map(d=>({...d}));
   /* Repair an example whose devices were lost by an earlier version */
-  if(x&&x.devs&&x.devs.some(d=>['dac','adc','mux','timer'].includes(d.t)&&!app.devs.some(q=>q.t===d.t&&q.p===d.p)))app.devs=x.devs.map(d=>({...d}));
+    if(x&&x.devs)for(const d of x.devs)
+    if(['dac','adc','mux','timer'].includes(d.t)&&!app.devs.some(q=>q.t===d.t&&q.p===d.p))app.devs.push({...d});
   if(JSON.stringify([app.cfg,app.devs])!==before){store();load()}
   if(app.ws==='lab'){buildLab();drawLab()}
   render();
