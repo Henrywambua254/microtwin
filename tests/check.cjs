@@ -6,8 +6,8 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const{chromium}=require('playwright');
 
 /* Raise these when self-tests are added. A lower count means a file was lost. */
-const EXPECT={Phone:283,Computer:278};
-const SCRIPTS=32;
+const EXPECT={Phone:287,Computer:282};
+const SCRIPTS=33;
 
 const ROOT=path.resolve(__dirname,'..'),BASE='/microtwin/';
 const NET=/Failed to fetch|NetworkError|Load failed|dynamically imported module|ERR_/i;
@@ -115,6 +115,13 @@ const student=async(page,id)=>{
   const end=await state(page);
   say(ran&&done&&end.a===0x55&&end.n===19,`${n}: Run reaches the end with A = 55H`);
   say(end.green===1,`${n}: the timeline is full at the end`);
+     const tip=await page.evaluate(()=>{
+    const e=document.getElementById('stmsg');
+    return e.textContent.includes('Tip: line 4 uses the carry')&&e.className!=='bad';
+  });
+  say(tip,`${n}: the carry note is a calm tip`);
+  const chart=await page.evaluate(()=>flowchart(app.asm));
+  say(chart.includes('C = 0?')&&chart.includes('A \u2190 A + B + carry'),`${n}: the flowchart follows the textbook`);
 
   await type(page,id,P.own);
   ran=await press(page,'run');
@@ -129,6 +136,20 @@ const student=async(page,id)=>{
   say(ran&&await until(page,()=>cpu.s.halted&&!app.run),`${n}: a harmless stack warning does not stop Run`);
 };
 
+/* On a phone, Compare opens from the Menu */
+const clickText=(page,t)=>page.evaluate(q=>{
+  const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim().startsWith(q));
+  if(b)b.click();
+  return !!b;
+},t);
+const openCompare=async page=>{
+  await page.evaluate(()=>{const b=document.getElementById('mmenu');if(b)b.click()});
+  await sleep(400);
+  if(await clickText(page,'Compare both CPUs'))return true;
+  await clickText(page,'More');
+  await sleep(400);
+  return clickText(page,'Compare both CPUs');
+};
 /* ---------- One screen size ---------- */
 const newContext=async(browser,origin,options)=>{
   const c=await browser.newContext(options);
@@ -180,7 +201,7 @@ const checkView=async(browser,origin,v)=>{
     for(const id of['z80','i8085'])await student(page,id);
 
     for(const w of['cpu','lab','learn','cmp','code']){
-      const ok=await press(page,'ws:'+w);
+      const ok=w==='cmp'&&phone?await openCompare(page):await press(page,'ws:'+w);
       await sleep(400);
       say(ok&&await page.evaluate(q=>app.ws===q,w),`The ${{cpu:'Inside CPU',lab:'Lab',learn:'Learn',cmp:'Compare',code:'Code'}[w]} tab opens`);
       if(w!=='lab')continue;
