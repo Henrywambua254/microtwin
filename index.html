@@ -1032,7 +1032,7 @@ function load(){
   cpu.power(app.power,app.asm.start);app.stale=false;app.flowFor=null;
   status(app.asm.used.size?`${app.asm.used.size} bytes assembled.`:'No program.');render();return true;
 }
-const ready=()=>{if(app.stale&&!load())return false;if(!app.asm.at.size){status('There is no program to run.',true);return false}return true};
+let ready=()=>{if(app.stale&&!load())return false;if(!app.asm.at.size){status('There is no program to run.',true);return false}return true};
 const isCall=R=>R&&R.ins&&R.ins.tab==='m'&&R.taken&&(R.ins.op===0xCD||(R.ins.op>=0xC0&&((R.ins.op&7)===4||(R.ins.op&7)===7)));
 function one(){
   const s=cpu.s,q=cpu.irq();
@@ -1949,36 +1949,37 @@ addEventListener('error',function(e){
   document.body.appendChild(d);
 },true);
 </script>
-<script src="undocumented.js?v=47"></script>
-<script src="extras.js?v=47"></script>
-<script src="opening.js?v=47"></script>
-<script src="facts.js?v=47"></script>
-<script src="accuracy.js?v=47"></script>
-<script src="report.js?v=47"></script>
-<script src="assignment.js?v=47"></script>
-<script src="topics.js?v=47"></script>
-<script src="lessons.js?v=47"></script>
-<script src="oshon.js?v=47"></script>
-<script src="course.js?v=47"></script>
-<script src="account.js?v=47"></script>
-<script src="layout.js?v=47"></script>
-<script src="usage.js?v=47"></script>
-<script src="windows.js?v=47"></script>
-<script src="mobile.js?v=47"></script>
-<script src="phone.js?v=47"></script>
-<script src="editor-tools.js?v=47"></script>
-<script src="arrange.js?v=47"></script>
-<script src="guide.js?v=47"></script>
-<script src="polish.js?v=47"></script>
-<script src="practice.js?v=47"></script>
-<script src="peripherals.js?v=47"></script>
-<script src="start.js?v=47"></script>
-<script src="update.js?v=47"></script>
-<script src="getapp.js?v=47"></script>
-<script src="touch.js?v=47"></script>
-<script src="helplink.js?v=47"></script>
-<script src="assist.js?v=47"></script>
-<script src="support.js?v=47"></script>
-<script src="safety.js?v=47"></script>
+<script src="undocumented.js?v=48"></script>
+<script src="extras.js?v=48"></script>
+<script src="opening.js?v=48"></script>
+<script src="facts.js?v=48"></script>
+<script src="accuracy.js?v=48"></script>
+<script src="report.js?v=48"></script>
+<script src="assignment.js?v=48"></script>
+<script src="topics.js?v=48"></script>
+<script src="lessons.js?v=48"></script>
+<script src="oshon.js?v=48"></script>
+<script src="course.js?v=48"></script>
+<script src="account.js?v=48"></script>
+<script src="layout.js?v=48"></script>
+<script src="usage.js?v=48"></script>
+<script src="windows.js?v=48"></script>
+<script src="mobile.js?v=48"></script>
+<script src="phone.js?v=48"></script>
+<script src="editor-tools.js?v=48"></script>
+<script src="arrange.js?v=48"></script>
+<script src="guide.js?v=48"></script>
+<script src="polish.js?v=48"></script>
+<script src="practice.js?v=48"></script>
+<script src="peripherals.js?v=48"></script>
+<script src="start.js?v=48"></script>
+<script src="update.js?v=48"></script>
+<script src="getapp.js?v=48"></script>
+<script src="touch.js?v=48"></script>
+<script src="helplink.js?v=48"></script>
+<script src="assist.js?v=48"></script>
+<script src="support.js?v=48"></script>
+<script src="safety.js?v=48"></script>
+<script src="care.js?v=48"></script>
 </body>
 </html>
