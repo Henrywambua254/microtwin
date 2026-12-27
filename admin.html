@@ -49,7 +49,7 @@ summary{cursor:pointer;padding:6px 0}
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
-import{getFirestore,collection,doc,getDoc,getDocs,setDoc,query,where,limit,documentId,serverTimestamp}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js';
+import{getFirestore,collection,doc,getDoc,getDocs,setDoc,query,where,limit,documentId,serverTimestamp,startAfter}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js';
 const fb=initializeApp({apiKey:'AIzaSyDo6bvHoptT-uy34T2aJT6FryMf4M26xBo',authDomain:'microtwin-9ce7b.firebaseapp.com',projectId:'microtwin-9ce7b',appId:'1:527525259760:web:bf4bee2d0c3209c90cd535'});
 const auth=getAuth(fb),db=getFirestore(fb);
 const $=s=>document.querySelector(s);
@@ -157,7 +157,17 @@ async function show(){
     let gh='';
     const[use,users,conf,rel]=await Promise.all([
       getDocs(query(collection(db,'usage'),where(documentId(),'>=',before[0]))),
-      getDocs(query(collection(db,'users'),limit(500))),
+            (async()=>{
+        const all=[];let last=null;
+        while(all.length<5000){
+          const s=await getDocs(last?query(collection(db,'users'),startAfter(last),limit(500))
+            :query(collection(db,'users'),limit(500)));
+          all.push(...s.docs);
+          if(s.docs.length<500)break;
+          last=s.docs[s.docs.length-1];
+        }
+        return all;
+      })(),
       getDoc(doc(db,'config','app')).catch(()=>null),
       releases().catch(e=>{gh=e.message;return[]})
     ]);
