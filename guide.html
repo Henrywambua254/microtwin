@@ -521,6 +521,7 @@ HLT         ; stop</pre></div>
 <details><summary>Why is my answer 0D and not 13?</summary><p>They are the same number. MicroTwin shows hexadecimal, where D means 13.</p></details>
 <details><summary>Why did 200 + 100 give 44?</summary><p>One register holds 0 to 255. 300 does not fit, so 44 stays in A (shown as 2C) and the Carry flag becomes 1. Together they mean 256 + 44.</p></details>
 <details><summary>What is a breakpoint?</summary><p>A place where the program stops so you can look around. Tap or click a line number to add one, and again to remove it.</p></details>
+<details><summary>How do I line up my program?</summary><p>MicroTwin does it as you type. Labels stay at the left edge and instructions start 8 spaces in. To line up a whole program, choose <b>Tidy this program</b> in the File menu. To turn it off, open Options and clear <b>Line up code as I type</b>.</p><p>On a computer, <kbd>Tab</kbd> moves to the instruction column. To leave the editor using only the keyboard, press <kbd>Esc</kbd>, then <kbd>Tab</kbd>.</p></details>
 <details><summary>It warns that SP is 0000H.</summary><p>Your program should say where the stack is before it uses <code>PUSH</code> or <code>CALL</code>. Put <code>LD SP,2100H</code> (Z80) or <code>LXI SP,2100H</code> (8085) at the start.</p></details>
 <details><summary>I cannot see what I am typing on my phone.</summary><p>Open MicroTwin with internet once to get the latest version, then close it and open it again. If it still happens, please <a href="#report">report it</a> with your phone's model.</p></details>
 
