@@ -6,8 +6,8 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const{chromium}=require('playwright');
 
 /* Raise these when self-tests are added. A lower count means a file was lost. */
-const EXPECT={Phone:301,Computer:296};
-const SCRIPTS=36;
+const EXPECT={Phone:303,Computer:298};
+const SCRIPTS=37;
 
 const ROOT=path.resolve(__dirname,'..'),BASE='/microtwin/';
 const NET=/Failed to fetch|NetworkError|Load failed|dynamically imported module|ERR_/i;
