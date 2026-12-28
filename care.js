@@ -244,4 +244,34 @@ selfTest=function(){
   return r;
 };
 }
+/* ---------- PUSH and then RET, used on purpose as a jump ---------- */
+{
+const isPush=b=>b.length===1?(b[0]&0xCF)===0xC5
+  :b.length===2&&(b[0]===0xDD||b[0]===0xFD)&&b[1]===0xE5;
+/* On purpose: the PUSH came just before, and the address is an instruction in this program */
+const isJump=(before,pc,known)=>!!before&&before.next===pc&&!!known;
+const oneJ=one;
+let before=null,told=null;
+one=function(...a){
+  const R=oneJ(...a);
+  if(!R)return R;
+  if(/^The return went to/.test(String(app.warn||''))&&isJump(before,R.pc,app.asm.at.has(cpu.s.PC))){
+    app.warn='';
+    if(told!==app.asm){
+      told=app.asm;
+      status(`Tip: line ${app.asm.at.get(R.pc)+1} uses RET as a jump. It goes to the address that was just pushed.`);
+    }
+  }
+  before=isPush(R.bytes)?{next:(R.pc+R.bytes.length)&65535}:null;
+  return R;
+};
+const selfTestJ=selfTest;
+selfTest=function(){
+  const r=selfTestJ();
+  r.push(['Stack: PUSH then RET is a jump, but a forgotten POP still pauses',
+    isPush([0xC5])&&isPush([0xF5])&&isPush([0xFD,0xE5])&&!isPush([0xC9])&&!isPush([0xC1])
+    &&isJump({next:5},5,true)&&!isJump({next:5},5,false)&&!isJump({next:4},5,true)&&!isJump(null,5,true)]);
+  return r;
+};
+}
 /* END OF CARE.JS */
