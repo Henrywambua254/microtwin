@@ -9,8 +9,11 @@ const pinX=i=>-90+i*9.47;
 const clamp=x=>Math.max(0,Math.min(1,x)),soft=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,3);
 const span=(t,a,b,f)=>(f||soft)(clamp((t-a)/(b-a)));
 /* Everything that moves, worked out from the time in seconds */
-const moment=t=>({apart:SEP*span(t,.85,1.6),names:span(t,.95,1.35),wires:span(t,1.45,1.95),lids:span(t,1.55,2.15),power:clamp((t-1.9)/.5),
-  labels:span(t,1.75,2.2),title:span(t,1.9,2.4,out),fact:span(t,2.2,2.7,out),start:span(t,READY,3,out),push:1.1-.1*span(t,0,1.9,out),shine:clamp(t-.15)});
+const moment=t=>({apart:SEP*(1-span(t,1.35,2.05)),names:span(t,1.05,1.35)*(1-span(t,1.5,1.8)),
+  wires:1-span(t,1.1,1.4),lids:1-span(t,.95,1.4),power:1-clamp((t-.9)/.35),
+  labels:1-span(t,.95,1.3),one:span(t,2.05,2.4),
+  title:span(t,1.9,2.4,out),fact:span(t,2.2,2.7,out),
+  start:span(t,READY,3,out),push:1.1-.1*span(t,0,1.9,out),shine:clamp((t-2.1)/.9)});
 /* A first visit plays from the beginning. Later visits join when the chip is about to split. */
 const pace=again=>again?{from:.8,speed:1.9}:{from:0,speed:1};
 const wait=again=>(READY-pace(again).from)/pace(again).speed;
@@ -38,7 +41,11 @@ css.textContent=`
 #intro .sp-hd,#intro .sp-ft{position:absolute;left:0;right:0;padding:0 16px;opacity:0;box-sizing:border-box}
 #intro .sp-hd{top:0;padding-top:max(3.4vh,env(safe-area-inset-top))}
 #intro .sp-ft{bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom));opacity:1}
-#intro .sp h1{margin:0;font-size:clamp(40px,6.6vh,64px);font-weight:600;line-height:1.1;color:#fff;letter-spacing:-.5px}
+#intro .sp h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#intro .sp .sp-hd{position:static;padding:0 0 18px}
+#intro .sp .sp-ft{padding-bottom:calc(max(16px,3.5vh) + env(safe-area-inset-bottom))}
+#intro .sp .sp-say{margin:0 0 4px;color:#fff;font-size:clamp(17px,4.6vw,26px);font-weight:600;line-height:1.3}
+#intro .sp .sp-say i{display:inline-block;font-style:normal}
 #intro .sp p{margin:6px 0 0;font-size:16px;color:#d4e9dd}
 #intro .sp a{color:#bfe0cc;font-size:14px}
 #intro .sp-go{min-width:150px;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:#fff;color:#14492f;font:600 18px "Segoe UI",system-ui,sans-serif;opacity:0;visibility:hidden}
@@ -51,8 +58,11 @@ css.textContent=`
 `;
 document.head.appendChild(css);
 const HTML=`<div class="sp"><canvas aria-hidden="true"></canvas>
-  <div class="sp-hd"><h1>MicroTwin</h1><p>Free Z80 and 8085 simulator</p><a href="https://github.com/Henrywambua254" target="_blank" rel="noopener">by Henry Wambua</a></div>
-  <div class="sp-ft"><button type="button" class="sp-go">Start</button><p class="sp-fact"><b>Did you know?</b><br><span></span></p></div></div>`;
+  <div class="sp-ft"><div class="sp-hd"><h1>MicroTwin</h1>
+    <p class="sp-say"><i>See every step.</i> <i>Understand every byte.</i></p>
+    <a href="https://github.com/Henrywambua254" target="_blank" rel="noopener">by Henry Wambua</a></div>
+  <button type="button" class="sp-go">Start</button>
+  <p class="sp-fact"><b>Did you know?</b><br><span></span></p></div></div>`;
 
 /* ---------- Drawing ---------- */
 const painter=cv=>{
@@ -137,7 +147,7 @@ const painter=cv=>{
         g.fillStyle='#131518';
         g.beginPath();g.arc(-LX,0,6,-Math.PI/2,Math.PI/2);g.fill();
         g.beginPath();g.arc(-LX+13,14,2.4,0,7);g.fill();
-        if(m.names<1){g.globalAlpha=seen*(1-m.names);label('MicroTwin',3,8,24,'#f0f2f4')}
+        if(m.one>0){g.globalAlpha=seen*m.one;label('MicroTwin',3,6,28,'#f0f2f4');label('8-BIT CPU',3,17,7.6,'#b4bac1',true)}
         if(m.names>0){g.globalAlpha=seen*m.names;label(name,3,5,25,'#f0f2f4');label('8-BIT CPU',3,16,7.6,'#b4bac1',true)}
       });
       g.globalAlpha=1;
@@ -171,7 +181,7 @@ const painter=cv=>{
       const pw=Math.max(1,Math.round(W*R)),ph=Math.max(1,Math.round(H*R));
       if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
       g.setTransform(R,0,0,R,0,0);
-      const m=moment(t),gap=Math.max(0,m.apart-29),e=gentle?0:soft(leave),z=gentle?1:m.push*(1+9*e),f=P(0,-SEP,19);
+      const m=moment(t),gap=Math.max(0,m.apart-29),e=gentle?0:soft(leave),z=gentle?1:m.push*(1+9*e),f=P(0,0,19);
       g.save();
       g.translate(CX,CY);g.scale(z,z);g.translate(-(CX+(f[0]-CX)*e),-(CY+(f[1]-CY)*e));
       ground();
@@ -182,9 +192,9 @@ const painter=cv=>{
         flat(0,SEP+LY+21,0,()=>label('8085',0,6,20,'#eef7f1'));
         g.globalAlpha=1;
       }
-      if(m.apart>0&&m.apart<29)glow(P(0,0,12),5,150*S,.5);
-      if(m.apart<1)chip(0,'Z80',m,t);
-      else{chip(-m.apart,'Z80',m,t);byte(t,still);chip(m.apart,'8085',m,t)}
+      if(m.apart<29)glow(P(0,0,12),5,150*S,m.apart>0?.5*(1-m.apart/29):.5*(1-span(t,2.05,2.6)));
+      if(m.apart<1)chip(0,'MicroTwin',m,t);
+      else{chip(-m.apart,'Z80',m,t);if(t<1.12)byte(t+2.1,still);chip(m.apart,'8085',m,t)}
       g.restore();
       const v=g.createRadialGradient(CX,CY,Math.min(W,H)*.3,CX,CY,Math.max(W,H)*.72);
       v.addColorStop(0,'rgba(4,18,11,0)');v.addColorStop(1,'rgba(4,18,11,.72)');
