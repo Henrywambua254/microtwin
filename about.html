@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About MicroTwin: a free Z80 and 8085 simulator</title>
+<meta name="description" content="MicroTwin is a free Z80 and 8085 simulator, assembler and course. See every register, flag and memory byte change, one instruction at a time.">
+<link rel="canonical" href="https://henrywambua254.github.io/microtwin/about.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MicroTwin">
+<meta property="og:title" content="About MicroTwin">
+<meta property="og:description" content="A free Z80 and 8085 simulator that shows every step.">
+<meta property="og:url" content="https://henrywambua254.github.io/microtwin/about.html">
+<meta property="og:image" content="https://henrywambua254.github.io/microtwin/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d3524">
+<link rel="icon" href="icons/icon-32.png">
+<script>
+(function(){var t=new URLSearchParams(location.search).get('theme');
+if(!t)try{t=JSON.parse(localStorage.getItem('microtwin2')).theme}catch(e){}
+if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t})();
+</script>
+<link rel="stylesheet" href="pages.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MicroTwin","url":"https://henrywambua254.github.io/microtwin/","applicationCategory":"EducationalApplication","operatingSystem":"Windows, Android, iOS, macOS, Linux","description":"Free Z80 and 8085 simulator, assembler and course.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Henry Wambua","url":"https://github.com/Henrywambua254"},"license":"https://opensource.org/license/mit"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="./"><img src="icons/icon-192.png" alt="">MicroTwin</a>
+  <nav aria-label="Pages"><a href="about.html" aria-current="page">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a></nav>
+  <a class="btn main" href="./">Open</a>
+</div></header>
+
+<main id="main" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>See what a processor does, one step at a time.</h1>
+      <p class="lead" style="margin-top:18px">MicroTwin is a free simulator, assembler and course for the Z80 and the 8085. Write a program, press Step, and watch every value change.</p>
+      <div class="actions"><a class="btn main" href="./">Open MicroTwin</a><a class="btn" href="https://apps.microsoft.com/detail/9P8P10MWD9F4">Get the Windows app</a></div>
+      <p class="small">Free and open source. No account needed.</p>
+    </div>
+
+    <div class="panel" id="demo">
+      <div class="strip"><span>Try it: 5 + 3</span>
+        <button type="button" class="chip" data-cpu="z" aria-pressed="true">Z80</button>
+        <button type="button" class="chip" data-cpu="i" aria-pressed="false">8085</button></div>
+      <ol class="code mono" id="code">
+        <li><span>2000</span><span>3E 05</span><b>LD A,05H</b></li>
+        <li><span>2002</span><span>06 03</span><b>LD B,03H</b></li>
+        <li><span>2004</span><span>80</span><b>ADD A,B</b></li>
+        <li><span>2005</span><span>32 50 20</span><b>LD (2050H),A</b></li>
+        <li><span>2008</span><span>76</span><b>HALT</b></li>
+      </ol>
+      <dl class="regs mono" id="regs">
+        <div data-k="A"><dt>A</dt><dd>00</dd></div>
+        <div data-k="B"><dt>B</dt><dd>00</dd></div>
+        <div data-k="PC"><dt>PC</dt><dd>2000</dd></div>
+        <div data-k="M"><dt>2050H</dt><dd>00</dd></div>
+      </dl>
+      <p class="tell" id="tell" aria-live="polite">Press Step to run the first instruction.</p>
+      <div class="foot"><button type="button" class="btn main" id="step">Step</button><span class="small" id="time">0 T-states</span></div>
+    </div>
+  </div>
+
+  <section class="line">
+    <h2>Everything you need to learn both processors</h2>
+    <p>It works on a phone, a laptop or a lab computer, and it keeps working without the internet after your first visit.</p>
+    <div class="grid">
+      <div><h3>Write and run programs</h3><p>MicroTwin assembles as you type, points to the line with a mistake, and says how to correct it.</p></div>
+      <div><h3>Go forwards and backwards</h3><p>Run one instruction, then undo it. The timeline takes you to an earlier point in the program.</p></div>
+      <div><h3>Look inside the processor</h3><p>Watch data move between the registers, the ALU and memory, and see the signals in each machine cycle.</p></div>
+      <div><h3>Connect real-style devices</h3><p>Use switches, displays, motors and sensors in the Lab, with an 8255 and an 8253 timer.</p></div>
+      <div><h3>Learn from the start</h3><p>There are 78 short lessons, and 30 example programs for each processor.</p></div>
+      <div><h3>Compare the Z80 and the 8085</h3><p>Run two programs side by side, or translate a program from one processor to the other.</p></div>
+    </div>
+    <figure id="shot"><img src="docs/screenshot.png" alt="MicroTwin running a Z80 program, with the code, registers and memory on one screen" loading="lazy" onerror="document.getElementById('shot').remove()"><figcaption>A Z80 program in MicroTwin.</figcaption></figure>
+  </section>
+
+  <section class="line">
+    <h2>Checked against the behaviour of real chips</h2>
+    <p>MicroTwin is tested with programs written to find mistakes in Z80 and 8085 processors. They compare results with those recorded from real hardware.</p>
+    <div class="proof">
+      <div><b>159 of 159</b><span>groups of instruction tests passed</span></div>
+      <div><b>14 billion</b><span>instructions run during those tests</span></div>
+      <div><b>886 of 886</b><span>Z80 timing tests passed</span></div>
+      <div><b>270 of 270</b><span>8085 timing tests passed</span></div>
+    </div>
+    <p><a href="https://github.com/Henrywambua254/microtwin#readme">See the tests and their results</a></p>
+    <h3 style="margin-top:28px">What it does not do</h3>
+    <ul class="plain">
+      <li>It does not simulate WAIT, bus request or hold.</li>
+      <li>The 8255 works in mode 0 only.</li>
+      <li>A few rare undocumented instructions are not included. The timing tests that use undocumented Z80 instructions were not run.</li>
+      <li>Diagrams and the circuit board are simplified to make them easier to follow.</li>
+    </ul>
+  </section>
+
+  <section class="line">
+    <h2>Common questions</h2>
+    <details><summary>Is it really free?</summary><p>Yes. There are no adverts and nothing to buy. The code is open, under the MIT licence.</p></details>
+    <details><summary>Do I need an account?</summary><p>No. Your work is saved on your device. If you sign in, you can also open it on your other devices.</p></details>
+    <details><summary>Does it work without the internet?</summary><p>Yes. Open the website once while you are online, or install the Windows app. Signing in still needs the internet.</p></details>
+    <details><summary>Who can see my programs?</summary><p>Without an account, your programs stay on your device. With an account, they are stored online, and Henry Wambua, who runs MicroTwin, can access what is stored. The <a href="privacy.html">privacy page</a> explains this in full.</p></details>
+  </section>
+
+  <section class="line">
+    <h2>Made by a student, for students</h2>
+    <p>Henry Wambua created MicroTwin while studying microprocessors. He wanted a free tool that shows what each instruction does, and that anyone in the class could open on their own phone.</p>
+    <p>If something is wrong or missing, choose <b>Help</b>, then <b>Report a problem</b>, in MicroTwin. You can also <a href="https://github.com/Henrywambua254/microtwin/issues">tell him on GitHub</a>.</p>
+  </section>
+
+  <section class="line end">
+    <h2>Run your first instruction</h2>
+    <p>It opens in your browser. There is nothing to install.</p>
+    <div class="actions"><a class="btn main" href="./">Open MicroTwin</a><a class="btn" href="guide.html">Read the guide</a></div>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>Made by <a href="https://github.com/Henrywambua254">Henry Wambua</a>. Not affiliated with Zilog, Intel or Microsoft.</span>
+  <a href="whatsnew.html">What's new</a><a href="privacy.html">Privacy</a><a href="https://github.com/Henrywambua254/microtwin">Code on GitHub</a>
+</div></footer>
+
+<script>
+(function(){
+'use strict';
+var P=[
+  {z:'LD A,05H',i:'MVI A,05H',tz:7,ti:7,pc:'2002',k:'A',v:'05',say:'The number 5 is now in register A.'},
+  {z:'LD B,03H',i:'MVI B,03H',tz:7,ti:7,pc:'2004',k:'B',v:'03',say:'The number 3 is now in register B.'},
+  {z:'ADD A,B',i:'ADD B',tz:4,ti:4,pc:'2005',k:'A',v:'08',say:'5 + 3 = 8. The answer replaces the 5 in register A.'},
+  {z:'LD (2050H),A',i:'STA 2050H',tz:13,ti:13,pc:'2008',k:'M',v:'08',say:'The answer is copied from A into memory, at address 2050H.'},
+  {z:'HALT',i:'HLT',tz:4,ti:5,pc:'2009',k:'',v:'',say:''}
+];
+var at=0,cpu='z',rows=document.querySelectorAll('#code li'),step=document.getElementById('step'),
+  tell=document.getElementById('tell'),chips=document.querySelectorAll('[data-cpu]');
+function draw(moved){
+  var r={A:'00',B:'00',PC:'2000',M:'00'},t=0,n;
+  for(n=0;n<at;n++){r.PC=P[n].pc;if(P[n].k)r[P[n].k]=P[n].v;t+=cpu==='z'?P[n].tz:P[n].ti}
+  rows.forEach(function(x,i){
+    x.querySelector('b').textContent=P[i][cpu];
+    x.classList.toggle('now',i===at);
+    if(i===at)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('#regs [data-k]').forEach(function(x){
+    var k=x.dataset.k;
+    x.querySelector('dd').textContent=r[k];
+    x.classList.toggle('hit',moved&&at>0&&(P[at-1].k===k||k==='PC'));
+  });
+  document.getElementById('time').textContent=t+' T-states';
+  step.textContent=at===P.length?'Start again':'Step';
+  tell.textContent=at===0?'Press Step to run the first instruction.'
+    :at===P.length?'The program has stopped. It took '+t+' T-states on the '+(cpu==='z'?'Z80':'8085')+'.':P[at-1].say;
+}
+step.onclick=function(){at=at===P.length?0:at+1;draw(true)};
+chips.forEach(function(b){b.onclick=function(){
+  cpu=b.dataset.cpu;
+  chips.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+  draw(false);
+  if(at<P.length)tell.textContent='The names changed, but the bytes are the same. Both processors run this program.';
+}});
+draw(false);
+})();
+</script>
+</body>
+</html>
