@@ -1,0 +1,38 @@
+# MicroTwin
+
+> MicroTwin is a free, open-source simulator, assembler and course for the Zilog Z80 and Intel 8085 microprocessors. It runs in a web browser on phones and computers, and as a Windows app.
+
+Base URL: https://henrywambua254.github.io/microtwin/
+
+Key facts:
+
+- Price: free, with no adverts. No account is needed. An optional account keeps programs and progress on every device.
+- Programs run on the user's own device. The website works offline after the first visit.
+- It shows registers, flags, memory, ports, machine cycles and T-states, and can step forwards and backwards.
+- It has 78 lessons, 30 example programs for each processor, and a Lab with devices including an 8255 and an 8253 timer.
+- It translates programs between Z80 and 8085 assembly in both directions, and marks lines it cannot translate.
+- Accuracy: 159 of 159 instruction test groups passed (ZEXDOC, ZEXALL and 8085EXM).
+- Made by Henry Wambua. Not affiliated with Zilog, Intel, Microsoft or OshonSoft. Other projects also use the name MicroTwin.
+
+Known limits:
+
+- WAIT, bus request and hold are not simulated.
+- The 8255 works in mode 0 only.
+- 8085 undocumented instructions and flags are not included.
+
+## Start here
+
+- [MicroTwin](https://henrywambua254.github.io/microtwin/): the simulator and course
+- [About](https://henrywambua254.github.io/microtwin/about.html): what it does, how it was tested and what it does not do
+- [Guide](https://henrywambua254.github.io/microtwin/guide.html): how to write, run, save and share programs
+- [Windows app](https://apps.microsoft.com/detail/9P8P10MWD9F4): free in the Microsoft Store
+
+## Technical details
+
+- [README in Markdown](https://raw.githubusercontent.com/Henrywambua254/microtwin/main/README.md): features, test results, limits and file list
+- [Source code](https://github.com/Henrywambua254/microtwin): JavaScript, MIT licence
+
+## Optional
+
+- [What's new](https://henrywambua254.github.io/microtwin/whatsnew.html): changes in each version
+- [Privacy](https://henrywambua254.github.io/microtwin/privacy.html): what is stored and who can access it
