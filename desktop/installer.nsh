@@ -54,21 +54,29 @@
     Push $2
     Push $3
     Push $4
-    SendMessage $mui.InstFilesPage.Text ${WM_SETTEXT} 0 "STR:Copying files. This usually takes less than a minute."
+    Push $5
+    Push $6
+
+    ; $1 is this screen, $2 is the line of text above the progress bar
+    FindWindow $1 "#32770" "" $HWNDPARENT
+    GetDlgItem $2 $1 1006
+    SendMessage $2 ${WM_SETTEXT} 0 "STR:Copying files. This usually takes less than a minute."
 
     ; A short list under the bar, sized to fit the window
     System::Call '*(i 0, i 0, i 0, i 0) p .r0'
-    System::Call 'user32::GetClientRect(p $mui.InstFilesPage, p r0)'
-    System::Call '*$0(i, i, i .r1, i .r2)'
+    System::Call 'user32::GetClientRect(p r1, p r0)'
+    System::Call '*$0(i, i, i .r3, i .r4)'
     System::Free $0
-    IntOp $3 $2 * 36
-    IntOp $3 $3 / 100
-    IntOp $4 $2 - $3
-    System::Call 'user32::CreateWindowExW(i 0, w "STATIC", w "", i 0x50000000, i 0, i r3, i r1, i r4, p $mui.InstFilesPage, p 0, p 0, p 0) p .r0'
-    SendMessage $mui.InstFilesPage.Text ${WM_GETFONT} 0 0 $1
-    SendMessage $0 ${WM_SETFONT} $1 1
+    IntOp $5 $4 * 36
+    IntOp $5 $5 / 100
+    IntOp $6 $4 - $5
+    System::Call 'user32::CreateWindowExW(i 0, w "STATIC", w "", i 0x50000000, i 0, i r5, i r3, i r6, p r1, p 0, p 0, p 0) p .r0'
+    SendMessage $2 ${WM_GETFONT} 0 0 $3
+    SendMessage $0 ${WM_SETFONT} $3 1
     SendMessage $0 ${WM_SETTEXT} 0 "STR:What is being added:$\r$\n$\r$\n-  Z80 and 8085 simulator and assembler$\r$\n-  Inside CPU, the Lab and lab reports$\r$\n-  78 lessons and 60 example programs$\r$\n-  Shortcuts on your desktop and Start menu"
 
+    Pop $6
+    Pop $5
     Pop $4
     Pop $3
     Pop $2
