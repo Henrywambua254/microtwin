@@ -43,6 +43,7 @@
       "LICENSE",
       "package.json"
     ],
+    "electronLanguages": ["en-US"],
     "win": {
       "target": ["nsis"],
       "icon": "build/icon.png"
@@ -50,11 +51,14 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "MicroTwin",
-      "artifactName": "MicroTwin-Setup-${version}.exe"
+      "artifactName": "MicroTwin-Setup-${version}.exe",
+      "include": "desktop/installer.nsh",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp"
     },
     "appx": {
       "applicationId": "MicroTwin",
