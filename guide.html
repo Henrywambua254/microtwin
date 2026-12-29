@@ -517,6 +517,8 @@ HLT         ; stop</pre></div>
 <h2>Writing and running programs</h2>
 <details><summary>It says my word "is not a Z80 instruction" or "is not an 8085 instruction".</summary><p>Check the spelling, then check which CPU is chosen at the top. The two use different words: <code>LD A,05H</code> on a Z80 is <code>MVI A,05H</code> on an 8085.</p></details>
 <details><summary>I press Run and nothing seems to happen.</summary><p>It probably finished before you could see it. Press <b>Reset</b> and use <b>Step</b>, or set the speed to <b>Very slow</b>.</p></details>
+<details><summary>The program stops by itself, and there is a red dot.</summary>
+<p>The red dot is a breakpoint. The program pauses there so you can look at the registers. Click the dot to remove it, or press <b>Run</b> to carry on.</p></details>
 <details><summary>The program never stops.</summary><p>Press <b>Pause</b>. Some programs are meant to repeat for ever, such as traffic lights. If yours is not, look for a jump that always goes back, or a missing <code>HALT</code> (Z80) or <code>HLT</code> (8085).</p></details>
 <details><summary>Why is my answer 0D and not 13?</summary><p>They are the same number. MicroTwin shows hexadecimal, where D means 13.</p></details>
 <details><summary>Why did 200 + 100 give 44?</summary><p>One register holds 0 to 255. 300 does not fit, so 44 stays in A (shown as 2C) and the Carry flag becomes 1. Together they mean 256 + 44.</p></details>
