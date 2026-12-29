@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What's new in MicroTwin</title>
+<meta name="description" content="New features, improvements and fixes in each version of MicroTwin, the free Z80 and 8085 simulator.">
+<link rel="canonical" href="https://henrywambua254.github.io/microtwin/whatsnew.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MicroTwin">
+<meta property="og:title" content="What's new in MicroTwin">
+<meta property="og:description" content="New features, improvements and fixes in each version.">
+<meta property="og:url" content="https://henrywambua254.github.io/microtwin/whatsnew.html">
+<meta property="og:image" content="https://henrywambua254.github.io/microtwin/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d3524">
+<link rel="icon" href="icons/icon-32.png">
+<script>
+(function(){var t=new URLSearchParams(location.search).get('theme');
+if(!t)try{t=JSON.parse(localStorage.getItem('microtwin2')).theme}catch(e){}
+if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t})();
+</script>
+<link rel="stylesheet" href="pages.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="./"><img src="icons/icon-192.png" alt="">MicroTwin</a>
+  <nav aria-label="Pages"><a href="about.html">About</a><a href="whatsnew.html" aria-current="page">What's new</a><a href="guide.html">Guide</a></nav>
+  <a class="btn main" href="./">Open</a>
+</div></header>
+
+<main id="main" class="wrap">
+  <section style="padding-bottom:34px">
+    <h1>What's new</h1>
+    <p class="lead" style="margin-top:14px">What changed in each version, newest first.</p>
+    <div class="filter" role="group" aria-label="Show" id="filter" hidden>
+      <button type="button" class="chip" data-f="" aria-pressed="true">Everything</button>
+      <button type="button" class="chip" data-f="new" aria-pressed="false">New</button>
+      <button type="button" class="chip" data-f="better" aria-pressed="false">Better</button>
+      <button type="button" class="chip" data-f="fixed" aria-pressed="false">Fixed</button>
+    </div>
+  </section>
+
+  <div class="news line" style="padding-top:36px">
+    <nav class="jump" aria-label="Versions"><a href="#v138">1.3.8</a><a href="#v137">1.3.7</a><a href="#v136">1.3.6</a><a href="#v135">1.3.5</a><a href="#v134">1.3.4</a><a href="#first">Earlier</a></nav>
+    <div>
+      <article class="rel" id="v138">
+        <header><h2>Version 1.3.8</h2><p id="where">On the website now.</p></header>
+        <ul>
+          <li data-t="new"><span class="tag t-new">New</span><div>An account menu shows whether your work is saved, with your programs, progress and settings in one place.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>When you are signed in, the last program you typed is kept in your account, so you can open it on another device.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>MicroTwin tells you when a program is stuck in a loop it can never leave.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>Clear messages explain why a program paused, or that you changed a flag or cleared memory. Many have an Undo button.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>Code is coloured, so instructions, numbers, labels and comments are easier to tell apart.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>Flowcharts open in a large window that you can move, resize and zoom.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>Translation between the Z80 and the 8085 now covers IX, IY and block copies. Lines it cannot translate are clearly marked.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>Memory you type in stays when you run the program again. Reset clears it.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>On the website, Google sign-in opens in the same tab. On a phone, your account is in the top bar.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>The main button is green, selected items are blue, and small text is easier to read.</div></li>
+          <li data-t="fixed"><span class="tag t-fixed">Fixed</span><div>The Windows app now closes before an update, so the update can install.</div></li>
+          <li data-t="fixed"><span class="tag t-fixed">Fixed</span><div>A program that uses PUSH and RET to jump is no longer paused by mistake.</div></li>
+        </ul>
+      </article>
+
+      <article class="rel" id="v137">
+        <header><h2>Version 1.3.7</h2><p>28 December 2026</p></header>
+        <ul>
+          <li data-t="new"><span class="tag t-new">New</span><div>A new opening starts close to the bits and moves out to the finished board.</div></li>
+        </ul>
+      </article>
+
+      <article class="rel" id="v136">
+        <header><h2>Version 1.3.6</h2><p>28 December 2026</p></header>
+        <ul>
+          <li data-t="new"><span class="tag t-new">New</span><div>A circuit board shows how the processor, memory and devices are connected.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>Data movement shows where each byte goes while an instruction runs.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>MicroTwin draws a flowchart of your program.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>Copy for OshonSoft prepares your program for that simulator.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>You are warned when MicroTwin is open in two tabs, or when your device has no space left to save.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>When you sign out, you choose whether to keep or clear the work on that computer.</div></li>
+        </ul>
+      </article>
+
+      <article class="rel" id="v135">
+        <header><h2>Version 1.3.5</h2><p>27 December 2026</p></header>
+        <ul>
+          <li data-t="new"><span class="tag t-new">New</span><div>Save all your work to a backup file, and restore it on any device.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>Report a problem from the Help menu.</div></li>
+        </ul>
+      </article>
+
+      <article class="rel" id="v134">
+        <header><h2>Version 1.3.4</h2><p>26 December 2026</p></header>
+        <ul>
+          <li data-t="better"><span class="tag t-better">Better</span><div>MicroTwin says when a program is only running slowly, and offers a faster speed.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>Controls are easier to use by touch.</div></li>
+        </ul>
+      </article>
+
+      <article class="rel" id="first">
+        <header><h2>Versions 1.0 to 1.3.3</h2><p>23 to 25 December 2026</p></header>
+        <ul>
+          <li data-t="new"><span class="tag t-new">New</span><div>The first Windows version, with the Z80, the 8085, lessons, accounts and lab reports.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>A layout made for phones, the guide, and more devices for the Lab.</div></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>Made by <a href="https://github.com/Henrywambua254">Henry Wambua</a>. Free and open source.</span>
+  <a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/Henrywambua254/microtwin/releases">All releases</a>
+</div></footer>
+
+<script>
+(function(){
+'use strict';
+var bar=document.getElementById('filter'),keys=bar.querySelectorAll('button');
+bar.hidden=false;
+keys.forEach(function(b){b.onclick=function(){
+  var f=b.dataset.f;
+  keys.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+  document.querySelectorAll('.rel').forEach(function(r){
+    var any=false;
+    r.querySelectorAll('li').forEach(function(l){l.hidden=!!f&&l.dataset.t!==f;if(!l.hidden)any=true});
+    r.hidden=!any;
+    var j=document.querySelector('.jump a[href="#'+r.id+'"]');
+    if(j)j.hidden=!any;
+  });
+}});
+/* Say where 1.3.8 is available. store.json holds the version in the Microsoft Store. */
+fetch('store.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  var a=String(d.version).split('.').map(Number),b=[1,3,8],i=0;
+  while(i<2&&a[i]===b[i])i++;
+  document.getElementById('where').textContent=a[i]>=b[i]?'On the website and in the Microsoft Store.'
+    :'On the website now. The Microsoft Store version follows.';
+}).catch(function(){});
+})();
+</script>
+</body>
+</html>
