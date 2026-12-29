@@ -26,7 +26,7 @@ document.documentElement.dataset.theme=t})();
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="site"><div class="wrap">
-  <a class="brand" href="./"><img src="icons/icon-192.png" alt="">MicroTwin</a>
+  <a class="brand" href="home.html"><img src="icons/icon-192.png" alt="">MicroTwin</a>
   <nav aria-label="Pages"><a href="about.html">About</a><a href="whatsnew.html" aria-current="page">What's new</a><a href="guide.html">Guide</a></nav>
   <a class="btn main" href="./">Open</a>
 </div></header>
@@ -44,10 +44,26 @@ document.documentElement.dataset.theme=t})();
   </section>
 
   <div class="news line" style="padding-top:36px">
-    <nav class="jump" aria-label="Versions"><a href="#v138">1.3.8</a><a href="#v137">1.3.7</a><a href="#v136">1.3.6</a><a href="#v135">1.3.5</a><a href="#v134">1.3.4</a><a href="#first">Earlier</a></nav>
+    <nav class="jump" aria-label="Versions"><a href="#v1310">1.3.10</a><a href="#v139">1.3.9</a><a href="#v138">1.3.8</a><a href="#v137">1.3.7</a><a href="#v136">1.3.6</a><a href="#v135">1.3.5</a><a href="#v134">1.3.4</a><a href="#first">Earlier</a></nav>
     <div>
+      <article class="rel" id="v1310">
+        <header><h2>Version 1.3.10</h2><p>Coming soon</p></header>
+        <ul>
+          <li data-t="new"><span class="tag t-new">New</span><div>The Windows uninstaller has one optional question about why you are leaving. You can choose to send nothing.</div></li>
+        </ul>
+      </article>
+
+      <article class="rel" id="v139">
+        <header><h2>Version 1.3.9</h2><p id="where">On the website now.</p></header>
+        <ul>
+          <li data-t="new"><span class="tag t-new">New</span><div>The website has a home page that shows what MicroTwin does and gives you the right way to install it on your device.</div></li>
+          <li data-t="new"><span class="tag t-new">New</span><div>The privacy page explains how website visits are counted and what is kept in the list of accounts.</div></li>
+          <li data-t="better"><span class="tag t-better">Better</span><div>Installing on Windows is shorter, with clear steps. Uninstalling tells you that your saved programs are kept.</div></li>
+        </ul>
+      </article>
+
       <article class="rel" id="v138">
-        <header><h2>Version 1.3.8</h2><p id="where">On the website now.</p></header>
+        <header><h2>Version 1.3.8</h2><p>29 December 2026</p></header>
         <ul>
           <li data-t="new"><span class="tag t-new">New</span><div>An account menu shows whether your work is saved, with your programs, progress and settings in one place.</div></li>
           <li data-t="new"><span class="tag t-new">New</span><div>When you are signed in, the last program you typed is kept in your account, so you can open it on another device.</div></li>
@@ -131,14 +147,15 @@ keys.forEach(function(b){b.onclick=function(){
     if(j)j.hidden=!any;
   });
 }});
-/* Say where 1.3.8 is available. store.json holds the version in the Microsoft Store. */
+/* Say where 1.3.9 is available. store.json holds the version in the Microsoft Store. */
 fetch('store.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-  var a=String(d.version).split('.').map(Number),b=[1,3,8],i=0;
+  var a=String(d.version).split('.').map(Number),b=[1,3,9],i=0;
   while(i<2&&a[i]===b[i])i++;
   document.getElementById('where').textContent=a[i]>=b[i]?'On the website and in the Microsoft Store.'
     :'On the website now. The Microsoft Store version follows.';
 }).catch(function(){});
 })();
 </script>
+<script src="visits.js?v=1"></script>
 </body>
 </html>
