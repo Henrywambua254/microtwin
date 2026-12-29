@@ -643,5 +643,96 @@ document.addEventListener('click',function(e){if(menu.open&&!menu.contains(e.tar
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
 })();
 </script>
+<script>
+/* The Install button opens the browser's own install window. It never shows a list of steps. */
+(function(){
+'use strict';
+var os=document.documentElement.dataset.os,UA=navigator.userAgent;
+var APP='https://henrywambua254.github.io/microtwin/',LINK=APP+'home.html';
+var all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* On other devices, offer the link instead of steps for a phone that is not in your hand. */
+function share(b){
+  var was=b.textContent;
+  function copied(){b.textContent='Link copied';setTimeout(function(){b.textContent=was},2500)}
+  function byHand(){window.prompt('Copy this link',LINK)}
+  function copy(){
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(LINK).then(copied,byHand);
+    else byHand();
+  }
+  if(navigator.share)navigator.share({title:'MicroTwin',text:'MicroTwin: free Z80 and 8085 simulator',url:LINK}).catch(function(e){if(!e||e.name!=='AbortError')copy()});
+  else copy();
+}
+['android','ios'].forEach(function(kind){
+  if(kind===os)return;
+  all('.ways [data-do="'+kind+'"]').forEach(function(b){
+    b.removeAttribute('data-do');
+    b.textContent=os==='win'||os==='other'?'Send it to my phone':'Send the link';
+    b.addEventListener('click',function(){share(b)});
+  });
+});
+if(os!=='android')return;
+
+var buttons=all('[data-do="android"]'),note=document.querySelector('.hello .calm[data-for~="android"]');
+var usual=note?note.textContent:'',installed=false,added=false,missed=false,waiting=0;
+var outside=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|Firefox\//.test(UA);
+if(note)note.setAttribute('aria-live','polite');
+
+function draw(){
+  var ready=!!window.mtOffer,open=!ready&&!waiting&&(installed||missed);
+  var text=waiting?'Opening…':open?'Open MicroTwin':outside&&!ready?'Open in Chrome to install':'Install MicroTwin';
+  buttons.forEach(function(b){
+    var next=b.nextElementSibling;
+    b.textContent=text;
+    b.setAttribute('aria-busy',String(!!waiting));
+    if(next&&next.classList.contains('clear'))next.style.display=open?'none':'';
+  });
+  if(note)note.textContent=ready||waiting?usual
+    :added?'MicroTwin is being added. Look for its icon on your Home screen.'
+    :installed?'MicroTwin is already on this phone. You can open it from your Home screen.'
+    :missed?'Your browser is not offering to install it right now. You can still use MicroTwin here.'
+    :usual;
+}
+function install(){
+  var o=window.mtOffer;
+  clearTimeout(waiting);
+  waiting=0;
+  window.mtOffer=null;
+  Promise.resolve(o.prompt()).then(function(){return o.userChoice}).then(function(r){
+    if(r&&r.outcome==='accepted'){
+      installed=added=true;
+      if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+    draw();
+  }).catch(function(){
+    if(!window.mtOffer)window.mtOffer=o;
+    draw();
+  });
+  draw();
+}
+function press(){
+  if(waiting)return;
+  if(window.mtOffer){install();return}
+  if(installed||missed){location.href='./';return}
+  if(outside){
+    location.href='intent://henrywambua254.github.io/microtwin/home.html#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(APP)+';end';
+    return;
+  }
+  /* Pressed before the browser is ready: wait a moment, then open the window by itself. */
+  waiting=setTimeout(function(){waiting=0;missed=true;draw()},4000);
+  draw();
+}
+buttons.forEach(function(b){b.removeAttribute('data-do');b.addEventListener('click',press)});
+addEventListener('mtoffer',function(){
+  installed=added=missed=false;
+  if(waiting)install();else draw();
+});
+addEventListener('appinstalled',function(){installed=added=true;window.mtOffer=null;draw()});
+if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(list){
+  if(list.some(function(a){return a.platform==='webapp'})){installed=true;draw()}
+}).catch(function(){});
+draw();
+})();
+</script>
 </body>
 </html>
