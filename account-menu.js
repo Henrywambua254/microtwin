@@ -1,9 +1,11 @@
 /* MicroTwin: account-menu.js
-   The account button and its menu: saving, programs, progress, settings and sign-in.
+   The account button and its menu, on a computer and on a phone, and Google sign-in in the same tab.
    Copyright (c) 2026 Henry Wambua. MIT License. */
 'use strict';
 {
 const PRIVATE='https://henrywambua254.github.io/microtwin/privacy.html';
+const IN_WINDOWS=!!(window.microtwin&&window.microtwin.signIn);
+const canSignIn=(protocol,app)=>app||/^https?:$/.test(protocol);
 const SHAPE={
   files:'M2.5 5.5h5l2 2h8v8.5h-15z',
   book:'M10 5.5C8 4.2 5 4 2.5 4.5v11C5 15 8 15.2 10 16.5 12 15.2 15 15 17.5 15.5v-11C15 4 12 4.2 10 5.5zM10 5.5v11',
@@ -23,6 +25,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bAcc::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:${PERSON} center/contain no-repeat;mask:${PERSON} center/contain no-repeat}
 #bAcc::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 #bAcc[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#pacc{display:none}
+body.ph #pacc{display:grid;place-items:center;flex:none;width:38px;height:38px;min-height:38px;padding:0;border:1px solid var(--edge);border-radius:50%;background:var(--box);color:var(--ink);font-size:15px;font-weight:600}
+body.ph #pacc.in{background:#3f7d46;border-color:#2f6236;color:#fff}
+body.ph #menubar{flex-wrap:nowrap}
+body.ph #brand{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+body.ph #brand svg,body.ph #pcpu,body.ph #mmenu{flex:none}
+#msheet .pme{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:58px;margin:8px 0 4px;padding:8px 12px;text-align:left;font:inherit;background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:2px}
+#msheet .pme span{flex:1;min-width:0;overflow-wrap:anywhere}
+#msheet .pme strong,#msheet .pme small{display:block}
+#msheet .pme small{color:var(--dim);font-size:13px}
+#pacc svg,#msheet .pme svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #am{position:fixed;z-index:40;box-sizing:border-box;overflow:auto;background:var(--box);color:var(--ink);border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.18);outline:0}
 #am[hidden]{display:none}
 .amx{--amred:#93302a;--amgreen:#3f7d46;--amwait:#4f7396;--amwarn:#a87614;font-size:14px;line-height:1.45;text-align:left}
@@ -186,20 +199,21 @@ const P={
       <button type="button" class="red" data-act="accdel">Delete account</button></div></div>`];
   },
   in(){
-    if(!FIREBASE.apiKey||!/^https?:$/.test(location.protocol))
+    if(!FIREBASE.apiKey||!canSignIn(location.protocol,IN_WINDOWS))
       return['Sign in',`<div class="p"><p>Accounts are not available in this copy. Your work is saved on this device.</p><p>${LINK}</p></div>`];
     return['Sign in',`<div class="p">
       <p>Open your programs on any device. You can keep working without an account.</p>
-      <button type="button" class="go" data-act="accgoogle" data-wait disabled>Continue with Google</button>
+      <button type="button" class="go ab" data-act="amgoogle"${IN_WINDOWS?' data-wait disabled':''}>Continue with Google</button>
+      ${IN_WINDOWS?'<button type="button" id="astop" data-act="accstop" hidden>Cancel</button>':''}
       <form id="af" class="p" style="padding:0" novalidate>
         <label>Email<input id="ae" type="email" autocomplete="email"></label>
         <label>Password<input id="ap" type="password" autocomplete="current-password"></label>
-        <div class="r"><button data-wait disabled>Sign in</button>
-        <button type="button" data-act="amnew" data-wait disabled>Create account</button></div>
+        <div class="r"><button class="ab" data-wait disabled>Sign in</button>
+        <button type="button" class="ab" data-act="amnew" data-wait disabled>Create account</button></div>
       </form>
       <p id="amsg" role="status">Connecting...</p>
-      <label class="r"><div>Keep me signed in on this computer</div><input id="astay" type="checkbox"></label>
-      <button type="button" data-act="accreset" data-wait disabled>Email me a password reset</button>
+      <label class="r"><div>Keep me signed in on this device</div><input id="astay" type="checkbox"></label>
+      <button type="button" class="ab" data-act="accreset" data-wait disabled>Email me a password reset</button>
       <p class="s">Henry Wambua runs MicroTwin and can access what is stored. ${LINK}</p></div>`];
   }
 };
@@ -220,7 +234,7 @@ async function ready(){
     say2('');
   }catch(e){
     if(h===host&&page==='in')
-      say2(e&&(e.code||e.m)?reason(e):'Could not connect. Check your internet connection, then open this menu again.',true);
+      say2(e&&(e.code||e.m)?reason(e):'Could not connect. Check your internet connection, then open this again.',true);
   }
 }
 
@@ -237,7 +251,10 @@ function go(p){
   if(page==='in'&&$('#af')){
     $('#af').onsubmit=e=>{e.preventDefault();if(filled())mail('signInWithEmailAndPassword')};
     $('#astay').checked=stay;
-    $('#astay').onchange=e=>{stay=e.target.checked;keep().catch(x=>say2(reason(x),true))};
+    $('#astay').onchange=e=>{
+      stay=e.target.checked;
+      if(fb)keep().catch(x=>say2(reason(x),true));
+    };
     ready();
   }
   const b=host.querySelector('.t [aria-label=Back]');
@@ -256,6 +273,8 @@ function place(){
 }
 function watch(){clearInterval(timer);timer=setInterval(tick,600)}
 function closePanel(){
+  const stop=panel.querySelector('#astop');
+  if(stop&&!stop.hidden&&!user)ACT.accstop();
   panel.hidden=true;
   panel.innerHTML='';
   if(host===panel)host=null;
@@ -346,6 +365,47 @@ ACT.ampass=async()=>{
   }catch(e){say2(reason(e),true)}
 };
 
+/* Google. The Windows app uses the browser. The website uses this same tab. */
+ACT.amgoogle=()=>{
+  if(IN_WINDOWS){ACT.accgoogle();return}
+  if(navigator.onLine===false){say2('Connect to the internet, then try again.',true);return}
+  store();
+  app.dirty=false;
+  try{sessionStorage.setItem('microtwin-stay',stay?'1':'0')}catch(e){}
+  location.href='signin.html#web=1';
+};
+const opened=()=>new Promise(done=>{
+  const t0=Date.now(),t=setInterval(()=>{
+    const i=$('#intro');
+    if(i&&i.style.display!=='none'&&Date.now()-t0<20000)return;
+    clearInterval(t);
+    done();
+  },300);
+});
+async function finishGoogle(){
+  let d=null;
+  try{
+    d=JSON.parse(sessionStorage.getItem('microtwin-google'));
+    sessionStorage.removeItem('microtwin-google');
+    stay=d?sessionStorage.getItem('microtwin-stay')==='1':stay;
+  }catch(e){}
+  if(!d||typeof d.id!=='string'||IN_WINDOWS)return;
+  if(!(Date.now()-d.at<240000)){status('Sign-in took too long. Please try again.',true);return}
+  try{
+    await connect();
+    await opened();
+    await keep();
+    explicit=true;
+    status('Signing you in...');
+    await fb.b.signInWithCredential(fb.auth,fb.b.GoogleAuthProvider.credential(d.id));
+    flag(localStorage,stay);
+    status('You are signed in.');
+  }catch(e){
+    explicit=false;
+    status('Sign-in did not finish. '+(e&&(e.code||e.m)?reason(e):'Check your internet connection and try again.'),true);
+  }
+}
+
 document.addEventListener('change',e=>{
   const i=e.target&&e.target.dataset?e.target.dataset.look:undefined;
   if(i===undefined)return;
@@ -364,15 +424,43 @@ document.addEventListener('keydown',e=>{
 },true);
 addEventListener('resize',()=>{if(!panel.hidden)place()});
 
+/* Phone: a round button in the top bar, and the first row of the Menu. */
+const small=document.createElement('button'),mmenu=$('#mmenu'),sheet=$('#msheet');
+small.type='button';
+small.id='pacc';
+small.dataset.act='account';
+if(mmenu)mmenu.before(small);
+function card(){
+  const top=sheet.querySelector('.top'),b=top&&top.querySelector('b');
+  if(!b||b.textContent!=='Menu'||sheet.querySelector('.pme'))return;
+  for(const x of sheet.querySelectorAll('.it')){
+    const s=x.textContent.trim();
+    if(s==='Account'||s==='Sign in or create an account')x.remove();
+  }
+  const c=document.createElement('button');
+  c.type='button';
+  c.className='pme';
+  c.innerHTML=icon('person')+(user?`<span><strong>${esc(nameOf(user))}</strong><small>${saveState(String(syncText||''),false)[1]}</small></span>`
+    :'<span><strong>Sign in or create an account</strong><small>Open your programs on any device</small></span>')+icon('next');
+  c.addEventListener('click',e=>{e.stopPropagation();sheet.close();ACT.account()});
+  top.after(c);
+}
+if(sheet)new MutationObserver(card).observe(sheet,{childList:true});
+
 label=function(){
-  const b=$('#bAcc'),t=user?nameOf(user).split(/[ @]/)[0]:'Sign in';
+  const b=$('#bAcc'),t=user?nameOf(user).split(/[ @]/)[0]:'Sign in',say=user?'Account: '+t:'Sign in or create an account';
   b.textContent=t;
-  b.setAttribute('aria-label',user?'Account: '+t:'Sign in or create an account');
+  b.setAttribute('aria-label',say);
+  small.classList.toggle('in',!!user);
+  if(user)small.textContent=(nameOf(user).trim()[0]||'A').toUpperCase();
+  else small.innerHTML=icon('person');
+  small.setAttribute('aria-label',say);
 };
 label();
 $('#bAcc').dataset.act='amenu';
 $('#bAcc').setAttribute('aria-haspopup','dialog');
 $('#bAcc').setAttribute('aria-expanded','false');
+finishGoogle();
 
 const selfTestM=selfTest;
 selfTest=function(){
@@ -384,6 +472,8 @@ selfTest=function(){
     &&saveState('Saved on this device. It goes online later.',false)[1]==='Saved on this device'
     &&saveState('Not synced. Test.',false)[2]==='Test.'
     &&saveState('',true)[1]==='Saving online']);
+  r.push(['Account menu: signing in works on the website and in the Windows app',
+    canSignIn('https:',false)&&canSignIn('file:',true)&&!canSignIn('file:',false)]);
   return r;
 };
 }
