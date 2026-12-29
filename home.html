@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-os="other">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,20 +9,33 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MicroTwin">
 <meta property="og:title" content="Assembly makes sense when you can see it">
-<meta property="og:description" content="A free Z80 and 8085 simulator that shows every step. It opens on your phone.">
+<meta property="og:description" content="A free Z80 and 8085 simulator that shows every step, on Windows and on your phone.">
 <meta property="og:url" content="https://henrywambua254.github.io/microtwin/home.html">
 <meta property="og:image" content="https://henrywambua254.github.io/microtwin/docs/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d3524">
 <link rel="icon" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/apple.png">
+<link rel="manifest" href="manifest.webmanifest">
 <script>
-(function(){var t=new URLSearchParams(location.search).get('theme');
-if(!t)try{t=JSON.parse(localStorage.getItem('microtwin2')).theme}catch(e){}
+(function(){
+var q=new URLSearchParams(location.search),e=document.documentElement,t=q.get('theme'),u=navigator.userAgent,
+  d=navigator.userAgentData,o=q.get('os');
+if(!t)try{t=JSON.parse(localStorage.getItem('microtwin2')).theme}catch(x){}
 if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
-document.documentElement.dataset.theme=t})();
+e.dataset.theme=t;
+if(['win','android','ios','other'].indexOf(o)<0){
+  o=(d&&d.platform==='Windows')||/Windows NT/.test(u)?'win':/Android/.test(u)?'android'
+    :/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':'other';
+  if(matchMedia('(display-mode:standalone)').matches)o='other';
+}
+e.dataset.os=o;
+if(o==='android')addEventListener('beforeinstallprompt',function(x){x.preventDefault();window.mtOffer=x;dispatchEvent(new Event('mtoffer'))});
+})();
 </script>
 <link rel="stylesheet" href="pages.css?v=1">
 <style>
+[data-os=win] [data-for]:not([data-for~=win]),[data-os=android] [data-for]:not([data-for~=android]),[data-os=ios] [data-for]:not([data-for~=ios]),[data-os=other] [data-for]:not([data-for~=other]){display:none!important}
 .wide{width:100%;max-width:1180px;margin:0 auto;padding:0 24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #main h2{font-size:clamp(27px,3.6vw,40px);line-height:1.15;letter-spacing:-.012em;margin-bottom:14px}
@@ -54,10 +67,15 @@ document.documentElement.dataset.theme=t})();
 .hello .wide{position:relative;padding-top:clamp(44px,7vw,88px);padding-bottom:clamp(36px,5vw,60px)}
 .hello h1{max-width:13ch;font-size:clamp(38px,6.6vw,74px);line-height:1.03;letter-spacing:-.028em}
 .hello .say{max-width:33em;margin:22px 0 0;font-size:clamp(18px,1.9vw,22px);line-height:1.5;color:#d3e3cd}
-.hello .actions{margin:30px 0 14px}
+.hello .actions{align-items:center;margin:30px 0 14px}
 .hello .btn{min-height:54px;padding:10px 26px;font-size:17px}
-.hello .calm{margin:0;color:#b9cfb6;font-size:15px}
+.hello .calm{max-width:44em;margin:0;color:#b9cfb6;font-size:15px}
+.hello .calm a{color:#eef5e6}
+.badge{display:inline-flex;align-items:center;margin:6px 10px 6px 0}
+.badge img{display:block;width:216px;height:auto}
 .wires{position:absolute;right:0;bottom:0;width:520px;height:360px;fill:none;stroke:#b98a4e;stroke-width:3;opacity:.75}
+.tip{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:26px;padding-top:20px;border-top:1px solid #2b5743}
+.tip p{flex:1 1 240px;margin:0;color:#d3e3cd}
 .stage{position:relative;background:#0d3524;scroll-margin-top:64px}
 .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:var(--bg)}
 .stage .wide{position:relative;z-index:1}
@@ -132,15 +150,34 @@ document.documentElement.dataset.theme=t})();
 .lap{flex:1 1 auto;min-width:0;padding:12px;background:#16201a;border-radius:12px}
 .pho{flex:0 0 21%;min-width:104px;max-width:236px;padding:8px;background:#16201a;border-radius:clamp(14px,2.4vw,28px)}
 .pho img{border-radius:clamp(8px,1.8vw,21px)}
+
 .ways{margin:36px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.ways li{display:grid;grid-template-columns:210px minmax(0,1fr) auto;gap:8px 32px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
-.ways h3{margin:0;font-size:20px}
+.ways li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px 26px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.ways svg{width:48px;height:48px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ways h3{margin:0 0 2px;font-size:21px}
 .ways p{margin:0;color:var(--dim)}
+.ways .do{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:250px}
+.ways .badge{margin:0}
+.ways .badge img{width:200px}
 .last{background:#0d3524;color:#eef5e6}
 #main .last h2{max-width:15ch;font-size:clamp(34px,5.4vw,60px);line-height:1.05}
 .last p{font-size:19px;color:#d3e3cd}
 .last .btn{min-height:54px;padding:10px 26px;font-size:17px}
-.top a:focus-visible,.top summary:focus-visible,.hello a:focus-visible,.last a:focus-visible{outline-color:#ffd98a}
+.top a:focus-visible,.top summary:focus-visible,.hello a:focus-visible,.hello button:focus-visible,.last a:focus-visible,.last button:focus-visible{outline-color:#ffd98a}
+
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 48px;align-items:start}
+.foot p{margin:0}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+.foot nav a{padding:2px 0}
+
+dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;overflow:auto;color:var(--ink);background:var(--panel);border:1px solid var(--line)}
+dialog::backdrop{background:rgba(6,20,13,.62)}
+dialog .strip{min-height:50px}
+dialog .strip h2{margin:0;font-size:18px;line-height:1.3}
+dialog .in{padding:20px}
+dialog ol{margin:0 0 16px;padding-left:24px}
+dialog li{padding:6px 0 6px 6px}
+dialog .actions{margin:18px 0 0}
 
 @media (max-width:1239px){.wires{display:none}}
 @media (max-width:940px){
@@ -160,11 +197,15 @@ document.documentElement.dataset.theme=t})();
   .bytes{grid-template-columns:repeat(6,minmax(0,1fr))}
   .bytes span:nth-child(7){border-left:0}
   .bytes span:nth-child(n+7){border-top:1px solid var(--line)}
-  .ways li{grid-template-columns:minmax(0,1fr)}
-  .ways .btn{justify-self:start}
+  .ways li{grid-template-columns:44px minmax(0,1fr);gap:14px 16px}
+  .ways svg{width:40px;height:40px}
+  .ways .do{grid-column:1/-1;width:100%}
+  .foot{grid-template-columns:minmax(0,1fr)}
+  .foot nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .foot nav a{display:flex;align-items:center;min-height:46px;padding:0}
 }
 @media (max-width:480px){
-  .hello .actions .btn,.last .actions .btn,.ways .btn{width:100%}
+  .hello .actions .btn,.last .actions .btn,.tip .btn{width:100%}
   .top .btn{padding:4px 14px}
   .tools{padding:10px}
   .tools .chip{flex:1 1 28%;padding:0 8px}
@@ -179,7 +220,7 @@ document.documentElement.dataset.theme=t})();
   .lap{padding:6px;border-radius:7px}
   .pho{padding:4px}
 }
-@media print{.top,.stage,.wires{display:none}.hello,.last{background:#fff;color:#000}}
+@media print{.top,.stage,.wires,.tip{display:none}.hello,.last{background:#fff;color:#000}}
 </style>
 </head>
 <body>
@@ -187,10 +228,10 @@ document.documentElement.dataset.theme=t})();
 
 <header class="top"><div class="wide">
   <a class="brand" href="home.html"><img src="icons/icon-192.png" alt="">MicroTwin</a>
-  <nav class="links" aria-label="Main"><a href="#why">Features</a><a href="#learn">Lessons</a><a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a></nav>
+  <nav class="links" aria-label="Main"><a href="#why">Features</a><a href="#learn">Lessons</a><a href="#get">Download</a><a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a></nav>
   <a class="btn lime" href="./">Open app</a>
   <details class="menu" id="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-    <div><a href="#why">Features</a><a href="#learn">Lessons</a><a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a></div></details>
+    <div><a href="#why">Features</a><a href="#learn">Lessons</a><a href="#get">Download</a><a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a></div></details>
 </div></header>
 
 <main id="main">
@@ -198,9 +239,18 @@ document.documentElement.dataset.theme=t})();
     <svg class="wires" viewBox="0 0 520 360" aria-hidden="true"><path d="M520 30H150L120 60V360M520 44H164L134 74V360M520 58H178L148 88V360M520 72H192L162 102V360M520 86H206L176 116V360M520 100H220L190 130V360M520 114H234L204 144V360M520 128H248L218 158V360"/></svg>
     <div class="wide">
       <h1>Assembly makes sense when you can see it.</h1>
-      <p class="say">MicroTwin runs your Z80 or 8085 program one instruction at a time and shows you what changed, and why. It's free, and it opens on your phone.</p>
-      <div class="actions"><a class="btn lime" href="./">Open MicroTwin</a><a class="btn clear" href="#try">Try it on this page</a></div>
-      <p class="calm">No account. No payment. Works offline after your first visit.</p>
+      <p class="say">MicroTwin runs your Z80 or 8085 program one instruction at a time and shows you what changed, and why. It's free, on Windows and on your phone.</p>
+
+      <div class="actions" data-for="win"><a class="badge" data-badge="light" href="https://apps.microsoft.com/detail/9P8P10MWD9F4?cid=home&mode=direct"><span class="btn lime">Get it from Microsoft Store</span></a><a class="btn clear" data-exe href="https://github.com/Henrywambua254/microtwin/releases/latest">Download directly</a></div>
+      <p class="calm" data-for="win">Free for Windows 10 and 11. No account needed. You can also <a href="./">use it in your browser</a>.</p>
+
+      <div class="actions" data-for="android"><button type="button" class="btn lime" data-do="android">Install MicroTwin</button><a class="btn clear" href="./">Use it without installing</a></div>
+      <div class="actions" data-for="ios"><button type="button" class="btn lime" data-do="ios">Add to Home Screen</button><a class="btn clear" href="./">Use it without installing</a></div>
+      <p class="calm" data-for="android ios">Free. No account. Works offline once you have opened it.</p>
+      <div class="tip" data-for="android ios"><p>Writing long programs? The Windows app gives you more room, with your code, registers and memory together.</p><button type="button" class="btn clear" data-do="send">Send the link to my laptop</button></div>
+
+      <div class="actions" data-for="other"><a class="btn lime" href="./">Open MicroTwin</a><a class="btn clear" href="#get">See other ways</a></div>
+      <p class="calm" data-for="other">Free. No account. Works offline after your first visit.</p>
     </div>
   </div>
 
@@ -307,8 +357,8 @@ document.documentElement.dataset.theme=t})();
   </div></section>
 
   <section><div class="wide">
-    <h2>On the laptop at night. On the phone in the matatu.</h2>
-    <p class="big">MicroTwin fits the screen you have. Sign in if you want your programs on every device, or don't, and they stay on this one.</p>
+    <h2>Write it at your desk. Revise it in bed.</h2>
+    <p class="big">Use the Windows app when you want room to work, and your phone when you want to go over a lesson. Sign in if you'd like your programs on both.</p>
     <div class="shots" id="shots">
       <figure class="lap"><img id="lap" src="docs/home-laptop.png" width="1440" height="900" loading="lazy" alt="MicroTwin on a laptop, with the code, registers and memory on one screen"></figure>
       <figure class="pho"><img id="pho" src="docs/home-phone.png" width="390" height="844" loading="lazy" alt="MicroTwin on a phone"></figure>
@@ -328,11 +378,21 @@ document.documentElement.dataset.theme=t})();
   </div></section>
 
   <section id="get"><div class="wide">
-    <h2>Open it your way</h2>
+    <h2>Get MicroTwin</h2>
+    <p class="big">It's the same simulator everywhere, and it's free everywhere.</p>
     <ul class="ways">
-      <li><h3>In your browser</h3><p>The quickest way. Nothing to install.</p><a class="btn main" href="./">Open MicroTwin</a></li>
-      <li><h3>On your phone</h3><p>Open MicroTwin, then choose Add to Home screen. It works like an app.</p><a class="btn" href="guide.html">See the steps</a></li>
-      <li><h3>On Windows</h3><p>Free in the Microsoft Store, for Windows 10 and 11.</p><a class="btn" href="https://apps.microsoft.com/detail/9P8P10MWD9F4">Get the Windows app</a></li>
+      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 10h30v22H9zM4 38h40M19 32l-1 6M29 32l1 6"/></svg>
+        <div><h3>Windows 10 and 11</h3><p>The most room to work. The Microsoft Store keeps it up to date for you. If you download it directly, Windows may ask you to confirm, because the file is not signed.</p></div>
+        <div class="do"><a class="badge" data-badge="theme" href="https://apps.microsoft.com/detail/9P8P10MWD9F4?cid=home&mode=direct"><span class="btn main">Get it from Microsoft Store</span></a><a class="btn" data-exe href="https://github.com/Henrywambua254/microtwin/releases/latest">Download directly</a><span class="small" id="size" hidden></span></div></li>
+      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 5h18a2 2 0 0 1 2 2v34a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM21 38h6"/></svg>
+        <div><h3>Android</h3><p>Installs from Chrome and opens from your Home screen like any other app.</p></div>
+        <div class="do"><button type="button" class="btn" data-do="android"><span data-for="android">Install MicroTwin</span><span data-for="win ios other">See the steps</span></button></div></li>
+      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 5h18a2 2 0 0 1 2 2v34a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM20 9h8"/></svg>
+        <div><h3>iPhone and iPad</h3><p>Add it to your Home Screen from Safari. It takes three taps.</p></div>
+        <div class="do"><button type="button" class="btn" data-do="ios">See the steps</button></div></li>
+      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 9h36v30H6zM6 17h36M11 13h.1M16 13h.1"/></svg>
+        <div><h3>Any other computer</h3><p>Opens in your browser on a Mac, Linux or a shared lab computer. Nothing to install.</p></div>
+        <div class="do"><a class="btn" href="./">Open MicroTwin</a></div></li>
     </ul>
   </div></section>
 
@@ -340,6 +400,7 @@ document.documentElement.dataset.theme=t})();
     <h2>Before you start</h2>
     <details><summary>Is it really free? What's the catch?</summary><p>It's free, with no adverts and no paid version. A student built it for other students, and the code is open under the MIT licence.</p></details>
     <details><summary>I've never written assembly. Is it too hard for me?</summary><p>No. The first lesson starts with one instruction, and the tutorial has seven short chapters. You can undo every step.</p></details>
+    <details><summary>Should I use the phone or the Windows app?</summary><p>Both run the same simulator. The Windows app has more room, so it's better for long programs and lab reports. The phone is good for lessons, examples and quick changes.</p></details>
     <details><summary>Do I have to sign in?</summary><p>No. Your programs are saved on your device. An account only helps if you want them on more than one device.</p></details>
     <details><summary>Will it use a lot of data?</summary><p>No video plays by itself. After your first visit it can work without the internet.</p></details>
     <details><summary>Can my lecturer or class use it?</summary><p>Yes. Share the link and everyone can open it, with no accounts to set up. A share link can also open your program on someone else's screen.</p></details>
@@ -347,15 +408,24 @@ document.documentElement.dataset.theme=t})();
 
   <section class="last"><div class="wide">
     <h2>Run your first instruction.</h2>
-    <p>It opens in this tab. You can be stepping through a program in a minute.</p>
-    <div class="actions"><a class="btn lime" href="./">Open MicroTwin</a><a class="btn clear" href="guide.html">Read the guide</a></div>
+    <p>You can be stepping through a program in a minute.</p>
+    <div class="actions" data-for="win"><a class="btn lime" href="#get">Get the Windows app</a><a class="btn clear" href="./">Use it in your browser</a></div>
+    <div class="actions" data-for="android"><button type="button" class="btn lime" data-do="android">Install MicroTwin</button><a class="btn clear" href="./">Use it without installing</a></div>
+    <div class="actions" data-for="ios"><button type="button" class="btn lime" data-do="ios">Add to Home Screen</button><a class="btn clear" href="./">Use it without installing</a></div>
+    <div class="actions" data-for="other"><a class="btn lime" href="./">Open MicroTwin</a><a class="btn clear" href="guide.html">Read the guide</a></div>
   </div></section>
 </main>
 
-<footer class="site-foot" style="border-top:0"><div class="wide" style="display:flex;flex-wrap:wrap;gap:8px 22px">
-  <span>Made by <a href="https://github.com/Henrywambua254">Henry Wambua</a>. Not affiliated with Zilog, Intel or Microsoft.</span>
-  <a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a><a href="https://github.com/Henrywambua254/microtwin">Code on GitHub</a>
+<footer class="site-foot" style="border-top:0"><div class="wide foot">
+  <p>Made by <a href="https://github.com/Henrywambua254">Henry Wambua</a>. Not affiliated with Zilog, Intel or Microsoft.</p>
+  <nav aria-label="More pages"><a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a><a href="https://github.com/Henrywambua254/microtwin">Code on GitHub</a></nav>
 </div></footer>
+
+<dialog id="sheet" aria-labelledby="st">
+  <div class="strip"><h2 id="st"></h2></div>
+  <div class="in"><ol id="sl"></ol><p id="sp"></p>
+    <div class="actions"><button type="button" class="btn main" id="sb" hidden></button><button type="button" class="btn" id="sc">Close</button></div></div>
+</dialog>
 
 <script>
 (function(){
@@ -363,6 +433,91 @@ document.documentElement.dataset.theme=t})();
 var $=function(i){return document.getElementById(i)};
 var hex=function(n){return('0'+n.toString(16).toUpperCase()).slice(-2)};
 var each=function(l,f){Array.prototype.forEach.call(l,f)};
+var root=document.documentElement,os=root.dataset.os,UA=navigator.userAgent;
+
+/* ---- Getting MicroTwin ---- */
+var LINK='https://henrywambua254.github.io/microtwin/home.html';
+var inside=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(UA)||(os==='ios'&&/iPhone|iPad|iPod/.test(UA)&&!/Safari\//.test(UA));
+var sheet=$('sheet');
+function show(title,steps,text,label,act){
+  $('st').textContent=title;
+  $('sl').textContent='';
+  $('sl').hidden=!steps.length;
+  steps.forEach(function(s){var l=document.createElement('li');l.textContent=s;$('sl').appendChild(l)});
+  $('sp').textContent=text||'';
+  $('sp').hidden=!text;
+  $('sb').hidden=!label;
+  $('sb').textContent=label||'';
+  $('sb').onclick=act||null;
+  if(!sheet.open)sheet.showModal();
+}
+$('sc').onclick=function(){sheet.close()};
+sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.close()});
+function copy(){
+  var done=function(){show('The link is copied',[],'Paste it into a message to yourself, then open it on your laptop.')};
+  var fail=function(){show('Copy this link',[],LINK)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(LINK).then(done,fail);else fail();
+}
+function send(){
+  if(navigator.share)navigator.share({title:'MicroTwin',text:'MicroTwin: free Z80 and 8085 simulator',url:LINK}).catch(function(e){if(e&&e.name!=='AbortError')copy()});
+  else copy();
+}
+function added(){
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  show('MicroTwin is being added',[],'Look for its icon on your Home screen or in your app list. Open it once while you are online, so it can work offline later.');
+}
+function ask(){
+  var o=window.mtOffer;
+  if(!o)return false;
+  window.mtOffer=null;
+  if(sheet.open)sheet.close();
+  o.prompt();
+  o.userChoice.then(function(r){if(r.outcome==='accepted')added()}).catch(function(){});
+  return true;
+}
+function android(){
+  if(os==='android'&&inside){
+    show('Open this page in Chrome first',['Tap the menu in the corner of this screen.','Choose Open in Chrome, or Open in browser.','Tap Install MicroTwin again.'],'This app cannot install from its own window.','Copy the link',copy);
+    return;
+  }
+  if(ask())return;
+  var steps=['Tap the three dots at the top right of Chrome.','Tap Add to Home screen.','Tap Install.'];
+  if(os!=='android')steps.unshift('Open this page in Chrome on your phone.');
+  show('Install on Android',steps,'Then open MicroTwin once while you are online, so it can work offline later.',os==='android'?'':'Copy the link',copy);
+}
+function iphone(){
+  if(os==='ios'&&inside){
+    show('Open this page in Safari first',['Tap the menu or the compass on this screen.','Choose Open in Safari, or Open in browser.','Tap Add to Home Screen again.'],'This app cannot add MicroTwin from its own window.','Copy the link',copy);
+    return;
+  }
+  var steps=['Tap the Share button. It is a square with an arrow.','Scroll down and tap Add to Home Screen.','Tap Add.'];
+  if(os!=='ios')steps.unshift('Open this page in Safari on your iPhone or iPad.');
+  show('Add to your Home Screen',steps,'Then open MicroTwin from its new icon once while you are online, so it can work offline later.',os==='ios'?'':'Copy the link',copy);
+}
+var DO={android:android,ios:iphone,send:send};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-do]');if(b)DO[b.dataset.do]()});
+/* Chrome can allow one-tap install a little later, even while the steps are open. */
+addEventListener('mtoffer',function(){
+  if(sheet.open&&$('st').textContent==='Install on Android'){$('sb').hidden=false;$('sb').textContent='Install now';$('sb').onclick=ask}
+});
+
+/* The official badge, only for visitors on Windows. The text button stays if it cannot load. */
+if(os==='win'){
+  each(document.querySelectorAll('[data-badge]'),function(a){
+    var i=new Image(),light=a.dataset.badge==='light'||root.dataset.theme==='dark';
+    i.alt='Get it from Microsoft Store';
+    i.width=216;
+    i.onload=function(){a.textContent='';a.appendChild(i)};
+    i.src='https://get.microsoft.com/images/en-us%20'+(light?'light':'dark')+'.svg';
+  });
+  fetch('https://api.github.com/repos/Henrywambua254/microtwin/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(d){
+    var f=d&&(d.assets||[]).filter(function(x){return/^https:\/\/github\.com\/henrywambua254\/microtwin\/releases\/download\/.+\.exe$/i.test(x.browser_download_url)})[0];
+    if(!f)return;
+    each(document.querySelectorAll('[data-exe]'),function(a){a.href=f.browser_download_url});
+    $('size').textContent='Version '+String(d.tag_name).replace(/^v/,'')+', '+Math.round(f.size/1048576)+' MB';
+    $('size').hidden=false;
+  }).catch(function(){});
+}
 
 /* ---- The small MicroTwin ---- */
 var NAMES={z:['XOR A','LD B,05H','LOOP: ADD A,B','DEC B','JP NZ,LOOP','LD (2050H),A','HALT'],
