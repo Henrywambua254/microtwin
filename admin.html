@@ -352,6 +352,18 @@ const VIEWS={
       'Visits from this link appear under "Where visits came from". Use one short name for each place, such as whatsapp, class or poster.')+'</div>';
   }
 };
+  /* Uninstalls, shown under the installs */
+const REASONS={finished:'I finished the unit',onetask:'I only needed it for one task',browser:'I use it in the browser or on my phone',broken:'Something did not work',hard:'It was hard to use',simulator:'I use another simulator',moving:'I am reinstalling or changing computer',other:'Another reason',none:'No reason given'};
+const KEPT={week:'Under a week',month:'A week to a month',term:'One to four months',longer:'Over four months'};
+const installsOnly=VIEWS.installs;
+VIEWS.installs=()=>{
+  const left=s=>sum(s.u)-at(s,'u','moving'),n=left(S.T),bad=at(S.T,'u','broken')+at(S.T,'u','hard')+at(S.T,'u','simulator');
+  return installsOnly()+kpi([['Uninstalls',num(n),change(n,left(S.T0),S.before)],['Left because of a problem',num(bad),pct(bad,n)+' of uninstalls'],
+    ['Finished the unit',num(at(S.T,'u','finished')),pct(at(S.T,'u','finished'),n)+' of uninstalls'],['Reinstalling or moving',num(at(S.T,'u','moving')),'Not counted as uninstalls']])
+    +'<div class="two">'+bars('Why people uninstalled',S.T.u,k=>REASONS[k]||'Other','Reason','A problem means it did not work, was hard to use, or they use another simulator.')
+    +bars('How long they kept it',S.T.h,k=>KEPT[k]||'Other','Time','For MicroTwin installed before 1.3.10, time is counted from the update to 1.3.10.')+'</div>'
+    +'<p class="dim">Only the direct download from version 1.3.10 is counted here. For the Microsoft Store, see the Usage report in Partner Center.</p>';
+};
 function folkRows(){
   const q=search.trim().toLowerCase(),name=p=>p.name||p.report||'';
   const l=folk.list.filter(p=>!q||[p.name,p.report,p.email,p.course].join(' ').toLowerCase().includes(q));
