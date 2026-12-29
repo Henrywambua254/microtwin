@@ -7,17 +7,21 @@
 <title>Page not found - MicroTwin</title>
 <link rel="icon" href="/microtwin/icons/icon-32.png">
 <script>
-(function(){var t;try{t=JSON.parse(localStorage.getItem('microtwin2')).theme}catch(e){}
+(function(){
+var t;
+try{t=JSON.parse(localStorage.getItem('microtwin2')).theme}catch(e){}
 if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
-document.documentElement.dataset.theme=t})();
+document.documentElement.dataset.theme=t;
+})();
 </script>
 <link rel="stylesheet" href="/microtwin/pages.css?v=1">
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="brand" href="/microtwin/"><img src="/microtwin/icons/icon-192.png" alt="">MicroTwin</a>
+  <a class="brand" href="/microtwin/home.html"><img src="/microtwin/icons/icon-192.png" alt="">MicroTwin</a>
   <nav aria-label="Pages"><a href="/microtwin/about.html">About</a><a href="/microtwin/whatsnew.html">What's new</a><a href="/microtwin/guide.html">Guide</a></nav>
 </div></header>
+
 <main class="wrap lost">
   <div class="panel">
     <div class="strip"><span>Page not found</span></div>
@@ -28,9 +32,38 @@ document.documentElement.dataset.theme=t})();
     <div class="in">
       <h1 style="font-size:28px">There is no page at this address</h1>
       <p style="margin-top:10px">The link may be old or mistyped. Your saved work is not affected.</p>
-      <div class="actions" style="margin-bottom:0"><a class="btn main" href="/microtwin/">Open MicroTwin</a><a class="btn" href="/microtwin/guide.html">Read the guide</a></div>
+      <p id="wait" hidden>Taking you to the home page in <b id="left">10 seconds</b>.</p>
+      <div class="actions">
+        <a class="btn main" href="/microtwin/home.html">Go to the home page</a>
+        <a class="btn" href="/microtwin/">Open MicroTwin</a>
+        <button type="button" class="btn" id="stay" hidden>Stay here</button>
+      </div>
     </div>
   </div>
 </main>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},left=10;
+var timer=setInterval(function(){
+  if(document.hidden)return;
+  left--;
+  if(left<1){
+    clearInterval(timer);
+    location.replace('/microtwin/home.html');
+    return;
+  }
+  $('left').textContent=left+(left===1?' second':' seconds');
+},1000);
+$('stay').onclick=function(){
+  clearInterval(timer);
+  $('wait').textContent='You can stay on this page as long as you like.';
+  $('stay').hidden=true;
+};
+$('wait').hidden=false;
+$('stay').hidden=false;
+})();
+</script>
 </body>
 </html>
