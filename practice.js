@@ -480,7 +480,7 @@ function guide(i){
   const lab=x.devs?x.devs.map(d=>`${esc(DEV[d.t].n)}: port ${H(d.p)}${d.t==='console'?`, keyboard ${H(d.q)}`:''}`).join('<br>'):'';
   const level=e.n==='Count interrupts'&&app.level===1?' Interrupts are hidden at Beginner level, so choose Student in Options first.':'';
   const d=box(`<div class="pr"><h3>${esc(e.n)}</h3><dl>${row('What it does',esc(pick(x.does)))}${lab?row('Ready in the Lab',lab):''}${row('Try this',esc(pick(x.todo)+level))}${row('Watch for',esc(pick(x.watch)))}</dl>
-    <div class="prb"><button type="button" id="prok">OK, got it</button>${x.devs?'':'<button type="button" id="prq">Quiz me as I step</button>'}</div></div>`);
+    <div class="prb"><button type="button" id="prok">OK, got it</button>${x.devs?'':'<button type="button" id="prq">Turn on Predict mode</button>'}</div></div>`);
   $('#prok').onclick=()=>d.close();
   if($('#prq'))$('#prq').onclick=()=>{d.close();predict(true)};
   $('#prok').focus();
