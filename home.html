@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroTwin: free Z80 and 8085 simulator for students</title>
+<meta name="description" content="Run Z80 and 8085 programs one instruction at a time and see what changes, and why. Free simulator, assembler, lab and course for phones and computers.">
+<link rel="canonical" href="https://henrywambua254.github.io/microtwin/home.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MicroTwin">
+<meta property="og:title" content="Assembly makes sense when you can see it">
+<meta property="og:description" content="A free Z80 and 8085 simulator that shows every step. It opens on your phone.">
+<meta property="og:url" content="https://henrywambua254.github.io/microtwin/home.html">
+<meta property="og:image" content="https://henrywambua254.github.io/microtwin/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d3524">
+<link rel="icon" href="icons/icon-32.png">
+<script>
+(function(){var t=new URLSearchParams(location.search).get('theme');
+if(!t)try{t=JSON.parse(localStorage.getItem('microtwin2')).theme}catch(e){}
+if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t})();
+</script>
+<link rel="stylesheet" href="pages.css?v=1">
+<style>
+.wide{width:100%;max-width:1180px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#main h2{font-size:clamp(27px,3.6vw,40px);line-height:1.15;letter-spacing:-.012em;margin-bottom:14px}
+#main section{padding:clamp(56px,8vw,104px) 0;scroll-margin-top:64px}
+.big{font-size:clamp(17px,1.6vw,20px);color:var(--dim)}
+
+.top{position:sticky;top:0;z-index:8;background:#0d3524;border-bottom:1px solid #2b5743}
+.top .wide{display:flex;align-items:center;gap:8px;min-height:64px}
+.top a{color:#eef5e6}
+.top .brand{color:#fff}
+.links{display:flex;gap:2px}
+.links a{padding:10px 13px;text-decoration:none;border-radius:2px}
+.links a:hover{background:#1c4a35}
+.btn.lime{background:#c9e8b0;border-color:#c9e8b0;color:#0d3524}
+.btn.lime:hover{background:#e2f4d4;border-color:#e2f4d4}
+.btn.clear{background:transparent;border-color:#7fa38f;color:#eef5e6}
+.btn.clear:hover{border-color:#fff;background:#1c4a35}
+.top .btn{min-height:42px;margin-left:10px;padding:4px 18px;color:#0d3524}
+.menu{display:none;position:relative;border:0;max-width:none}
+.menu:first-of-type{border-top:0}
+.menu summary{display:grid;place-items:center;width:46px;height:44px;padding:0;color:#eef5e6;list-style:none;border:1px solid #7fa38f;border-radius:2px}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+.menu div{position:absolute;right:0;top:52px;width:min(260px,calc(100vw - 32px));background:#123f2c;border:1px solid #3a6a54}
+.menu a{display:block;padding:14px 18px;text-decoration:none;border-top:1px solid #2b5743}
+.menu a:first-child{border-top:0}
+
+.hello{position:relative;background:#0d3524;color:#eef5e6;overflow:hidden}
+.hello .wide{position:relative;padding-top:clamp(44px,7vw,88px);padding-bottom:clamp(36px,5vw,60px)}
+.hello h1{max-width:13ch;font-size:clamp(38px,6.6vw,74px);line-height:1.03;letter-spacing:-.028em}
+.hello .say{max-width:33em;margin:22px 0 0;font-size:clamp(18px,1.9vw,22px);line-height:1.5;color:#d3e3cd}
+.hello .actions{margin:30px 0 14px}
+.hello .btn{min-height:54px;padding:10px 26px;font-size:17px}
+.hello .calm{margin:0;color:#b9cfb6;font-size:15px}
+.wires{position:absolute;right:0;bottom:0;width:520px;height:360px;fill:none;stroke:#b98a4e;stroke-width:3;opacity:.75}
+.stage{position:relative;background:#0d3524;scroll-margin-top:64px}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:var(--bg)}
+.stage .wide{position:relative;z-index:1}
+
+.win{background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tools .chip{min-height:44px;font-weight:600;background:var(--strip)}
+.tools .chip[aria-pressed=true]{background:#8fc4f0}
+.tools .run{background:#3f7d46;border-color:#2f6236;color:#fff;min-width:84px}
+.tools .run:hover{background:#2f6236}
+.tools i{width:10px}
+.tools .chip:disabled{opacity:.5;cursor:default}
+.time{display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.time input{flex:1;min-width:0;height:32px;margin:0;accent-color:#3f7d46}
+.time output{min-width:104px;text-align:right}
+.screen{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.screen .code{border-bottom:0;border-right:1px solid var(--line);font-size:16px;padding:8px 0}
+.screen .code li{grid-template-columns:56px 92px minmax(0,1fr);padding:7px 16px}
+.side{display:grid;align-content:start}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:16px}
+.vals div{padding:7px 10px;background:var(--field);border:1px solid var(--line)}
+.vals dt{font-size:13px;color:var(--dim)}
+.vals dd{margin:0;font-size:21px;line-height:1.3}
+.vals .hit{background:var(--mark)}
+.why{min-height:88px;margin:0;padding:0 16px 14px;font-size:17px}
+.bytes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-top:1px solid var(--line);background:var(--field);font-size:15px;text-align:center}
+.bytes span{padding:9px 0;border-left:1px solid var(--line)}
+.bytes span:first-child{border-left:0}
+.bytes .now{background:var(--mark)}
+
+.claim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 72px;align-items:end}
+.claim p{margin:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:56px}
+.three div{padding-top:18px;border-top:3px solid var(--green)}
+.three h3{font-size:20px}
+.three p{margin:0;color:var(--dim)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(40px,7vw,96px);align-items:center}
+.duo>*{min-width:0}
+.tint{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tint .panel,.tint .sheet{background:var(--bg)}
+.pad{padding:22px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 14px}
+.opts button{min-height:54px;font:600 18px Consolas,Menlo,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:2px;cursor:pointer}
+.opts button:hover{border-color:var(--ink)}
+.opts .yes{background:#3f7d46;border-color:#2f6236;color:#fff}
+.opts .no{border:2px solid #b4553f}
+.reply{min-height:78px;margin:0}
+.lights,.keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
+.lights span{aspect-ratio:1;max-width:36px;width:100%;margin:0 auto;border-radius:50%;background:#5a2622;border:2px solid #34110f}
+.lights .on{background:#ff4b3a;border-color:#ffb3a8}
+.keys{margin-top:16px}
+.keys button{min-height:56px;padding:0;font:600 18px Consolas,Menlo,monospace;color:var(--ink);background:var(--strip);border:1px solid var(--line);border-radius:2px;cursor:pointer}
+.keys button[aria-pressed=true]{background:#8fc4f0;border-color:#4f86b3;color:#10202e}
+.sum{display:flex;flex-wrap:wrap;gap:6px 26px;margin:18px 0 0;font-size:17px}
+.pairs{width:100%;border-collapse:collapse;background:var(--field);border:1px solid var(--line);font-size:clamp(14px,1.4vw,17px)}
+.pairs th{padding:11px 14px;text-align:left;background:var(--strip);border-bottom:1px solid var(--line)}
+.pairs td{padding:10px 14px;border-top:1px solid var(--line);color:var(--code)}
+.pairs td:last-child{color:var(--dim)}
+.sheet{padding:clamp(20px,3vw,34px);border:1px solid var(--line)}
+.sheet h3{padding-bottom:10px;border-bottom:2px solid var(--ink);font-size:21px}
+.sheet dl{margin:14px 0 0}
+.sheet dl div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.sheet dt{font-weight:600}
+.sheet dd{margin:0;color:var(--dim)}
+.path{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(40px,7vw,96px);margin-top:44px}
+.path b{display:block;font-size:clamp(54px,8vw,96px);line-height:1;letter-spacing:-.03em;font-weight:650;color:var(--green)}
+.path h3{margin-top:10px;font-size:21px}
+.path p{color:var(--dim)}
+.shots{display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,3vw,40px);margin-top:44px}
+.shots figure{margin:0}
+.shots img{border:0}
+.lap{flex:1 1 auto;min-width:0;padding:12px;background:#16201a;border-radius:12px}
+.pho{flex:0 0 21%;min-width:104px;max-width:236px;padding:8px;background:#16201a;border-radius:clamp(14px,2.4vw,28px)}
+.pho img{border-radius:clamp(8px,1.8vw,21px)}
+.ways{margin:36px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.ways li{display:grid;grid-template-columns:210px minmax(0,1fr) auto;gap:8px 32px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.ways h3{margin:0;font-size:20px}
+.ways p{margin:0;color:var(--dim)}
+.last{background:#0d3524;color:#eef5e6}
+#main .last h2{max-width:15ch;font-size:clamp(34px,5.4vw,60px);line-height:1.05}
+.last p{font-size:19px;color:#d3e3cd}
+.last .btn{min-height:54px;padding:10px 26px;font-size:17px}
+.top a:focus-visible,.top summary:focus-visible,.hello a:focus-visible,.last a:focus-visible{outline-color:#ffd98a}
+
+@media (max-width:1239px){.wires{display:none}}
+@media (max-width:940px){
+  .links{display:none}
+  .menu{display:block}
+  .claim,.duo{grid-template-columns:minmax(0,1fr)}
+  .duo{gap:32px}
+  .three{gap:26px}
+}
+@media (max-width:760px){
+  .wide{padding:0 16px}
+  .screen{grid-template-columns:minmax(0,1fr)}
+  .screen .code{border-right:0;border-bottom:1px solid var(--line);font-size:15px}
+  .three,.path{grid-template-columns:minmax(0,1fr)}
+  .three{margin-top:36px}
+  .path{gap:34px}
+  .bytes{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .bytes span:nth-child(7){border-left:0}
+  .bytes span:nth-child(n+7){border-top:1px solid var(--line)}
+  .ways li{grid-template-columns:minmax(0,1fr)}
+  .ways .btn{justify-self:start}
+}
+@media (max-width:480px){
+  .hello .actions .btn,.last .actions .btn,.ways .btn{width:100%}
+  .top .btn{padding:4px 14px}
+  .tools{padding:10px}
+  .tools .chip{flex:1 1 28%;padding:0 8px}
+  .tools i{display:none}
+  .screen .code li{grid-template-columns:42px 74px minmax(0,1fr);gap:8px;padding:6px 10px;font-size:14px}
+  .time{padding:8px 12px;gap:10px}
+  .vals{padding:12px 10px;gap:6px}
+  .why{padding:0 12px 12px}
+  .pad{padding:16px}
+  .pairs th,.pairs td{padding:9px 8px}
+  .sheet dl div{grid-template-columns:minmax(0,1fr);gap:0}
+  .lap{padding:6px;border-radius:7px}
+  .pho{padding:4px}
+}
+@media print{.top,.stage,.wires{display:none}.hello,.last{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top"><div class="wide">
+  <a class="brand" href="home.html"><img src="icons/icon-192.png" alt="">MicroTwin</a>
+  <nav class="links" aria-label="Main"><a href="#why">Features</a><a href="#learn">Lessons</a><a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a></nav>
+  <a class="btn lime" href="./">Open app</a>
+  <details class="menu" id="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+    <div><a href="#why">Features</a><a href="#learn">Lessons</a><a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a></div></details>
+</div></header>
+
+<main id="main">
+  <div class="hello">
+    <svg class="wires" viewBox="0 0 520 360" aria-hidden="true"><path d="M520 30H150L120 60V360M520 44H164L134 74V360M520 58H178L148 88V360M520 72H192L162 102V360M520 86H206L176 116V360M520 100H220L190 130V360M520 114H234L204 144V360M520 128H248L218 158V360"/></svg>
+    <div class="wide">
+      <h1>Assembly makes sense when you can see it.</h1>
+      <p class="say">MicroTwin runs your Z80 or 8085 program one instruction at a time and shows you what changed, and why. It's free, and it opens on your phone.</p>
+      <div class="actions"><a class="btn lime" href="./">Open MicroTwin</a><a class="btn clear" href="#try">Try it on this page</a></div>
+      <p class="calm">No account. No payment. Works offline after your first visit.</p>
+    </div>
+  </div>
+
+  <div class="stage" id="try"><div class="wide">
+    <h2 class="sr">Try a program</h2>
+    <div class="win">
+      <div class="tools">
+        <button type="button" class="chip" data-cpu="z" aria-pressed="true">Z80</button>
+        <button type="button" class="chip" data-cpu="i" aria-pressed="false">8085</button><i></i>
+        <button type="button" class="chip run" id="run">Run</button>
+        <button type="button" class="chip" id="step">Step</button>
+        <button type="button" class="chip" id="back" disabled>Back</button>
+        <button type="button" class="chip" id="reset">Reset</button>
+      </div>
+      <div class="time"><label for="tl">Timeline</label><input id="tl" type="range" min="0" max="19" value="0" step="1"><output id="tn" for="tl">Step 0 of 19</output></div>
+      <div class="screen">
+        <ol class="code mono" id="code">
+          <li class="now"><span>2000</span><span>AF</span><b>XOR A</b></li>
+          <li><span>2001</span><span>06 05</span><b>LD B,05H</b></li>
+          <li><span>2003</span><span>80</span><b>LOOP: ADD A,B</b></li>
+          <li><span>2004</span><span>05</span><b>DEC B</b></li>
+          <li><span>2005</span><span>C2 03 20</span><b>JP NZ,LOOP</b></li>
+          <li><span>2008</span><span>32 50 20</span><b>LD (2050H),A</b></li>
+          <li><span>200B</span><span>76</span><b>HALT</b></li>
+        </ol>
+        <div class="side">
+          <dl class="vals mono" id="vals">
+            <div data-k="A"><dt>A</dt><dd>00</dd></div><div data-k="B"><dt>B</dt><dd>00</dd></div><div data-k="PC"><dt>PC</dt><dd>2000</dd></div>
+            <div data-k="Z"><dt>Zero flag</dt><dd>0</dd></div><div data-k="M"><dt>2050H</dt><dd>00</dd></div><div data-k="T"><dt>T-states</dt><dd>0</dd></div>
+          </dl>
+          <p class="why" id="say" aria-live="polite">This program adds 5 + 4 + 3 + 2 + 1. Press Step to run the first instruction.</p>
+        </div>
+      </div>
+      <div class="bytes mono" id="bytes" aria-hidden="true"></div>
+    </div>
+  </div></div>
+
+  <section id="why"><div class="wide">
+    <div class="claim"><h2>The answer is easy to find. Knowing why is the hard part.</h2>
+      <p class="big">A textbook gives you the final value. MicroTwin shows every step that led to it, so you can explain it yourself in the lab or in an exam.</p></div>
+    <div class="three">
+      <div><h3>Lost? Go back.</h3><p>Undo one instruction, or drag the timeline to an earlier point. You can try things without worrying about breaking them.</p></div>
+      <div><h3>Made a mistake? See where.</h3><p>MicroTwin checks your code as you type, points to the line, and tells you how to correct it.</p></div>
+      <div><h3>Curious? Look inside.</h3><p>Follow a byte between memory, the registers and the ALU, and see the signals in each machine cycle.</p></div>
+    </div>
+  </div></section>
+
+  <section class="tint"><div class="wide duo">
+    <div><h2>Guess first. It helps you remember.</h2>
+      <p class="big">In Predict mode, you work out the result before MicroTwin shows it. Then it explains why you were right, or where it went differently.</p>
+      <p>Try one now. A wrong guess costs nothing.</p></div>
+    <div class="panel"><div class="strip"><span>What happens to A?</span></div><div class="pad">
+      <p class="mono" style="font-size:18px;margin:0">A = 0FH, B = 01H<br><b>ADD A,B</b></p>
+      <div class="opts" id="opts"><button type="button">0FH</button><button type="button">10H</button><button type="button">1FH</button></div>
+      <p class="reply" id="reply" aria-live="polite">Choose the new value of A.</p>
+    </div></div>
+  </div></section>
+
+  <section><div class="wide duo">
+    <div><h2>Your code can turn things on</h2>
+      <p class="big">The Lab has switches, LEDs, a keypad, displays, traffic lights, a stepper motor, and an ADC and DAC. You can connect them through an 8255, with no wires to get wrong.</p>
+      <p>Click the switches. The program reads them and lights the LEDs.</p></div>
+    <div class="panel"><div class="strip"><span>Switches to LEDs</span></div><div class="pad">
+      <div class="lights" id="lights" aria-hidden="true"></div>
+      <div class="keys" id="keys" role="group" aria-label="Switches"></div>
+      <p class="sum mono" id="sum" aria-live="polite"></p>
+      <p class="mono small" style="margin:14px 0 0">IN A,(00H)<br>OUT (01H),A</p>
+    </div></div>
+  </div></section>
+
+  <section class="tint"><div class="wide duo">
+    <div><h2>Learn one. Understand both.</h2>
+      <p class="big">The 8085 and the Z80 share many of the same bytes but give them different names. MicroTwin runs both, compares them side by side, and translates programs in each direction.</p>
+      <p>If it can't translate a line, it says so. It never guesses.</p></div>
+    <table class="pairs mono"><thead><tr><th scope="col">Z80</th><th scope="col">8085</th><th scope="col">Bytes</th></tr></thead><tbody>
+      <tr><td>LD A,05H</td><td>MVI A,05H</td><td>3E 05</td></tr>
+      <tr><td>LD HL,2050H</td><td>LXI H,2050H</td><td>21 50 20</td></tr>
+      <tr><td>ADD A,B</td><td>ADD B</td><td>80</td></tr>
+      <tr><td>INC HL</td><td>INX H</td><td>23</td></tr>
+      <tr><td>CP 05H</td><td>CPI 05H</td><td>FE 05</td></tr>
+    </tbody></table>
+  </div></section>
+
+  <section><div class="wide duo">
+    <div><h2>Finish the lab. Hand in a clean report.</h2>
+      <p class="big">MicroTwin puts your work into a tidy PDF for one student or a group, so you spend the time on the program instead of the formatting.</p></div>
+    <div class="panel sheet"><h3>Lab report</h3><dl>
+      <div><dt>Algorithm</dt><dd>The steps in your own words</dd></div>
+      <div><dt>Flowchart</dt><dd>Drawn from your program</dd></div>
+      <div><dt>Program</dt><dd>Addresses, bytes and instructions</dd></div>
+      <div><dt>Results</dt><dd>Final registers, flags and memory</dd></div>
+      <div><dt>Snapshots</dt><dd>The moments you chose to keep</dd></div>
+    </dl></div>
+  </div></section>
+
+  <section class="tint" id="learn"><div class="wide">
+    <h2>Start from zero, one short lesson at a time</h2>
+    <p class="big">Most lessons have a short read, a program to watch, a few questions and something to write. Stop whenever you like, and carry on later.</p>
+    <div class="path">
+      <div><b>43</b><h3>Programming lessons</h3><p>From your first instruction to a final project.</p></div>
+      <div><b>35</b><h3>Theory lessons</h3><p>From bits and logic gates to microcontrollers.</p></div>
+    </div>
+    <p style="margin-top:20px">There are also 30 example programs for each processor, with challenges that MicroTwin checks for you.</p>
+  </div></section>
+
+  <section><div class="wide">
+    <h2>On the laptop at night. On the phone in the matatu.</h2>
+    <p class="big">MicroTwin fits the screen you have. Sign in if you want your programs on every device, or don't, and they stay on this one.</p>
+    <div class="shots" id="shots">
+      <figure class="lap"><img id="lap" src="docs/home-laptop.png" width="1440" height="900" loading="lazy" alt="MicroTwin on a laptop, with the code, registers and memory on one screen"></figure>
+      <figure class="pho"><img id="pho" src="docs/home-phone.png" width="390" height="844" loading="lazy" alt="MicroTwin on a phone"></figure>
+    </div>
+  </div></section>
+
+  <section class="tint"><div class="wide">
+    <h2>Checked, so you can trust the answer</h2>
+    <p class="big">Tests written to find mistakes in real processors were run on MicroTwin. The results are public, and so is every line of code.</p>
+    <div class="proof">
+      <div><b>159 of 159</b><span>groups of instruction tests passed</span></div>
+      <div><b>14 billion</b><span>instructions run in those tests</span></div>
+      <div><b>886 of 886</b><span>Z80 timing tests passed</span></div>
+      <div><b>270 of 270</b><span>8085 timing tests passed</span></div>
+    </div>
+    <p style="margin:0"><a href="about.html">Read how it was tested, and what it does not do</a></p>
+  </div></section>
+
+  <section id="get"><div class="wide">
+    <h2>Open it your way</h2>
+    <ul class="ways">
+      <li><h3>In your browser</h3><p>The quickest way. Nothing to install.</p><a class="btn main" href="./">Open MicroTwin</a></li>
+      <li><h3>On your phone</h3><p>Open MicroTwin, then choose Add to Home screen. It works like an app.</p><a class="btn" href="guide.html">See the steps</a></li>
+      <li><h3>On Windows</h3><p>Free in the Microsoft Store, for Windows 10 and 11.</p><a class="btn" href="https://apps.microsoft.com/detail/9P8P10MWD9F4">Get the Windows app</a></li>
+    </ul>
+  </div></section>
+
+  <section class="tint"><div class="wide">
+    <h2>Before you start</h2>
+    <details><summary>Is it really free? What's the catch?</summary><p>It's free, with no adverts and no paid version. A student built it for other students, and the code is open under the MIT licence.</p></details>
+    <details><summary>I've never written assembly. Is it too hard for me?</summary><p>No. The first lesson starts with one instruction, and the tutorial has seven short chapters. You can undo every step.</p></details>
+    <details><summary>Do I have to sign in?</summary><p>No. Your programs are saved on your device. An account only helps if you want them on more than one device.</p></details>
+    <details><summary>Will it use a lot of data?</summary><p>No video plays by itself. After your first visit it can work without the internet.</p></details>
+    <details><summary>Can my lecturer or class use it?</summary><p>Yes. Share the link and everyone can open it, with no accounts to set up. A share link can also open your program on someone else's screen.</p></details>
+  </div></section>
+
+  <section class="last"><div class="wide">
+    <h2>Run your first instruction.</h2>
+    <p>It opens in this tab. You can be stepping through a program in a minute.</p>
+    <div class="actions"><a class="btn lime" href="./">Open MicroTwin</a><a class="btn clear" href="guide.html">Read the guide</a></div>
+  </div></section>
+</main>
+
+<footer class="site-foot" style="border-top:0"><div class="wide" style="display:flex;flex-wrap:wrap;gap:8px 22px">
+  <span>Made by <a href="https://github.com/Henrywambua254">Henry Wambua</a>. Not affiliated with Zilog, Intel or Microsoft.</span>
+  <a href="about.html">About</a><a href="whatsnew.html">What's new</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a><a href="https://github.com/Henrywambua254/microtwin">Code on GitHub</a>
+</div></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var hex=function(n){return('0'+n.toString(16).toUpperCase()).slice(-2)};
+var each=function(l,f){Array.prototype.forEach.call(l,f)};
+
+/* ---- The small MicroTwin ---- */
+var NAMES={z:['XOR A','LD B,05H','LOOP: ADD A,B','DEC B','JP NZ,LOOP','LD (2050H),A','HALT'],
+  i:['XRA A','MVI B,05H','LOOP: ADD B','DCR B','JNZ LOOP','STA 2050H','HLT']};
+var ADDR=['2000','2001','2003','2004','2005','2008','200B','200C'];
+var BYTES=['AF','06','05','80','05','C2','03','20','32','50','20','76'],FIRST=[0,1,3,4,5,8,11,12];
+var START='This program adds 5 + 4 + 3 + 2 + 1. Press Step to run the first instruction.';
+var cpu='z',at=0,timer=0,all=[];
+
+function build(){
+  var s={row:0,A:0,B:0,Z:0,M:0,T:0,say:START,hit:[]},list=[s];
+  while(s.row<7){
+    var n={row:s.row+1,A:s.A,B:s.B,Z:s.Z,M:s.M,T:s.T,say:'',hit:['PC','T']};
+    if(s.row===0){n.A=0;n.Z=1;n.T+=4;n.hit.push('A','Z');n.say='A is cleared to 00, ready to hold the total. The result is zero, so the zero flag is 1.'}
+    if(s.row===1){n.B=5;n.T+=7;n.hit.push('B');n.say='B is set to 5. It will count down to zero.'}
+    if(s.row===2){n.A=s.A+s.B;n.Z=0;n.T+=4;n.hit.push('A','Z');n.say='B is added to A: '+hex(s.A)+' + '+hex(s.B)+' = '+hex(n.A)+'.'}
+    if(s.row===3){n.B=s.B-1;n.Z=n.B?0:1;n.T+=4;n.hit.push('B','Z');n.say='B counts down to '+hex(n.B)+'.'+(n.B?'':' It reached zero, so the zero flag is 1.')}
+    if(s.row===4){
+      if(s.Z){n.T+=cpu==='z'?10:7;n.say='The zero flag is 1, so the program does not jump. The loop is finished.'}
+      else{n.row=2;n.T+=10;n.say='The zero flag is 0, so the program jumps back to LOOP.'}
+    }
+    if(s.row===5){n.M=s.A;n.T+=13;n.hit.push('M');n.say='The total is copied into memory, at address 2050H.'}
+    if(s.row===6){n.T+=cpu==='z'?4:5;n.say='Finished. 5 + 4 + 3 + 2 + 1 = 15, which is 0F in hexadecimal.'}
+    list.push(n);
+    s=n;
+  }
+  return list;
+}
+BYTES.forEach(function(b){var x=document.createElement('span');x.textContent=b;$('bytes').appendChild(x)});
+function draw(){
+  var s=all[at],v={A:hex(s.A),B:hex(s.B),PC:ADDR[s.row],Z:String(s.Z),M:hex(s.M),T:String(s.T)},end=all.length-1;
+  each($('code').children,function(l,i){
+    l.querySelector('b').textContent=NAMES[cpu][i];
+    l.classList.toggle('now',i===s.row);
+    if(i===s.row)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current');
+  });
+  each($('vals').children,function(d){
+    d.querySelector('dd').textContent=v[d.dataset.k];
+    d.classList.toggle('hit',s.hit.indexOf(d.dataset.k)>=0);
+  });
+  each($('bytes').children,function(b,i){b.classList.toggle('now',s.row<7&&i>=FIRST[s.row]&&i<FIRST[s.row+1])});
+  $('say').textContent=s.say;
+  $('tl').max=end;
+  $('tl').value=at;
+  $('tl').setAttribute('aria-valuetext','Step '+at+' of '+end);
+  $('tn').textContent='Step '+at+' of '+end;
+  $('back').disabled=at===0;
+  $('step').disabled=at===end;
+  $('run').textContent=timer?'Pause':at===end?'Run again':'Run';
+}
+function stop(){clearInterval(timer);timer=0}
+function go(n){at=Math.max(0,Math.min(all.length-1,n));draw()}
+$('step').onclick=function(){stop();go(at+1)};
+$('back').onclick=function(){stop();go(at-1);if(at===0)$('step').focus()};
+$('reset').onclick=function(){stop();go(0)};
+$('tl').oninput=function(){stop();go(+this.value)};
+$('run').onclick=function(){
+  if(timer){stop();draw();return}
+  if(at===all.length-1)at=0;
+  timer=setInterval(function(){
+    if(at>=all.length-2)stop();
+    go(at+1);
+  },650);
+  draw();
+};
+var chips=document.querySelectorAll('[data-cpu]');
+each(chips,function(b){b.onclick=function(){
+  cpu=b.dataset.cpu;
+  each(chips,function(x){x.setAttribute('aria-pressed',String(x===b))});
+  all=build();
+  draw();
+  $('say').textContent='These are the '+(cpu==='z'?'Z80':'8085')+' names. The bytes in memory are exactly the same.';
+}});
+all=build();
+draw();
+
+/* ---- Guess first ---- */
+var opts=$('opts').children,REPLY={
+  '0FH':'Not quite. ADD changes A, so it cannot stay at 0F. 0F is 15, and 15 + 1 is 16. In hexadecimal, 16 is 10.',
+  '10H':'Correct. 0F is 15, and 15 + 1 is 16. In hexadecimal, 16 is 10.',
+  '1FH':'Close. Only 1 is added, not 10H. 0F is 15, and 15 + 1 is 16, which is 10 in hexadecimal.'};
+each(opts,function(b){b.onclick=function(){
+  var t=b.textContent,ok=t==='10H';
+  each(opts,function(x){x.className=x.textContent==='10H'?'yes':''});
+  if(!ok)b.className='no';
+  $('reply').textContent=REPLY[t];
+}});
+
+/* ---- Switches and LEDs ---- */
+var value=0x25;
+for(var n=7;n>=0;n--)(function(bit){
+  var l=document.createElement('span'),k=document.createElement('button');
+  l.dataset.bit=bit;
+  k.type='button';
+  k.dataset.bit=bit;
+  k.setAttribute('aria-label','Switch '+bit);
+  k.onclick=function(){value^=1<<bit;lamps()};
+  $('lights').appendChild(l);
+  $('keys').appendChild(k);
+})(n);
+function lamps(){
+  each($('lights').children,function(l){l.classList.toggle('on',!!(value>>l.dataset.bit&1))});
+  each($('keys').children,function(k){var on=value>>k.dataset.bit&1;k.textContent=on;k.setAttribute('aria-pressed',String(!!on))});
+  $('sum').textContent='';
+  ['Hex '+hex(value)+'H','Decimal '+value,'Binary '+('0000000'+value.toString(2)).slice(-8)].forEach(function(t){
+    var s=document.createElement('span');s.textContent=t;$('sum').appendChild(s);
+  });
+}
+lamps();
+
+/* ---- Pictures: use the older one, or none, if a new one is missing ---- */
+function noPhone(){var f=$('pho');if(f)f.closest('figure').remove()}
+function noLaptop(){var i=$('lap');if(!i)return;if(i.dataset.old)i.closest('figure').remove();else{i.dataset.old='1';i.removeAttribute('height');i.src='docs/screenshot.png'}}
+$('pho').addEventListener('error',noPhone);
+$('lap').addEventListener('error',noLaptop);
+if($('pho').complete&&!$('pho').naturalWidth&&$('pho').currentSrc)noPhone();
+if($('lap')&&$('lap').complete&&!$('lap').naturalWidth&&$('lap').currentSrc)noLaptop();
+
+/* ---- Phone menu ---- */
+var menu=$('menu');
+menu.addEventListener('click',function(e){if(e.target.closest('a'))menu.open=false});
+document.addEventListener('click',function(e){if(menu.open&&!menu.contains(e.target))menu.open=false});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+})();
+</script>
+</body>
+</html>
