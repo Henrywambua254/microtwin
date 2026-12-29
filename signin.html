@@ -1,45 +1,190 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Sign in to MicroTwin</title>
+<link rel="icon" href="icons/icon-192.png">
+<!-- Copyright (c) 2026 Henry Wambua. MIT License. -->
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#d7e6cc;color:#1a1a1a;font:16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif}
-main{width:min(400px,90vw);background:#fff;border:1px solid #aeb8a2;border-radius:4px;padding:30px;text-align:center}
-h1{font-size:24px;font-weight:600;margin:0 0 6px}p{margin:0 0 18px}
-button{font:inherit;font-weight:600;width:100%;padding:11px;background:#91c9f7;border:1px solid #6c9cc2;border-radius:3px;cursor:pointer}
+:root{--bg:#d8e6cd;--box:#e9ebdc;--lab:#dcdcdc;--edge:#a9b39a;--ink:#1b1f1a;--dim:#4b5346;--go:#3f7d46;--go2:#2f6236}
+[data-theme=dark]{--bg:#1c211c;--box:#262c26;--lab:#323a32;--edge:#4c574b;--ink:#e8ece5;--dim:#b3bcae}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{width:100%;max-width:400px;background:var(--box);border:1px solid var(--edge)}
+header{padding:8px 14px;background:var(--lab);border-bottom:1px solid var(--edge);font-weight:600;font-size:14px}
+.in{display:grid;gap:14px;justify-items:center;padding:28px 24px 24px;text-align:center}
+img{width:64px;height:64px}
+h1{margin:0;font-size:21px;font-weight:600}
+p{margin:0}
+#m{color:var(--dim);max-width:300px}
+.bar{width:180px;height:4px;overflow:hidden;background:var(--lab)}
+.bar i{display:block;width:40%;height:100%;background:var(--go);animation:go 1.2s ease-in-out infinite}
+@keyframes go{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bar i{width:100%;animation:none}}
+button{width:100%;min-height:46px;font:inherit;font-weight:600;color:#fff;background:var(--go);border:1px solid var(--go2);border-radius:2px;cursor:pointer}
+button:hover{background:var(--go2)}
 button:disabled{opacity:.6;cursor:default}
-#m{margin:16px 0 0;min-height:24px;color:#53584f}
+button:focus-visible,a:focus-visible{outline:3px solid #2f6fb0;outline-offset:2px}
+a{color:inherit}
+footer{padding:12px 24px;border-top:1px solid var(--edge);color:var(--dim);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<main><h1>MicroTwin</h1><p id="t">Sign in to the MicroTwin app on this computer.</p><button id="g">Continue with Google</button><p id="m" role="status"></p></main>
-<script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
-import{getAuth,GoogleAuthProvider,signInWithPopup,setPersistence,inMemoryPersistence}from'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
-const $=s=>document.querySelector(s),say=t=>{$('#m').textContent=t};
-const p=new URLSearchParams(location.hash.slice(1)),port=p.get('port')||'',state=p.get('state')||'';
-if(!/^\d{4,5}$/.test(port)||+port<1024||+port>65535||!/^[0-9a-f]{48}$/.test(state)){
-  $('#t').textContent='Open this page from the MicroTwin app: choose "Guest: sign in", then "Continue with Google".';$('#g').hidden=true;
-}else{
-  const auth=getAuth(initializeApp({apiKey:'AIzaSyDo6bvHoptT-uy34T2aJT6FryMf4M26xBo',authDomain:'microtwin-9ce7b.firebaseapp.com',projectId:'microtwin-9ce7b',appId:'1:527525259760:web:bf4bee2d0c3209c90cd535'},'desktop'));
-  setPersistence(auth,inMemoryPersistence).catch(()=>{});
-  const google=new GoogleAuthProvider();google.setCustomParameters({prompt:'select_account'});
-  $('#g').onclick=async()=>{
-    $('#g').disabled=true;say('Choose your account in the Google window.');
+<main>
+  <header>MicroTwin</header>
+  <div class="in">
+    <img src="icons/icon-192.png" alt="" onerror="this.remove()">
+    <h1 id="t">Sign in to MicroTwin</h1>
+    <p id="m" role="status">One moment.</p>
+    <div id="w" class="bar" hidden><i></i></div>
+    <button id="b" type="button" hidden>Continue with Google</button>
+    <a id="c" href="./" hidden>Back to MicroTwin</a>
+  </div>
+  <footer>Google shares your name and email address with MicroTwin. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></footer>
+</main>
+<noscript><p>Please turn on JavaScript to sign in.</p></noscript>
+<script>
+'use strict';
+/* The Web client ID from Firebase. It is public, unlike the client secret. */
+const GOOGLE_ID='527525259760-di3r414h58ekpnv15n2u0cj3jmqi0ugd.apps.googleusercontent.com';
+
+const HERE='https://henrywambua254.github.io/microtwin/signin.html';
+const FIREBASE={apiKey:'AIzaSyDo6bvHoptT-uy34T2aJT6FryMf4M26xBo',authDomain:'microtwin-9ce7b.firebaseapp.com',
+  projectId:'microtwin-9ce7b',appId:'1:527525259760:web:bf4bee2d0c3209c90cd535'};
+const LIB='https://www.gstatic.com/firebasejs/12.19.0/firebase-';
+const KEY='microtwin-signin',GIVE='microtwin-google',LONGEST=285000;
+const SAME_TAB=/^\d+-\w+\.apps\.googleusercontent\.com$/.test(GOOGLE_ID)&&location.href.split(/[?#]/)[0]===HERE;
+const $=i=>document.getElementById(i);
+const hash=new URLSearchParams(location.hash.slice(1));
+let job=null;
+
+try{
+  if(JSON.parse(localStorage.getItem('microtwin2')).theme==='dark')document.documentElement.dataset.theme='dark';
+}catch(e){}
+history.replaceState(null,'',location.pathname);
+
+const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch(e){return null}};
+const keep=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(job));return true}catch(e){return false}};
+const forget=()=>{try{sessionStorage.removeItem(KEY)}catch(e){}};
+const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>b.toString(16).padStart(2,'0')).join('');
+
+function show(title,text,o){
+  o=o||{};
+  $('t').textContent=title;
+  $('m').textContent=text;
+  $('w').hidden=!o.busy;
+  $('b').hidden=!o.act;
+  $('b').textContent=o.label||'Continue with Google';
+  $('b').disabled=!!o.off;
+  $('b').onclick=o.act||null;
+  $('c').hidden=!!(job&&job.mode==='app');
+}
+const tooLate=()=>job.mode==='app'&&Date.now()-job.first>LONGEST;
+const late=()=>show('This took too long','Go back to the MicroTwin app and start again.');
+
+/* Go to Google in this same tab. */
+function google(){
+  if(tooLate()){late();return}
+  job.state=random();
+  job.nonce=random();
+  if(!keep()){popup();return}
+  show('Opening Google','Choose your account on the next page.',{busy:true});
+  const q=new URLSearchParams({client_id:GOOGLE_ID,redirect_uri:HERE,response_type:'id_token',
+    scope:'openid email profile',state:job.state,nonce:job.nonce,prompt:'select_account'});
+  location.replace('https://accounts.google.com/o/oauth2/v2/auth?'+q);
+  setTimeout(()=>show('Sign in to MicroTwin','Google did not open. Check your internet connection.',{act:google,label:'Try again'}),9000);
+}
+
+/* Give the result to the app or to the website. */
+function give(token){
+  if(tooLate()){late();return}
+  if(job.mode==='app'){
+    show('You are signed in','Taking you back to MicroTwin.',{busy:true});
+    forget();
+    location.replace(`http://127.0.0.1:${job.port}/callback#state=${job.app}&id=${encodeURIComponent(token)}`);
+    return;
+  }
+  try{sessionStorage.setItem(GIVE,JSON.stringify({id:token,at:Date.now()}))}
+  catch(e){show('Sign-in did not finish','Your browser is blocking saved data. Allow it, then try again.');return}
+  show('You are signed in','Taking you back to MicroTwin.',{busy:true});
+  forget();
+  location.replace('./');
+}
+
+function nonceOf(token){
+  try{return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).nonce}
+  catch(e){return''}
+}
+
+/* Google has sent the student back here. */
+function back(){
+  const token=hash.get('id_token');
+  if(!job||!job.state||hash.get('state')!==job.state){
+    job=null;
+    show('Sign-in did not finish','Go back to MicroTwin and start again.');
+    return;
+  }
+  if(!token){
+    const no=hash.get('error')==='access_denied';
+    show(no?'Sign-in was cancelled':'Sign-in did not finish','You can try again, or go back to MicroTwin.',{act:google,label:'Try again'});
+    return;
+  }
+  if(nonceOf(token)!==job.nonce){
+    show('Sign-in did not finish','The answer from Google could not be checked. Please try again.',{act:google,label:'Try again'});
+    return;
+  }
+  give(token);
+}
+
+/* Used only when the same-tab way is not set up. */
+async function popup(){
+  show('Sign in to MicroTwin','One moment.',{act:()=>{},off:true});
+  let A,auth;
+  try{
+    const[a,b]=await Promise.all([import(LIB+'app.js'),import(LIB+'auth.js')]);
+    A=b;
+    auth=A.initializeAuth(a.initializeApp(FIREBASE),{persistence:A.inMemoryPersistence,popupRedirectResolver:A.browserPopupRedirectResolver});
+  }catch(e){
+    show('Could not connect','Check your internet connection, then try again.',{act:()=>location.reload(),label:'Try again'});
+    return;
+  }
+  const ask=async()=>{
+    show('Sign in to MicroTwin','Choose your account in the Google window.',{act:ask,off:true});
     try{
-      const c=GoogleAuthProvider.credentialFromResult(await signInWithPopup(auth,google));
-      if(!c||!c.idToken)throw{code:'no-token'};
-      say('Returning to MicroTwin...');
-      location.replace(`http://127.0.0.1:${port}/callback#state=${state}&id=${encodeURIComponent(c.idToken)}`);
+      const p=new A.GoogleAuthProvider();
+      p.setCustomParameters({prompt:'select_account'});
+      give(A.GoogleAuthProvider.credentialFromResult(await A.signInWithPopup(auth,p)).idToken);
     }catch(e){
-      $('#g').disabled=false;
-      say({'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups, then try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/cancelled-popup-request':'Try again.','auth/network-request-failed':'There is no connection. Try again.'}[e.code]||'Sign-in did not finish. Try again.');
+      const c=e&&e.code;
+      show('Sign in to MicroTwin',c==='auth/popup-blocked'?'Your browser blocked the Google window. Allow it, then try again.'
+        :c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'The Google window was closed.'
+        :c==='auth/network-request-failed'?'Check your internet connection, then try again.'
+        :'Sign-in did not finish. Please try again.',{act:ask,label:'Try again'});
     }
   };
+  show('Sign in to MicroTwin','Your programs and progress will be ready on any device.',{act:ask});
+}
+
+if(hash.has('id_token')||hash.has('error')){
+  job=read();
+  back();
+}else{
+  const port=hash.get('port')||'',state=hash.get('state')||'';
+  if(/^\d{4,5}$/.test(port)&&+port>=1024&&+port<=65535&&/^[0-9a-f]{48}$/.test(state))
+    job={mode:'app',port,app:state,first:Date.now()};
+  else if(hash.get('web')==='1')job={mode:'web',first:Date.now()};
+  if(job){
+    keep();
+    if(SAME_TAB)google();else popup();
+  }else{
+    job=read();
+    if(job)show('Sign in to MicroTwin','Continue where you left off.',{act:SAME_TAB?google:popup});
+    else show('Start from MicroTwin','Open MicroTwin and choose Sign in.');
+  }
 }
 </script>
 </body>
